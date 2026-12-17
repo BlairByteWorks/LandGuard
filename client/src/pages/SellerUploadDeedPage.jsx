@@ -1,390 +1,1152 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { 
-  ShieldCheck, LayoutDashboard, Home, PlusCircle, Settings, Bell, HelpCircle, 
-  FileText, Hash, MapPin, Maximize, DollarSign, UploadCloud, CheckCircle, 
-  LogOut, Loader2, AlertTriangle, FileUp, Clock, Activity 
+import {
+    LayoutDashboard, Home, PlusCircle, FileText,
+    UploadCloud, CheckCircle, LogOut, Loader2, AlertTriangle, FileUp,
+    Eye, Edit3, Trash2, Send, Menu, X, Award, ImagePlus, MapPin, Mail
 } from 'lucide-react';
+import api from '../api/client';
+import { useAuth } from '../context/useAuth';
+import { useToast } from '../context/useToast';
+import DeedViewerModal from '../components/DeedViewerModal';
+import OfficialDeedModal from '../components/OfficialDeedModal';
+import ConfirmModal from '../components/ConfirmModal';
+import BrandLogo from '../components/BrandLogo';
+import KenyaPropertyMap from '../components/KenyaPropertyMap';
+import MyInquiriesPanel from '../components/MyInquiriesPanel';
+import { resolveKenyaCoordinates } from '../utils/kenyaLocations';
+import { compressImageFile } from '../utils/imageUtils';
 
 export default function SellerUploadDeedPage() {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const { user, logout } = useAuth();
+    const { showToast } = useToast();
 
-  const userName = localStorage.getItem('userName') || 'Seller';
-  const userEmail = localStorage.getItem('userEmail') || 'Email not found';
-  
-  const [activeView, setActiveView] = useState('dashboard'); 
-  
-  const [titleNumber, setTitleNumber] = useState('');
-  const [locationWard, setLocationWard] = useState('');
-  const [sizeAcres, setSizeAcres] = useState('');
-  const [listingPrice, setListingPrice] = useState('');
-  const [additionalNotes, setAdditionalNotes] = useState('');
-  
-  const [fileName, setFileName] = useState(''); 
-  const [fileBase64, setFileBase64] = useState('');   
-  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+    const userName = user?.name || 'Seller';
+    const userEmail = user?.email || '';
 
-  const [myProperties, setMyProperties] = useState([]);
-  const [isLoadingProps, setIsLoadingProps] = useState(true);
+    const [activeView, setActiveView] = useState('dashboard');
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate('/login');
-  };
+    const [editingId, setEditingId] = useState(null);
+    const [titleNumber, setTitleNumber] = useState('');
+    const [deedPlanNumber, setDeedPlanNumber] = useState('');
+    const [locationWard, setLocationWard] = useState('');
+    const [county, setCounty] = useState('Nairobi');
+    const [landUse, setLandUse] = useState('Residential');
+    const [tenureType, setTenureType] = useState('Freehold');
+    const [leaseTermYears, setLeaseTermYears] = useState('99');
+    const [ownerIdNumber, setOwnerIdNumber] = useState('');
+    const [encumbrances, setEncumbrances] = useState('NIL — No registered encumbrances');
+    const [sizeAcres, setSizeAcres] = useState('');
+    const [listingPrice, setListingPrice] = useState('');
+    const [additionalNotes, setAdditionalNotes] = useState('');
+    const [coordinates, setCoordinates] = useState({ lat: -1.2921, lng: 36.8219 });
+    const [mapFocus, setMapFocus] = useState(null);
+    const [hasPinnedManually, setHasPinnedManually] = useState(false);
+    const [propertyImages, setPropertyImages] = useState([]);
+    const [isProcessingImages, setIsProcessingImages] = useState(false);
 
-  const fetchMyProperties = async () => {
-    setIsLoadingProps(true);
-    try {
-      const response = await axios.get('https://landguard-backend-ar7b.onrender.com/api/properties/me', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
-      setMyProperties(response.data);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-      
-      if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-        handleLogout();
-      }
-      setMyProperties([]); 
-    } finally {
-      setIsLoadingProps(false);
-    }
-  };
+    const [fileName, setFileName] = useState('');
+    const [fileSizeLabel, setFileSizeLabel] = useState('');
+    const [fileBase64, setFileBase64] = useState('');
+    const [attestedAccurate, setAttestedAccurate] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [formError, setFormError] = useState('');
 
-  useEffect(() => {
-    if (activeView === 'list' || activeView === 'dashboard') {
-      fetchMyProperties();
-    }
-  }, [activeView]);
+    const [myProperties, setMyProperties] = useState([]);
+    const [locations, setLocations] = useState([]);
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [isLoadingProps, setIsLoadingProps] = useState(true);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        setStatusMessage({ type: 'error', text: 'File is too large. Please upload a document under 10MB.' });
-        return;
-      }
+    const [deedViewer, setDeedViewer] = useState({ open: false, propertyId: null, titleNumber: '' });
+    const [certModal, setCertModal] = useState({ open: false, propertyId: null });
+    const [deleteModal, setDeleteModal] = useState({ open: false, property: null, loading: false });
+    const [transferModal, setTransferModal] = useState({ open: false, property: null, loading: false });
 
-      setFileName(file.name);
-      
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        setFileBase64(reader.result);
-        setStatusMessage({ type: '', text: '' });
-      };
-      reader.onerror = (error) => {
-        console.error("Error reading file:", error);
-        setStatusMessage({ type: 'error', text: 'Failed to read file.' });
-      };
-    }
-  };
+    const fetchMyProperties = useCallback(async () => {
+        setIsLoadingProps(true);
+        try {
+            const { data } = await api.get('/properties/me');
+            setMyProperties(Array.isArray(data) ? data : []);
+        } catch {
+            setMyProperties([]);
+        } finally {
+            setIsLoadingProps(false);
+        }
+    }, []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!fileBase64) {
-      setStatusMessage({ type: 'error', text: 'Please upload a Title Deed document.' });
-      return;
-    }
+    useEffect(() => {
+        fetchMyProperties();
+        api.get('/properties/locations')
+            .then(({ data }) => {
+                if (Array.isArray(data?.locations)) setLocations(data.locations);
+            })
+            .catch(() => {});
+    }, [fetchMyProperties]);
 
-    setIsSubmitting(true);
-    setStatusMessage({ type: '', text: '' });
+    const resetForm = () => {
+        setEditingId(null);
+        setTitleNumber('');
+        setDeedPlanNumber('');
+        setLocationWard('');
+        setCounty('Nairobi');
+        setLandUse('Residential');
+        setTenureType('Freehold');
+        setLeaseTermYears('99');
+        setOwnerIdNumber('');
+        setEncumbrances('NIL — No registered encumbrances');
+        setSizeAcres('');
+        setListingPrice('');
+        setAdditionalNotes('');
+        setCoordinates({ lat: -1.2921, lng: 36.8219 });
+        setMapFocus(null);
+        setHasPinnedManually(false);
+        setPropertyImages([]);
+        setFileName('');
+        setFileSizeLabel('');
+        setFileBase64('');
+        setAttestedAccurate(false);
+        setFormError('');
+    };
 
-    try {
-      await axios.post('https://landguard-backend-ar7b.onrender.com/api/properties/add', {
-        titleNumber,
-        locationWard, 
-        sizeAcres,
-        listingPrice,
-        deedDocument: fileBase64
-      }, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
+    const handleStartCreate = () => {
+        resetForm();
+        setActiveView('add');
+        setMobileMenuOpen(false);
+    };
 
-      setStatusMessage({ type: 'success', text: "Property successfully submitted!" });
-      setTitleNumber('');
-      setLocationWard('');
-      setSizeAcres('');
-      setListingPrice('');
-      setAdditionalNotes('');
-      setFileName('');
-      setFileBase64('');
-      
-      setTimeout(() => { setActiveView('list'); }, 2000);
+    const handleStartEdit = (prop) => {
+        setEditingId(prop._id);
+        setTitleNumber(prop.titleNumber || '');
+        setDeedPlanNumber(prop.deedPlanNumber || '');
+        setLocationWard(prop.locationWard || '');
+        setCounty(prop.county || 'Nairobi');
+        setLandUse(prop.landUse || 'Residential');
+        setTenureType(prop.tenureType || 'Freehold');
+        setLeaseTermYears(String(prop.leaseTermYears || '99'));
+        setOwnerIdNumber(prop.ownerIdNumber || '');
+        setEncumbrances(prop.encumbrances || 'NIL — No registered encumbrances');
+        setSizeAcres(String(prop.sizeAcres || ''));
+        setListingPrice(String(prop.listingPrice || ''));
+        setAdditionalNotes(prop.additionalNotes || '');
+        const coords = prop.coordinates?.lat != null ? prop.coordinates : resolveKenyaCoordinates(prop.locationWard, prop.county);
+        setCoordinates({ lat: coords.lat, lng: coords.lng });
+        setMapFocus({ lat: coords.lat, lng: coords.lng, ts: Date.now() });
+        setHasPinnedManually(true);
+        setPropertyImages(prop.propertyImages?.length ? prop.propertyImages : (prop.coverImage ? [prop.coverImage] : []));
+        setFileName(prop.deedFileName || (prop.hasDeed ? 'Existing deed attached' : ''));
+        setFileSizeLabel('');
+        setFileBase64('');
+        setAttestedAccurate(false);
+        setFormError('');
+        setActiveView('add');
+    };
 
-    } catch (error) {
-      console.error(error);
-      
-      if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-        setStatusMessage({ type: 'error', text: 'Your session has expired. Logging you out...' });
-        setTimeout(() => {
-          handleLogout();
-        }, 2000);
-      } else if (error.response && error.response.status === 413) {
-      
-        setStatusMessage({ type: 'error', text: 'File is too large for the server. Check backend JSON limits.' });
-      } else {
-        setStatusMessage({ type: 'error', text: error.response?.data?.message || 'Submission failed. Make sure all fields are valid.' });
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    const handleLocationWardChange = (nextWard) => {
+        setLocationWard(nextWard);
+        if (!hasPinnedManually) {
+            const resolved = resolveKenyaCoordinates(nextWard, county);
+            if (resolved.matched) {
+                setCoordinates({ lat: resolved.lat, lng: resolved.lng });
+                setMapFocus({ lat: resolved.lat, lng: resolved.lng, ts: Date.now() });
+                setCounty(resolved.county);
+            }
+        }
+    };
 
-  const totalListings = myProperties.length;
-  const totalValue = myProperties.reduce((sum, p) => sum + (Number(p.listingPrice) || 0), 0);
-  const pendingCount = myProperties.filter(p => p.status === 'Pending').length;
+    const handlePropertyImagesChange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
 
-  return (
-    <div className="min-h-screen flex bg-[#0F172A] font-sans text-slate-200">
-       
-       <aside className="w-72 bg-[#0B1120] border-r border-slate-800 flex flex-col min-h-screen shrink-0 z-10 relative">
-          <div className="p-8">
-            <Link to="/" className="flex items-center gap-3">
-               <div className="bg-[#00D170] p-2 rounded-lg"><ShieldCheck className="text-[#0B1120]" size={24} /></div>
-               <div>
-                  <h1 className="font-bold text-xl text-white tracking-tight leading-none">LandGuard</h1>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Seller Portal</p>
-               </div>
-            </Link>
-          </div>
-          
-          <nav className="flex-1 px-4 space-y-2 mt-4">
-             <button onClick={() => setActiveView('dashboard')} className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold ${activeView === 'dashboard' ? 'bg-[#00D170] text-[#0B1120]' : 'text-slate-400 hover:text-white'}`}><LayoutDashboard size={20} /> Dashboard</button>
-             <button onClick={() => setActiveView('list')} className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold ${activeView === 'list' ? 'bg-[#00D170] text-[#0B1120]' : 'text-slate-400 hover:text-white'}`}><Home size={20} /> My Properties</button>
-             <button onClick={() => setActiveView('add')} className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold ${activeView === 'add' ? 'bg-[#00D170] text-[#0B1120]' : 'text-slate-400 hover:text-white'}`}><PlusCircle size={20} /> Add Listing</button>
-          </nav>
+        const remainingSlots = 4 - propertyImages.length;
+        if (remainingSlots <= 0) {
+            showToast('Maximum of 4 property photos allowed.', 'warning');
+            return;
+        }
 
-          <div className="p-4 mt-auto">
-             <div className="bg-[#1E293B] rounded-2xl p-4">
-                <div className="flex items-center gap-3 mb-4">
-                   <div className="h-10 w-10 rounded-full bg-[#00D170] text-[#0B1120] flex items-center justify-center font-black text-lg shrink-0">
-                      {userName.charAt(0).toUpperCase()}
-                   </div>
-                   <div className="overflow-hidden">
-                      <p className="font-bold text-white text-sm truncate">{userName}</p>
-                      <p className="text-xs text-slate-400 truncate">{userEmail}</p>
-                   </div>
+        setIsProcessingImages(true);
+        try {
+            const selected = files.slice(0, remainingSlots);
+            const compressed = await Promise.all(selected.map((f) => compressImageFile(f)));
+            setPropertyImages((prev) => [...prev, ...compressed].slice(0, 4));
+        } catch (err) {
+            showToast(err.message || 'Could not process image.', 'error');
+        } finally {
+            setIsProcessingImages(false);
+            e.target.value = '';
+        }
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.size > 10 * 1024 * 1024) {
+            setFormError('File is too large. Please upload a document under 10MB.');
+            return;
+        }
+
+        const sizeKb = file.size / 1024;
+        const sizeDisplay = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(2)} MB` : `${Math.round(sizeKb)} KB`;
+
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+            setFileName(file.name);
+            setFileSizeLabel(sizeDisplay);
+            setFileBase64(String(reader.result || ''));
+            setFormError('');
+        };
+        reader.onerror = () => {
+            setFormError('Failed to read selected file.');
+        };
+    };
+
+    const handleSaveOrSubmit = async (isDraft) => {
+        setFormError('');
+        if (!titleNumber.trim() || !locationWard.trim() || !sizeAcres || !listingPrice) {
+            setFormError('Please fill in Title Number, Location/Ward, Size, and Asking Price.');
+            return;
+        }
+        if (!isDraft && !fileBase64 && !editingId) {
+            setFormError('Please upload a Title Deed document (PDF or image) before submitting.');
+            return;
+        }
+        if (!isDraft && !attestedAccurate) {
+            setFormError('Please confirm the Accuracy Attestation checkbox before submitting to the Registrar.');
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            const sharedFields = {
+                titleNumber,
+                deedPlanNumber,
+                locationWard,
+                county,
+                landUse,
+                tenureType,
+                leaseTermYears: tenureType === 'Leasehold' ? Number(leaseTermYears) || 99 : null,
+                ownerIdNumber,
+                encumbrances,
+                sizeAcres: Number(sizeAcres),
+                listingPrice: Number(listingPrice),
+                additionalNotes,
+                coordinates,
+                propertyImages,
+                coverImage: propertyImages[0] || ''
+            };
+
+            if (editingId) {
+                const payload = {
+                    ...sharedFields,
+                    submitForVerification: !isDraft
+                };
+                if (fileBase64) {
+                    payload.deedDocument = fileBase64;
+                    payload.deedFileName = fileName;
+                }
+                const { data } = await api.put(`/properties/${editingId}`, payload);
+                showToast(data.message || 'Listing updated!', 'success');
+            } else {
+                const { data } = await api.post('/properties/add', {
+                    ...sharedFields,
+                    deedDocument: fileBase64,
+                    deedFileName: fileName,
+                    isDraft
+                });
+                showToast(data.message || 'Listing saved!', 'success');
+            }
+
+            resetForm();
+            await fetchMyProperties();
+            setActiveView('list');
+        } catch (error) {
+            setFormError(error.response?.data?.message || 'Submission failed. Please verify all fields.');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!deleteModal.property) return;
+        setDeleteModal((prev) => ({ ...prev, loading: true }));
+        try {
+            await api.delete(`/properties/${deleteModal.property._id}`);
+            showToast('Listing deleted.', 'success');
+            setDeleteModal({ open: false, property: null, loading: false });
+            await fetchMyProperties();
+        } catch (err) {
+            showToast(err.response?.data?.message || 'Failed to delete listing.', 'error');
+            setDeleteModal((prev) => ({ ...prev, loading: false }));
+        }
+    };
+
+    const handleConfirmTransfer = async (recipientEmail) => {
+        if (!transferModal.property) return;
+        setTransferModal((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data } = await api.post(`/properties/transfer/${transferModal.property._id}`, {
+                newOwnerEmail: recipientEmail
+            });
+            showToast(data.message || 'Ownership transfer initiated!', 'success');
+            setTransferModal({ open: false, property: null, loading: false });
+            await fetchMyProperties();
+        } catch (err) {
+            showToast(err.response?.data?.message || 'Transfer failed.', 'error');
+            setTransferModal((prev) => ({ ...prev, loading: false }));
+        }
+    };
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
+
+    const totalListings = myProperties.length;
+    const totalValue = myProperties.reduce((sum, p) => sum + (Number(p.listingPrice) || 0), 0);
+    const verifiedCount = myProperties.filter((p) => p.status === 'Verified').length;
+    const pendingCount = myProperties.filter((p) => p.status === 'Pending').length;
+    const draftCount = myProperties.filter((p) => p.status === 'Draft').length;
+    const rejectedCount = myProperties.filter((p) => p.status === 'Rejected').length;
+
+    const filteredProperties = statusFilter === 'All'
+        ? myProperties
+        : myProperties.filter((p) => p.status === statusFilter);
+
+    const numericSize = Number(sizeAcres) || 0;
+    const numericPrice = Number(listingPrice) || 0;
+    const computedHectares = numericSize > 0 ? (numericSize * 0.404686).toFixed(4) : '0.0000';
+    const computedSqm = numericSize > 0 ? Math.round(numericSize * 4046.86).toLocaleString() : '0';
+    const computedPricePerAcre = numericSize > 0 && numericPrice > 0
+        ? Math.round(numericPrice / numericSize).toLocaleString()
+        : '0';
+
+    const statusBadge = (status) => {
+        if (status === 'Verified') return 'bg-green-100 text-green-800 border-green-200';
+        if (status === 'Rejected') return 'bg-red-100 text-red-700 border-red-200';
+        if (status === 'Draft') return 'bg-slate-100 text-slate-700 border-slate-200';
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+    };
+
+    const SidebarContent = (
+        <div className="flex flex-col h-full justify-between">
+            <div>
+                <div className="p-6 border-b border-white/10">
+                    <Link to="/" className="flex items-center">
+                        <BrandLogo theme="dark" size="md" subtitle="Seller Portal" />
+                    </Link>
                 </div>
-                <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-slate-300 hover:text-white py-2.5 px-4 rounded-lg bg-slate-800 border border-slate-700 transition-all"><LogOut size={16} /> Logout</button>
-             </div>
-          </div>
-       </aside>
-       
-       <main className="flex-1 flex flex-col h-screen overflow-y-auto">
-          <header className="h-20 border-b border-slate-800 flex items-center justify-between px-10 bg-[#0B1120]/50 backdrop-blur-md sticky top-0 z-10">
-             <div className="flex items-center gap-2 text-sm font-medium">
-                <span className="text-slate-400">Dashboard</span><span className="text-slate-600">/</span><span className="text-[#00D170] capitalize">{activeView}</span>
-             </div>
-          </header>
 
-          <div className="p-10 max-w-7xl w-full mx-auto">
-             {/* DASHBOARD VIEW */}
-             {activeView === 'dashboard' && (
-               <div className="animate-in fade-in duration-300">
-                  <div className="mb-8"><h2 className="text-3xl font-bold text-white">Seller Overview</h2></div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                     <div className="bg-[#1E293B] p-6 rounded-2xl border border-slate-800">
-                       <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Total Listings</p>
-                       <h3 className="text-3xl font-black text-white">{isLoadingProps ? '-' : totalListings}</h3>
-                     </div>
-                     <div className="bg-[#1E293B] p-6 rounded-2xl border border-slate-800">
-                       <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Portfolio Value</p>
-                       <h3 className="text-3xl font-black text-white">Ksh {isLoadingProps ? '-' : totalValue.toLocaleString()}</h3>
-                     </div>
-                     <div className="bg-[#1E293B] p-6 rounded-2xl border border-slate-800">
-                       <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Pending Verifications</p>
-                       <h3 className="text-3xl font-black text-white">{isLoadingProps ? '-' : pendingCount}</h3>
-                     </div>
-                  </div>
-               </div>
-             )}
-             
-             {/* ADD VIEW */}
-             {activeView === 'add' && (
-               <div className="animate-in fade-in duration-300">
-                  <div className="mb-8">
-                     <h2 className="text-3xl font-bold text-white tracking-tight">Add New Property Listing</h2>
-                     <p className="text-slate-400 mt-2 text-sm">Enter the official details as they appear on the government registry. All deed documents are securely encrypted.</p>
-                  </div>
+                <nav className="px-3 py-5 space-y-1.5">
+                    <button
+                        type="button"
+                        onClick={() => { setActiveView('dashboard'); setMobileMenuOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                            activeView === 'dashboard' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        }`}
+                    >
+                        <LayoutDashboard size={18} /> Overview
+                    </button>
 
-                  {statusMessage.text && (
-                    <div className={`p-4 mb-6 rounded-xl font-medium flex items-center gap-3 ${statusMessage.type === 'success' ? 'bg-[#00D170]/10 text-[#00D170] border border-[#00D170]/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                      {statusMessage.type === 'success' ? <CheckCircle size={20} /> : <AlertTriangle size={20} />} {statusMessage.text}
+                    <button
+                        type="button"
+                        onClick={() => { setActiveView('list'); setMobileMenuOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                            activeView === 'list' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        }`}
+                    >
+                        <Home size={18} /> My Properties ({totalListings})
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleStartCreate}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                            activeView === 'add' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        }`}
+                    >
+                        <PlusCircle size={18} /> {editingId ? 'Edit Listing' : 'Create Listing'}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => { setActiveView('inquiries'); setMobileMenuOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                            activeView === 'inquiries' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        }`}
+                    >
+                        <Mail size={18} /> Support &amp; Inquiries
+                    </button>
+
+                    <Link
+                        to="/"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                    >
+                        <Home size={18} /> Public Homepage
+                    </Link>
+                </nav>
+            </div>
+
+            <div className="p-4 border-t border-white/10">
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                    <div className="flex items-center gap-3 mb-3">
+                        <div className="h-10 w-10 rounded-full bg-[#f0a800] text-[#002147] flex items-center justify-center font-black text-base shrink-0">
+                            {userName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="overflow-hidden">
+                            <p className="font-bold text-white text-sm truncate">{userName}</p>
+                            <p className="text-xs text-slate-300 truncate">{userEmail}</p>
+                        </div>
                     </div>
-                  )}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full flex items-center justify-center gap-2 text-xs font-bold text-white hover:bg-white/10 py-2.5 px-4 rounded-xl border border-white/15 transition-colors cursor-pointer"
+                    >
+                        <LogOut size={15} /> Log Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
 
-                  <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                     
-                     {/* Left Column (Property Info) */}
-                     <div className="lg:col-span-2 space-y-6">
-                        <div className="bg-[#1E293B] rounded-2xl p-8 shadow-xl border border-slate-800">
-                           <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-6 pb-4 border-b border-slate-700/50">
-                              <FileText className="text-[#00D170]" size={20} /> Property Information
-                           </h3>
-                           
-                           <div className="space-y-6">
-                              <div>
-                                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Title Number</label>
-                                 <div className="relative">
-                                    
-                                    <input 
-                                       className="w-full bg-[#0F172A] border border-slate-700 text-white rounded-xl pl-12 pr-4 py-3.5 focus:border-[#00D170] focus:ring-1 focus:ring-[#00D170] outline-none transition-all placeholder:text-slate-600 font-medium" 
-                                       
-                                       required
-                                       value={titleNumber}
-                                       onChange={(e) => setTitleNumber(e.target.value)}
-                                    />
-                                 </div>
-                              </div>
-                              
-                              <div>
-                                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Location / Address</label>
-                                 <div className="relative">
-                                    
-                                    <input 
-                                       className="w-full bg-[#0F172A] border border-slate-700 text-white rounded-xl pl-12 pr-4 py-3.5 focus:border-[#00D170] focus:ring-1 focus:ring-[#00D170] outline-none transition-all placeholder:text-slate-600 font-medium" 
-                                        
-                                       required
-                                       value={locationWard}
-                                       onChange={(e) => setLocationWard(e.target.value)}
-                                    />
-                                 </div>
-                              </div>
+    const isImageUpload = fileBase64.startsWith('data:image/');
 
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                 <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Size (Acres)</label>
-                                    <div className="relative">
-                                       
-                                       <input 
-                                          className="w-full bg-[#0F172A] border border-slate-700 text-white rounded-xl pl-12 pr-4 py-3.5 focus:border-[#00D170] focus:ring-1 focus:ring-[#00D170] outline-none transition-all placeholder:text-slate-600 font-medium" 
-                                           
-                                          type="number" step="0.01" required
-                                          value={sizeAcres}
-                                          onChange={(e) => setSizeAcres(e.target.value)}
-                                       />
-                                    </div>
-                                 </div>
-                                 <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Asking Price (Ksh)</label>
-                                    <div className="relative">
-                                       
-                                       <input 
-                                          className="w-full bg-[#0F172A] border border-slate-700 text-white rounded-xl pl-12 pr-4 py-3.5 focus:border-[#00D170] focus:ring-1 focus:ring-[#00D170] outline-none transition-all placeholder:text-slate-600 font-medium" 
-                                           
-                                          type="number" required
-                                          value={listingPrice}
-                                          onChange={(e) => setListingPrice(e.target.value)}
-                                       />
-                                    </div>
-                                 </div>
-                              </div>
-                           </div>
+    return (
+        <div className="min-h-screen flex bg-[#f8f7f5] font-sans text-[#181610]">
+            <aside className="hidden lg:flex w-72 bg-[#002147] flex-col shrink-0 sticky top-0 h-screen shadow-xl">
+                {SidebarContent}
+            </aside>
+
+            {mobileMenuOpen && (
+                <div className="fixed inset-0 z-50 lg:hidden flex">
+                    <div className="w-72 bg-[#002147] h-full shadow-2xl">{SidebarContent}</div>
+                    <div className="flex-1 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
+                </div>
+            )}
+
+            <main className="flex-1 flex flex-col min-w-0">
+                <header className="h-16 bg-white border-b border-[#e7e3da] flex items-center justify-between px-4 sm:px-8 sticky top-0 z-20">
+                    <div className="flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            className="lg:hidden p-2 rounded-lg border border-[#e7e3da] text-[#002147]"
+                        >
+                            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                        </button>
+                        <div className="text-sm font-bold text-[#8d7f5e]">
+                            Seller Portal <span className="mx-1">/</span>
+                            <span className="text-[#002147]">
+                                {activeView === 'add'
+                                    ? (editingId ? 'Edit Listing' : 'Create Property Listing')
+                                    : activeView === 'list'
+                                        ? 'My Properties'
+                                        : activeView === 'inquiries'
+                                            ? 'Support & Inquiries'
+                                            : 'Overview'}
+                            </span>
                         </div>
+                    </div>
 
-                        <div className="bg-[#1E293B] rounded-2xl p-8 shadow-xl border border-slate-800">
-                           <div className="flex justify-between items-center mb-4">
-                              <label className="text-sm font-bold text-white tracking-wider">Additional Notes</label>
-                              <span className="text-xs text-slate-500 font-medium">Optional</span>
-                           </div>
-                           <textarea 
-                              className="w-full bg-[#0F172A] border border-slate-700 text-white rounded-xl p-4 focus:border-[#00D170] focus:ring-1 focus:ring-[#00D170] outline-none transition-all placeholder:text-slate-600 resize-none h-28 font-medium" 
-                              
-                              value={additionalNotes}
-                              onChange={(e) => setAdditionalNotes(e.target.value)}
-                           ></textarea>
-                        </div>
-                     </div>
-                     
-                     {/* Right Column (Documents & Submit) */}
-                     <div className="space-y-6">
-                        <div className="bg-[#1E293B] rounded-2xl p-8 shadow-xl border border-slate-800 h-[380px] flex flex-col">
-                           <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
-                              <FileUp className="text-[#00D170]" size={20} /> Deed Documents
-                           </h3>
-                           <p className="text-slate-400 text-sm mb-6">Please upload a high-resolution scan of the original property deed. This is required for verification.</p>
-                           
-                           {/* --- UPDATED FILE UPLOAD INPUT --- */}
-                           <label className="flex-1 relative cursor-pointer border-2 border-dashed border-slate-600 bg-[#0F172A] rounded-xl hover:bg-slate-800 hover:border-[#00D170] transition-all flex flex-col items-center justify-center text-center p-6 group overflow-hidden">
-                              <input 
-                                type="file" 
-                                accept=".pdf,image/*" 
-                                className="hidden" 
-                                onChange={handleFileChange} 
-                              />
-                              <div className="h-14 w-14 rounded-full bg-[#1E293B] flex items-center justify-center mb-4 group-hover:bg-[#00D170] group-hover:text-[#0B1120] transition-colors text-slate-400 shadow-lg">
-                                 <UploadCloud size={28} />
-                              </div>
-                              {fileName ? (
-                                <div className="w-full">
-                                    <p className="text-sm font-bold text-[#00D170] break-words truncate px-2">{fileName}</p>
-                                    <p className="text-xs text-slate-400 mt-1">File ready to submit</p>
+                    <button
+                        type="button"
+                        onClick={handleStartCreate}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#f0a800] px-4 py-2 text-xs font-black text-[#002147] hover:bg-[#d69500] cursor-pointer shadow-sm"
+                    >
+                        <PlusCircle size={15} /> Add Property
+                    </button>
+                </header>
+
+                <div className="p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-8">
+                    {activeView === 'dashboard' && (
+                        <div className="space-y-8">
+                            <div>
+                                <h2 className="text-2xl sm:text-3xl font-black text-[#002147]">Seller Portfolio Overview</h2>
+                                <p className="text-sm text-[#8d7f5e] mt-1">
+                                    Submit accurate land particulars &amp; Title Deeds for Chief Registrar verification, track status, and manage transfers.
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                                <div className="bg-white p-6 rounded-2xl border border-[#e7e3da] shadow-sm">
+                                    <p className="text-[#8d7f5e] text-xs font-bold uppercase tracking-wider mb-1">Total Listings</p>
+                                    <h3 className="text-3xl font-black text-[#002147]">{isLoadingProps ? '–' : totalListings}</h3>
                                 </div>
-                              ) : (
-                                <>
-                                  <p className="text-sm font-bold text-white mb-1">Click to upload document</p>
-                                  <p className="text-xs text-slate-500">PDF, JPG or PNG (max. 10MB)</p>
-                                </>
-                              )}
-                           </label>
-                        </div>
-                        
-                        <button 
-                           type="submit" 
-                           disabled={isSubmitting}
-                           className="w-full flex items-center justify-center gap-2 bg-[#00D170] hover:bg-[#00e67a] text-[#0B1120] font-black py-4 px-6 rounded-xl shadow-[0_4px_20px_rgba(0,209,112,0.3)] transition-all active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 text-base"
-                        >
-                           {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <CheckCircle size={20} />}
-                           {isSubmitting ? 'Uploading...' : 'Submit for Verification'}
-                        </button>
-                        
-                        <button 
-                           type="button" 
-                           className="w-full py-4 px-6 rounded-xl font-bold text-slate-300 bg-transparent border-2 border-slate-700 hover:bg-slate-800 hover:text-white transition-all text-base"
-                        >
-                           Save as Draft
-                        </button>
-                     </div>
-                  </form>
-               </div>
-             )}
+                                <div className="bg-white p-6 rounded-2xl border border-[#e7e3da] shadow-sm">
+                                    <p className="text-[#8d7f5e] text-xs font-bold uppercase tracking-wider mb-1">Portfolio Value</p>
+                                    <h3 className="text-2xl sm:text-3xl font-black text-[#002147]">
+                                        {isLoadingProps ? '–' : `Ksh ${totalValue.toLocaleString()}`}
+                                    </h3>
+                                </div>
+                                <div className="bg-white p-6 rounded-2xl border border-[#e7e3da] shadow-sm">
+                                    <p className="text-[#8d7f5e] text-xs font-bold uppercase tracking-wider mb-1">Verified &amp; Sealed</p>
+                                    <h3 className="text-3xl font-black text-green-700">{isLoadingProps ? '–' : verifiedCount}</h3>
+                                </div>
+                                <div className="bg-white p-6 rounded-2xl border border-[#e7e3da] shadow-sm">
+                                    <p className="text-[#8d7f5e] text-xs font-bold uppercase tracking-wider mb-1">Pending / Action</p>
+                                    <h3 className="text-3xl font-black text-[#d69500]">
+                                        {isLoadingProps ? '–' : `${pendingCount} / ${draftCount + rejectedCount}`}
+                                    </h3>
+                                </div>
+                            </div>
 
-             {/* LIST VIEW */}
-             {activeView === 'list' && (
-               <div className="animate-in fade-in duration-300">
-                  <div className="mb-8"><h2 className="text-3xl font-bold text-white">My Properties</h2></div>
-                  <div className="bg-[#1E293B] rounded-2xl border border-slate-800 overflow-hidden">
-                      <table className="w-full text-left">
-                        <thead className="bg-[#0F172A]"><tr className="text-xs text-slate-400"><th className="px-6 py-4">Title No</th><th className="px-6 py-4">Price</th><th className="px-6 py-4">Status</th></tr></thead>
-                        <tbody className="divide-y divide-slate-800">
-                          {isLoadingProps ? (<tr><td colSpan="3" className="p-8 text-center"><Loader2 className="animate-spin mx-auto text-[#00D170]" /></td></tr>) : 
-                           myProperties.length === 0 ? (<tr><td colSpan="3" className="p-8 text-center text-slate-500">No properties found.</td></tr>) : 
-                           myProperties.map(p => (
-                            <tr key={p._id} className="hover:bg-[#0F172A]/50">
-                              <td className="px-6 py-4 font-bold">{p.titleNumber}</td>
-                              <td className="px-6 py-4">Ksh {p.listingPrice?.toLocaleString()}</td>
-                              <td className="px-6 py-4">
-                                <span className={`px-3 py-1 rounded text-xs font-bold ${
-                                  p.status === 'Verified' ? 'text-[#00D170] bg-[#00D170]/10' :
-                                  p.status === 'Rejected' ? 'text-red-400 bg-red-500/10' :
-                                  'text-yellow-400 bg-yellow-500/10'
-                                }`}>
-                                  {p.status}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                  </div>
-               </div>
-             )}
-          </div>
-       </main>
-    </div>
-  );
+                            <div className="bg-white rounded-2xl border border-[#e7e3da] p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div>
+                                    <h3 className="text-lg font-black text-[#002147]">Ready to verify a new parcel?</h3>
+                                    <p className="text-sm text-[#8d7f5e] mt-0.5">
+                                        Enter parcel particulars accurately and upload a clear PDF or image scan of the original Title Deed.
+                                    </p>
+                                </div>
+                                <div className="flex gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveView('list')}
+                                        className="rounded-xl border border-[#e7e3da] px-4 py-2.5 text-sm font-bold text-[#002147] hover:bg-[#f8f7f5] cursor-pointer"
+                                    >
+                                        View My Listings
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleStartCreate}
+                                        className="rounded-xl bg-[#002147] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#003366] cursor-pointer"
+                                    >
+                                        Create Listing
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeView === 'add' && (
+                        <div className="space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-2xl sm:text-3xl font-black text-[#002147]">
+                                        {editingId ? `Edit Listing — ${titleNumber}` : 'Create Verified Property Listing'}
+                                    </h2>
+                                    <p className="text-sm text-[#8d7f5e] mt-1">
+                                        Ensure all particulars match your physical Title Deed so the Registrar can verify it smoothly.
+                                    </p>
+                                </div>
+                                {editingId && (
+                                    <button
+                                        type="button"
+                                        onClick={() => { resetForm(); setActiveView('list'); }}
+                                        className="text-sm font-bold text-[#8d7f5e] hover:text-[#002147] cursor-pointer"
+                                    >
+                                        Cancel Edit
+                                    </button>
+                                )}
+                            </div>
+
+                            {formError && (
+                                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold flex items-center gap-2.5">
+                                    <AlertTriangle size={18} className="shrink-0" />
+                                    {formError}
+                                </div>
+                            )}
+
+                            <form
+                                onSubmit={(e) => { e.preventDefault(); handleSaveOrSubmit(false); }}
+                                className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+                            >
+                                <div className="lg:col-span-2 space-y-6">
+                                    {/* Step 1: Registry Particulars */}
+                                    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#e7e3da] space-y-5">
+                                        <h3 className="text-base font-black text-[#002147] flex items-center gap-2 pb-3 border-b border-[#e7e3da]">
+                                            <FileText className="text-[#f0a800]" size={18} /> 1. Registry &amp; Parcel Particulars
+                                        </h3>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Title Number *
+                                                </label>
+                                                <input
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-bold"
+                                                    placeholder="e.g. LR-10421/NBO"
+                                                    required
+                                                    value={titleNumber}
+                                                    onChange={(e) => setTitleNumber(e.target.value)}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Deed Plan / Folio No
+                                                </label>
+                                                <input
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                    placeholder="e.g. DP-NBO-10421"
+                                                    value={deedPlanNumber}
+                                                    onChange={(e) => setDeedPlanNumber(e.target.value)}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Location / Ward *
+                                                </label>
+                                                <input
+                                                    list="kenya-wards"
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                    placeholder="e.g. Kilimani, Karen, Ruiru"
+                                                    required
+                                                    value={locationWard}
+                                                    onChange={(e) => handleLocationWardChange(e.target.value)}
+                                                />
+                                                <datalist id="kenya-wards">
+                                                    {locations.map((loc) => (
+                                                        <option key={loc.location} value={loc.location} />
+                                                    ))}
+                                                </datalist>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    County
+                                                </label>
+                                                <input
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                    placeholder="Nairobi"
+                                                    value={county}
+                                                    onChange={(e) => setCounty(e.target.value)}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Tenure Type
+                                                </label>
+                                                <select
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold cursor-pointer"
+                                                    value={tenureType}
+                                                    onChange={(e) => setTenureType(e.target.value)}
+                                                >
+                                                    <option value="Freehold">Freehold</option>
+                                                    <option value="Leasehold">Leasehold</option>
+                                                </select>
+                                            </div>
+
+                                            {tenureType === 'Leasehold' ? (
+                                                <div>
+                                                    <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                        Lease Term (Years)
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        max="999"
+                                                        className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                        value={leaseTermYears}
+                                                        onChange={(e) => setLeaseTermYears(e.target.value)}
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <div>
+                                                    <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                        Owner ID / Reg. Ref
+                                                    </label>
+                                                    <input
+                                                        className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                        placeholder="National ID / Company Reg"
+                                                        value={ownerIdNumber}
+                                                        onChange={(e) => setOwnerIdNumber(e.target.value)}
+                                                    />
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Land Use Category
+                                                </label>
+                                                <select
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold cursor-pointer"
+                                                    value={landUse}
+                                                    onChange={(e) => setLandUse(e.target.value)}
+                                                >
+                                                    <option value="Residential">Residential</option>
+                                                    <option value="Commercial">Commercial</option>
+                                                    <option value="Agricultural">Agricultural</option>
+                                                    <option value="Mixed-Use">Mixed-Use</option>
+                                                </select>
+                                            </div>
+
+                                            {tenureType === 'Leasehold' && (
+                                                <div>
+                                                    <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                        Owner ID / Reg. Ref
+                                                    </label>
+                                                    <input
+                                                        className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                        placeholder="National ID / Company Reg"
+                                                        value={ownerIdNumber}
+                                                        onChange={(e) => setOwnerIdNumber(e.target.value)}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Step 2: Area, Pricing & Notes */}
+                                    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#e7e3da] space-y-5">
+                                        <h3 className="text-base font-black text-[#002147] pb-3 border-b border-[#e7e3da]">
+                                            2. Area, Pricing &amp; Encumbrances
+                                        </h3>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Size (Acres) *
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    min="0.01"
+                                                    required
+                                                    placeholder="0.50"
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                    value={sizeAcres}
+                                                    onChange={(e) => setSizeAcres(e.target.value)}
+                                                />
+                                                <p className="text-[11px] font-semibold text-[#8d7f5e] mt-1">
+                                                    ≈ {computedHectares} Ha • {computedSqm} m²
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Asking Price (Ksh) *
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    required
+                                                    placeholder="22500000"
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                    value={listingPrice}
+                                                    onChange={(e) => setListingPrice(e.target.value)}
+                                                />
+                                                <p className="text-[11px] font-semibold text-[#8d7f5e] mt-1">
+                                                    ≈ Ksh {computedPricePerAcre} / acre
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                Registered Encumbrances / Charges
+                                            </label>
+                                            <input
+                                                className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
+                                                value={encumbrances}
+                                                onChange={(e) => setEncumbrances(e.target.value)}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                Additional Notes (Optional)
+                                            </label>
+                                            <textarea
+                                                rows={3}
+                                                placeholder="Infrastructure, beacons, access road, or zoning remarks..."
+                                                className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl p-4 focus:border-[#f0a800] outline-none resize-none text-sm font-medium"
+                                                value={additionalNotes}
+                                                onChange={(e) => setAdditionalNotes(e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Step 2B: Pin Exact Location on Kenya Map */}
+                                    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#e7e3da] space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e7e3da]">
+                                            <h3 className="text-base font-black text-[#002147] flex items-center gap-2">
+                                                <MapPin className="text-[#f0a800]" size={18} /> Pin Exact Parcel Location in Kenya
+                                            </h3>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const res = resolveKenyaCoordinates(locationWard, county);
+                                                    setCoordinates({ lat: res.lat, lng: res.lng });
+                                                    setMapFocus({ lat: res.lat, lng: res.lng, ts: Date.now() });
+                                                    setHasPinnedManually(false);
+                                                }}
+                                                className="text-xs font-bold text-[#002147] hover:text-[#d69500] underline cursor-pointer"
+                                            >
+                                                Snap to Ward ({locationWard || 'Nairobi'})
+                                            </button>
+                                        </div>
+                                        <KenyaPropertyMap
+                                            mode="picker"
+                                            value={coordinates}
+                                            focusLocation={mapFocus}
+                                            onChange={(nextCoords) => {
+                                                setCoordinates(nextCoords);
+                                                setHasPinnedManually(true);
+                                            }}
+                                            heightClass="h-[300px]"
+                                        />
+                                    </div>
+
+                                    {/* Step 2C: Property Visuals Upload */}
+                                    <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#e7e3da] space-y-4">
+                                        <div className="flex items-center justify-between pb-3 border-b border-[#e7e3da]">
+                                            <div>
+                                                <h3 className="text-base font-black text-[#002147] flex items-center gap-2">
+                                                    <ImagePlus className="text-[#f0a800]" size={18} /> Property Site Photos (Up to 4)
+                                                </h3>
+                                                <p className="text-xs text-[#8d7f5e] mt-0.5">
+                                                    Clear parcel visuals help Buyers verify terrain, beacons, and road access.
+                                                </p>
+                                            </div>
+                                            <span className="text-xs font-bold text-[#002147]">{propertyImages.length}/4</span>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                            {propertyImages.map((imgSrc, idx) => (
+                                                <div key={`${imgSrc.slice(0, 24)}-${idx}`} className="relative aspect-[4/3] rounded-xl overflow-hidden border border-[#e7e3da] bg-[#f8f7f5] group">
+                                                    <img src={imgSrc} alt={`Site ${idx + 1}`} className="w-full h-full object-cover" />
+                                                    {idx === 0 && (
+                                                        <span className="absolute top-1.5 left-1.5 rounded bg-[#002147] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#f0a800]">
+                                                            Cover
+                                                        </span>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setPropertyImages((prev) => prev.filter((_, i) => i !== idx))}
+                                                        className="absolute top-1.5 right-1.5 rounded-full bg-red-600 p-1 text-white opacity-90 hover:opacity-100 cursor-pointer"
+                                                        title="Remove photo"
+                                                    >
+                                                        <X size={12} />
+                                                    </button>
+                                                </div>
+                                            ))}
+
+                                            {propertyImages.length < 4 && (
+                                                <label className="aspect-[4/3] rounded-xl border-2 border-dashed border-[#e7e3da] bg-[#f8f7f5] hover:border-[#f0a800] flex flex-col items-center justify-center text-center p-2 cursor-pointer transition-colors">
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        multiple
+                                                        className="hidden"
+                                                        onChange={handlePropertyImagesChange}
+                                                    />
+                                                    {isProcessingImages ? (
+                                                        <Loader2 size={20} className="animate-spin text-[#002147]" />
+                                                    ) : (
+                                                        <>
+                                                            <ImagePlus size={20} className="text-[#002147] mb-1" />
+                                                            <span className="text-[11px] font-bold text-[#002147]">Add Photos</span>
+                                                        </>
+                                                    )}
+                                                </label>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Step 3: Accurate Deed Upload + Attestation */}
+                                <div className="space-y-5">
+                                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#e7e3da] flex flex-col">
+                                        <h3 className="text-base font-black text-[#002147] flex items-center gap-2 mb-2">
+                                            <FileUp className="text-[#f0a800]" size={18} /> 3. Title Deed Upload
+                                        </h3>
+                                        <p className="text-xs text-[#8d7f5e] mb-4">
+                                            Upload a clear scan of the original Title Deed (PDF, JPG, PNG, or WEBP, max 10MB).
+                                        </p>
+
+                                        <label className="cursor-pointer border-2 border-dashed border-[#e7e3da] bg-[#f8f7f5] rounded-xl hover:border-[#f0a800] transition-all flex flex-col items-center justify-center text-center p-5 min-h-[210px]">
+                                            <input
+                                                type="file"
+                                                accept=".pdf,image/*"
+                                                className="hidden"
+                                                onChange={handleFileChange}
+                                            />
+                                            {isImageUpload ? (
+                                                <div className="w-full space-y-2">
+                                                    <img
+                                                        src={fileBase64}
+                                                        alt="Uploaded deed preview"
+                                                        className="max-h-36 mx-auto rounded-lg border border-[#e7e3da] shadow-sm object-contain bg-white"
+                                                    />
+                                                    <p className="text-xs font-bold text-green-700 truncate">{fileName}</p>
+                                                    {fileSizeLabel && <p className="text-[11px] text-[#8d7f5e]">{fileSizeLabel} • Ready</p>}
+                                                </div>
+                                            ) : fileName ? (
+                                                <div className="w-full space-y-2">
+                                                    <div className="h-12 w-12 mx-auto rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
+                                                        <FileText size={24} />
+                                                    </div>
+                                                    <p className="text-sm font-bold text-green-700 break-words px-2">{fileName}</p>
+                                                    <p className="text-xs text-[#8d7f5e]">
+                                                        {fileSizeLabel ? `${fileSizeLabel} • ` : ''}Click to replace document
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <div className="h-12 w-12 rounded-full bg-white border border-[#e7e3da] flex items-center justify-center mb-3 text-[#002147] shadow-sm">
+                                                        <UploadCloud size={24} />
+                                                    </div>
+                                                    <p className="text-sm font-bold text-[#002147] mb-1">Click to upload deed</p>
+                                                    <p className="text-xs text-[#8d7f5e]">PDF, JPG, PNG, or WEBP</p>
+                                                </>
+                                            )}
+                                        </label>
+
+                                        <label className="mt-5 flex items-start gap-2.5 text-xs text-[#002147] font-semibold cursor-pointer bg-[#f8f7f5] p-3.5 rounded-xl border border-[#e7e3da]">
+                                            <input
+                                                type="checkbox"
+                                                checked={attestedAccurate}
+                                                onChange={(e) => setAttestedAccurate(e.target.checked)}
+                                                className="mt-0.5 accent-[#002147] h-4 w-4 shrink-0"
+                                            />
+                                            <span>
+                                                I certify that the uploaded Title Deed accurately matches the Title Number, acreage, and ownership particulars entered above.
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={isSubmitting}
+                                        className="w-full flex items-center justify-center gap-2 bg-[#f0a800] hover:bg-[#d69500] text-[#002147] font-black py-4 px-6 rounded-xl shadow-md transition-all disabled:opacity-70 cursor-pointer"
+                                    >
+                                        {isSubmitting ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle size={18} />}
+                                        {isSubmitting ? 'Submitting...' : editingId ? 'Resubmit for Verification' : 'Submit for Registrar Verification'}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        disabled={isSubmitting}
+                                        onClick={() => handleSaveOrSubmit(true)}
+                                        className="w-full py-3.5 px-6 rounded-xl font-bold text-[#002147] bg-white border border-[#e7e3da] hover:border-[#002147] transition-all cursor-pointer disabled:opacity-60"
+                                    >
+                                        Save as Draft
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    )}
+
+                    {activeView === 'list' && (
+                        <div className="space-y-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <h2 className="text-2xl sm:text-3xl font-black text-[#002147]">My Properties</h2>
+                                    <p className="text-sm text-[#8d7f5e] mt-1">
+                                        Inspect uploaded scans, view sealed certificates on verified parcels, or fix rejected submissions.
+                                    </p>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2">
+                                    {['All', 'Verified', 'Pending', 'Draft', 'Rejected'].map((st) => (
+                                        <button
+                                            key={st}
+                                            type="button"
+                                            onClick={() => setStatusFilter(st)}
+                                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                                                statusFilter === st
+                                                    ? 'bg-[#002147] text-white'
+                                                    : 'bg-white border border-[#e7e3da] text-[#002147] hover:border-[#f0a800]'
+                                            }`}
+                                        >
+                                            {st}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-2xl border border-[#e7e3da] shadow-sm overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead className="bg-[#f8f7f5] border-b border-[#e7e3da]">
+                                            <tr className="text-xs font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                <th className="px-6 py-4">Property</th>
+                                                <th className="px-6 py-4">Size &amp; Price</th>
+                                                <th className="px-6 py-4">Status &amp; Certificate</th>
+                                                <th className="px-6 py-4 text-right">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-[#e7e3da]">
+                                            {isLoadingProps ? (
+                                                <tr>
+                                                    <td colSpan="4" className="p-10 text-center">
+                                                        <Loader2 className="animate-spin mx-auto text-[#002147]" />
+                                                    </td>
+                                                </tr>
+                                            ) : filteredProperties.length === 0 ? (
+                                                <tr>
+                                                    <td colSpan="4" className="p-10 text-center text-[#8d7f5e] text-sm">
+                                                        No properties match this filter.
+                                                    </td>
+                                                </tr>
+                                            ) : (
+                                                filteredProperties.map((p) => (
+                                                    <tr key={p._id} className="hover:bg-[#f8f7f5]/60 transition-colors">
+                                                        <td className="px-6 py-4">
+                                                            <div className="flex items-center gap-3">
+                                                                {(p.coverImage || p.propertyImages?.[0]) && (
+                                                                    <img
+                                                                        src={p.coverImage || p.propertyImages[0]}
+                                                                        alt={p.titleNumber}
+                                                                        className="h-10 w-14 rounded-lg object-cover border border-[#e7e3da] shrink-0"
+                                                                    />
+                                                                )}
+                                                                <div>
+                                                                    <div className="font-black text-[#002147]">{p.titleNumber}</div>
+                                                                    <div className="text-xs text-[#8d7f5e] mt-0.5">
+                                                                        {p.locationWard}, {p.county || 'Nairobi'} • {p.tenureType || 'Freehold'}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-4">
+                                                            <div className="font-bold text-[#002147] text-sm">{p.sizeAcres} Acres</div>
+                                                            <div className="text-xs text-[#8d7f5e]">
+                                                                Ksh {Number(p.listingPrice || 0).toLocaleString()}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-4 max-w-xs">
+                                                            <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold border ${statusBadge(p.status)}`}>
+                                                                {p.status}
+                                                            </span>
+                                                            {p.certificateNumber && p.status === 'Verified' && (
+                                                                <p className="text-[11px] font-mono font-bold text-green-700 mt-1">
+                                                                    {p.certificateNumber}
+                                                                </p>
+                                                            )}
+                                                            {p.status === 'Rejected' && p.rejectionReason && (
+                                                                <div className="mt-1.5 space-y-0.5">
+                                                                    {p.rejectionCategory && (
+                                                                        <p className="text-[10px] font-black uppercase tracking-wider text-red-800">
+                                                                            {p.rejectionCategory}
+                                                                        </p>
+                                                                    )}
+                                                                    <p className="text-xs text-red-600 font-semibold leading-snug">
+                                                                        Reason: {p.rejectionReason}
+                                                                    </p>
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-6 py-4 text-right">
+                                                            <div className="flex flex-wrap items-center justify-end gap-2">
+                                                                {p.hasDeed && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setDeedViewer({ open: true, propertyId: p._id, titleNumber: p.titleNumber })}
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e7e3da] text-xs font-bold text-[#002147] hover:border-[#f0a800] cursor-pointer"
+                                                                    >
+                                                                        <Eye size={14} /> Uploaded Deed
+                                                                    </button>
+                                                                )}
+
+                                                                {p.status === 'Verified' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setCertModal({ open: true, propertyId: p._id })}
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f0a800] text-xs font-black text-[#002147] hover:bg-[#d69500] cursor-pointer"
+                                                                    >
+                                                                        <Award size={14} /> Sealed Deed
+                                                                    </button>
+                                                                )}
+
+                                                                {p.status !== 'Draft' && (
+                                                                    <Link
+                                                                        to={`/report/${encodeURIComponent(p.titleNumber)}`}
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e7e3da] text-xs font-bold text-[#002147] hover:border-[#f0a800]"
+                                                                    >
+                                                                        Report
+                                                                    </Link>
+                                                                )}
+
+                                                                {p.status === 'Verified' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setTransferModal({ open: true, property: p, loading: false })}
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#002147] text-xs font-bold text-white hover:bg-[#003366] cursor-pointer"
+                                                                    >
+                                                                        <Send size={13} /> Transfer
+                                                                    </button>
+                                                                )}
+
+                                                                {['Draft', 'Rejected'].includes(p.status) && (
+                                                                    <>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => handleStartEdit(p)}
+                                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f0a800] text-xs font-black text-[#002147] hover:bg-[#d69500] cursor-pointer"
+                                                                        >
+                                                                            <Edit3 size={13} /> {p.status === 'Rejected' ? 'Fix & Resubmit' : 'Edit'}
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => setDeleteModal({ open: true, property: p, loading: false })}
+                                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer"
+                                                                        >
+                                                                            <Trash2 size={13} /> Delete
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeView === 'inquiries' && (
+                        <MyInquiriesPanel />
+                    )}
+                </div>
+            </main>
+
+            <DeedViewerModal
+                isOpen={deedViewer.open}
+                propertyId={deedViewer.propertyId}
+                titleNumber={deedViewer.titleNumber}
+                onClose={() => setDeedViewer({ open: false, propertyId: null, titleNumber: '' })}
+            />
+
+            <OfficialDeedModal
+                isOpen={certModal.open}
+                propertyId={certModal.propertyId}
+                onClose={() => setCertModal({ open: false, propertyId: null })}
+            />
+
+            <ConfirmModal
+                isOpen={deleteModal.open}
+                title="Delete Listing"
+                description={`Are you sure you want to delete ${deleteModal.property?.titleNumber}? This cannot be undone.`}
+                confirmLabel="Delete Listing"
+                confirmTone="danger"
+                isLoading={deleteModal.loading}
+                onConfirm={handleConfirmDelete}
+                onClose={() => setDeleteModal({ open: false, property: null, loading: false })}
+            />
+
+            <ConfirmModal
+                isOpen={transferModal.open}
+                title={`Initiate Ownership Transfer (${transferModal.property?.titleNumber || ''})`}
+                description="Enter the registered LandGuard email address of the buyer/new owner. Once initiated, the parcel will enter Pending Registrar confirmation."
+                confirmLabel="Initiate Transfer"
+                confirmTone="primary"
+                requireInput
+                inputLabel="Recipient Registered Email"
+                inputPlaceholder="buyer@example.com"
+                minLength={5}
+                isLoading={transferModal.loading}
+                onConfirm={handleConfirmTransfer}
+                onClose={() => setTransferModal({ open: false, property: null, loading: false })}
+            />
+        </div>
+    );
 }

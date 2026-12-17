@@ -1,243 +1,299 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Search, ChevronDown, ChevronUp, BookOpen, UserCircle, LogOut } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+    BookOpen,
+    ChevronDown,
+    HelpCircle,
+    MessageSquare,
+    Search,
+    X,
+} from 'lucide-react';
+import Layout from '../components/Layout';
 
-export default function HelpCenterPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [openFaqId, setOpenFaqId] = useState(null);
-  const navigate = useNavigate();
+const CATEGORIES = [
+    'All',
+    'General',
+    'Buyers',
+    'Sellers',
+    'Official Deeds & Maps',
+    'Security',
+];
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState('');
-
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    const storedName = localStorage.getItem('userName');
-    
-    if (token) {
-      setIsLoggedIn(true);
-      setUserName(storedName || 'User');
-    } else {
-      setIsLoggedIn(false);
-      setUserName('');
-    }
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.clear();
-    setIsLoggedIn(false); 
-    setUserName('');
-    navigate('/'); 
-  };
-
-  const faqs = [
+const FAQ_ITEMS = [
     {
-      id: 1,
-      category: 'General',
-      question: 'What is LandGuard?',
-      answer: 'LandGuard is an intelligent property verification and valuation system designed for the Kenyan real estate market. We help buyers verify the chain of custody of a land title and provide AI-estimated market valuations to prevent fraud and price inflation.'
+        category: 'General',
+        question: 'How does LandGuard verify property authenticity in Kenya?',
+        answer:
+            'Every property submitted by a seller undergoes dual validation: our AI valuation engine benchmarks the asking price against ward-level market norms, and a certified Chief Registrar audits the uploaded title deed scan and land particulars before issuing a sealed digital Certificate of Title.',
     },
     {
-      id: 2,
-      category: 'General',
-      question: 'How do I reset my password?',
-      answer: 'If you have forgotten your password, go to the Login page and click on "Forgot password?". Enter your registered email address, and we will send you a secure link to create a new password.'
+        category: 'Buyers',
+        question: 'What can I see inside the Buyer Dashboard?',
+        answer:
+            'Once signed in as a Buyer, your dashboard gives you full access to all active seller listings nationwide. You can filter by Registrar status (Verified, Pending, or Rejected), search by title number or ward, inspect parcel photos and GPS pins on the Kenya map, and open full Trust Reports.',
     },
     {
-      id: 3,
-      category: 'Buyers',
-      question: 'What is a Property Trust Report?',
-      answer: 'A Trust Report is a comprehensive digital document generated when you search for a property. It includes the verified ownership history (Chain of Custody), current verification status, size, location, and an AI-generated fair market valuation.'
+        category: 'Buyers',
+        question: 'Is the AI Fair-Market Valuation legally binding?',
+        answer:
+            'No. LandGuard AI Valuation provides an algorithmic benchmark based on county, ward, land use, and acreage comparables to alert buyers to severe overpricing or potential anomalies. Official legal value is determined by certified valuers and stamped transfer instruments.',
     },
     {
-      id: 4,
-      category: 'Buyers',
-      question: 'Is the AI Valuation legally binding?',
-      answer: 'No. The AI Valuation estimate is calculated using historical market data and regression analysis for informational purposes only. It is designed to flag suspiciously priced properties but does not replace a professional, legally-binding valuation report.'
+        category: 'Official Deeds & Maps',
+        question: 'How do Official Sealed Title Deeds and A4 PDF printing work?',
+        answer:
+            'When a Chief Registrar approves or issues a title, LandGuard generates a structured Certificate of Title (Land Registration Act format) complete with certificate number, property schedule, proprietorship, encumbrances, SHA-256 verification digest, and the Chief Registrar seal. Clicking Print / Save PDF opens an isolated single-page A4 print layout containing only the deed.',
     },
     {
-      id: 5,
-      category: 'Sellers',
-      question: 'How do I upload my Title Deed?',
-      answer: 'To list a property, log in to your Seller Dashboard, click "Add Listing", fill in the property details, and upload a clear PDF or image of your Title Deed. Your listing will remain "Pending" until verified by a Registrar.'
+        category: 'Official Deeds & Maps',
+        question: 'How does the interactive Kenya Property Map pinpoint parcels?',
+        answer:
+            'Sellers supply ward-level coordinates or GPS latitude and longitude when listing a parcel. LandGuard plots color-coded markers (Green for Verified, Amber for Pending, Red for Rejected) directly on the interactive Kenya map so buyers can verify physical proximity and county context.',
     },
     {
-      id: 6,
-      category: 'Sellers',
-      question: 'How long does Registrar verification take?',
-      answer: 'Once you submit a property listing, our partnered registrars typically verify the documents against official records within 24 to 48 business hours (East African Time).'
+        category: 'Sellers',
+        question: 'How do I list a property and upload my Title Deed cleanly?',
+        answer:
+            'Sign in to your Seller Portal and submit your Title / Parcel Number, County, Ward, acreage, tenure, asking price, parcel photographs, optional GPS coordinates, and a clear PDF or image copy of your Title Deed. Your submission enters the Chief Registrar review queue immediately.',
     },
     {
-      id: 7,
-      category: 'Security',
-      question: 'Is my uploaded Title Deed public?',
-      answer: 'No. Only authorized Registrars can view the actual document you upload for verification purposes. Buyers can only see the extracted, verified details (like the owner name and title number) in the Trust Report.'
-    }
-  ];
+        category: 'Sellers',
+        question: 'What happens if the Registrar rejects my submission?',
+        answer:
+            'Registrars cannot reject a submission without specifying a clear ground and written explanation. Inside your Seller Portal, any rejected property displays the exact rejection ground and Registrar notes so you can correct the documentation or particulars and resubmit cleanly.',
+    },
+    {
+        category: 'Security',
+        question: 'Who can view my uploaded Title Deed scan?',
+        answer:
+            'Uploaded raw deed documents are access-controlled and restricted to the listing Seller and authorized Chief Registrars performing official verification. Public listings and the Buyer Dashboard display verification status, AI trust metrics, and Registrar-issued Certificates of Title rather than exposing raw private uploads.',
+    },
+];
 
-  const filteredFaqs = faqs.filter(faq => {
-    return faq.question.toLowerCase().includes(searchQuery.toLowerCase()) || 
-           faq.answer.toLowerCase().includes(searchQuery.toLowerCase());
-  });
+function HelpCenterPage() {
+    const [searchQuery, setSearchQuery] = useState('');
+    const [activeCategory, setActiveCategory] = useState('All');
+    const [openQuestion, setOpenQuestion] = useState(FAQ_ITEMS[0].question);
 
-  const toggleFaq = (id) => {
-    setOpenFaqId(openFaqId === id ? null : id);
-  };
+    const categoryCounts = useMemo(() => {
+        const counts = { All: FAQ_ITEMS.length };
+        for (const cat of CATEGORIES.slice(1)) {
+            counts[cat] = FAQ_ITEMS.filter((item) => item.category === cat).length;
+        }
+        return counts;
+    }, []);
 
-  return (
-    <div className="bg-[#f8f7f5] font-sans text-[#181610] antialiased min-h-screen flex flex-col">
-      
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 flex items-center justify-between border-b border-[#e7e3da] bg-white/95 backdrop-blur-sm px-6 py-4 lg:px-20 shadow-sm">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f0a800] text-[#002147] shadow-md">
-            <ShieldCheck size={26} strokeWidth={2.5} />
-          </div>
-          <h2 className="text-[#002147] text-xl font-black tracking-tight">LandGuard</h2>
-        </Link>
-        
-        <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-slate-500 text-sm font-bold hover:text-[#002147] transition-colors">Home</Link>
+    const filteredFaqs = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return FAQ_ITEMS.filter((item) => {
+            const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+            const matchesQuery =
+                !q ||
+                item.question.toLowerCase().includes(q) ||
+                item.answer.toLowerCase().includes(q) ||
+                item.category.toLowerCase().includes(q);
+            return matchesCategory && matchesQuery;
+        });
+    }, [searchQuery, activeCategory]);
 
-          {isLoggedIn ? (
-            <div className="flex items-center gap-4 animate-in fade-in duration-300 ml-2 pl-6 border-l border-slate-200">
-              <span className="flex items-center gap-2 font-bold text-[#002147] bg-green-50 px-4 py-2 rounded-full border border-green-200 shadow-sm">
-                <UserCircle size={18} className="text-green-600"/>
-                {userName}!
-              </span>
-              <button onClick={handleLogout} className="flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-50 px-4 py-2 rounded-xl transition-colors cursor-pointer">
-                <LogOut size={16} /> Logout
-              </button>
-            </div>
-          ) : (
-            <div className="ml-2 pl-6 border-l border-slate-200">
-              <Link to="/login" className="text-slate-500 text-sm font-bold hover:text-[#002147] transition-colors">Login / Register</Link>
-            </div>
-          )}
-        </div>
-      </header>
+    const handleToggle = (question) => {
+        setOpenQuestion((prev) => (prev === question ? '' : question));
+    };
 
-      <main className="flex-1">
-        {/* Header & Search */}
-        <section className="bg-[#002147] text-white py-20 px-6 lg:px-20 text-center relative overflow-hidden">
-            <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: "url('https://www.transparenttextures.com/patterns/cubes.png')" }}></div>
-            <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
-                <h1 className="text-4xl md:text-5xl font-black mb-6">How can we help you?</h1>
-                
-                {/* Search Bar */}
-                <div className="w-full max-w-xl relative mt-4 shadow-2xl">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                    <input 
-                        type="text"
-                        placeholder="Search for articles, guides, or questions..."
-                        className="w-full h-14 pl-12 pr-4 bg-white rounded-xl text-slate-900 border-none outline-none focus:ring-4 focus:ring-[#f0a800]/50 transition-all font-medium"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                </div>
-            </div>
-        </section>
-
-        <section className="relative py-24 px-6 lg:px-10 overflow-hidden">
-            
-            <div className="absolute inset-0 z-0">
-                <div className="absolute inset-0 bg-[#001733]/85 z-10 backdrop-blur-[2px]"></div>
-                <img 
-                    src="/help-bg.jpg" 
-                    alt="Corporate Architecture Background" 
-                    className="w-full h-full object-cover opacity-50" 
-                />
-            </div>
-
-            <div className="relative z-20 max-w-[900px] mx-auto">
-                
-                <div className="bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-100">
-                    <div className="text-center mb-10">
-                        <div className="bg-blue-50 text-blue-600 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest mb-4 inline-block shadow-sm">
-                            FAQs
-                        </div>
-                        <h2 className="text-3xl font-black text-[#002147]">Frequently Asked Questions</h2>
+    return (
+        <Layout overlayHeader>
+            <div className="bg-[#f8f7f5] text-[#002147]">
+                {/* Homepage-matched Airy Image-Backed Hero Header + Search */}
+                <section
+                    data-nav-theme="alabaster"
+                    className="relative overflow-hidden border-b border-[#e7e3da] px-4 pt-28 pb-14 sm:px-6 lg:px-8"
+                >
+                    <div className="absolute inset-0 z-0 bg-[#f8f7f5]">
+                        <div className="absolute top-0 right-0 h-[440px] w-[440px] rounded-full bg-[#f0a800]/12 blur-[100px]" />
+                        <div className="absolute bottom-0 left-0 h-[360px] w-[360px] rounded-full bg-[#002147]/6 blur-[90px]" />
+                        <div
+                            className="absolute inset-0 bg-cover bg-center opacity-20"
+                            style={{ backgroundImage: "url('/support/help-hero.jpg')" }}
+                        />
                     </div>
 
-                    <div className="space-y-4">
-                        {filteredFaqs.length > 0 ? (
-                            filteredFaqs.map(faq => (
-                                <div 
-                                    key={faq.id} 
-                                    className={`bg-white border rounded-2xl overflow-hidden transition-all duration-200 ${
-                                        openFaqId === faq.id ? 'border-[#f0a800] shadow-md' : 'border-[#e7e3da] shadow-sm hover:border-[#002147]/30'
-                                    }`}
-                                >
-                                    <button 
-                                        onClick={() => toggleFaq(faq.id)}
-                                        className="w-full px-6 py-5 text-left flex justify-between items-center gap-4 focus:outline-none"
-                                    >
-                                        <span className={`font-bold text-lg ${openFaqId === faq.id ? 'text-[#002147]' : 'text-slate-800'}`}>
-                                            {faq.question}
-                                        </span>
-                                        <div className={`shrink-0 p-1 rounded-full transition-colors ${openFaqId === faq.id ? 'bg-[#f0a800]/20 text-[#f0a800]' : 'bg-slate-100 text-slate-400'}`}>
-                                            {openFaqId === faq.id ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                                        </div>
-                                    </button>
-                                    
-                                    {openFaqId === faq.id && (
-                                        <div className="px-6 pb-6 animate-in slide-in-from-top-2 duration-200">
-                                            <div className="pt-4 border-t border-slate-100 text-slate-600 leading-relaxed">
-                                                {faq.answer}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            ))
-                        ) : (
-                            <div className="text-center py-12 bg-slate-50 rounded-2xl border border-slate-200 border-dashed">
-                                <BookOpen size={48} className="mx-auto text-slate-300 mb-4" />
-                                <h3 className="text-xl font-bold text-[#002147]">No results found</h3>
-                                <p className="text-slate-500 mt-2">Try adjusting your search terms to find what you're looking for.</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                <div className="mt-12 bg-[#002147] rounded-3xl p-8 sm:p-12 text-center text-white relative overflow-hidden shadow-xl border border-white/10">
-                    <div className="absolute -top-10 -right-10 bg-[#f0a800] w-40 h-40 rounded-full blur-3xl opacity-20"></div>
-                    <div className="absolute -bottom-10 -left-10 bg-[#00D170] w-40 h-40 rounded-full blur-3xl opacity-10"></div>
-                    
-                    <div className="relative z-10">
-                        <h3 className="text-2xl sm:text-3xl font-black mb-3">Still have questions?</h3>
-                        <p className="text-slate-300 mb-8 max-w-xl mx-auto">
-                            If you cannot find the answer you are looking for in our FAQs, our support team is ready to assist you.
+                    <div className="relative z-10 mx-auto max-w-6xl text-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e3da] bg-white/90 px-4 py-1.5 text-xs font-black tracking-widest text-[#002147] uppercase shadow-sm">
+                            <BookOpen className="h-3.5 w-3.5 text-[#f0a800]" />
+                            Registry Knowledge Base
+                        </span>
+                        <h1 className="mt-4 text-3xl font-black tracking-tight text-[#002147] sm:text-4xl lg:text-5xl">
+                            LandGuard <span className="text-[#d69500]">Help Center</span>
+                        </h1>
+                        <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-[#6e6248] sm:text-base">
+                            Guidance on Buyer Dashboard searches, Seller deed uploads, Kenya parcel mapping, and Official Sealed Title Certificates.
                         </p>
-                        <Link to="/contact" className="inline-flex items-center justify-center bg-[#f0a800] text-[#002147] px-8 py-3.5 rounded-xl font-bold shadow-lg hover:bg-yellow-500 transition-all hover:scale-105">
-                            Contact Support
-                        </Link>
+
+                        <div className="mx-auto mt-7 max-w-xl">
+                            <div className="relative flex items-center">
+                                <Search className="pointer-events-none absolute left-4 h-4 w-4 text-slate-400" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search topics (e.g., A4 print, rejection reason, Kenya map)..."
+                                    aria-label="Search Help Center articles"
+                                    className="w-full rounded-xl border border-[#e7e3da] bg-white/95 py-3 pr-10 pl-11 text-sm text-[#002147] placeholder-slate-400 shadow-md focus:border-[#002147] focus:ring-2 focus:ring-[#002147]/15 focus:outline-none"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery('')}
+                                        aria-label="Clear search"
+                                        className="absolute right-3 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#002147]"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </section>
 
+                {/* 2-Column Knowledge Base */}
+                <section data-nav-theme="alabaster" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                        {/* Sticky Left Sidebar */}
+                        <aside className="lg:col-span-4">
+                            <div className="sticky top-24 space-y-6">
+                                <div className="rounded-2xl border border-[#e7e3da] bg-white p-5 shadow-sm">
+                                    <h2 className="text-xs font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                        Browse by Topic
+                                    </h2>
+                                    <div className="mt-3 space-y-1.5">
+                                        {CATEGORIES.map((category) => {
+                                            const isActive = activeCategory === category;
+                                            return (
+                                                <button
+                                                    key={category}
+                                                    type="button"
+                                                    onClick={() => setActiveCategory(category)}
+                                                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
+                                                        isActive
+                                                            ? 'bg-[#002147] text-white'
+                                                            : 'text-[#002147] hover:bg-[#f8f7f5]'
+                                                    }`}
+                                                >
+                                                    <span>{category}</span>
+                                                    <span
+                                                        className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                                                            isActive
+                                                                ? 'bg-[#f0a800] text-[#002147]'
+                                                                : 'bg-[#f8f7f5] text-[#6e6248]'
+                                                        }`}
+                                                    >
+                                                        {categoryCounts[category]}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div className="rounded-2xl border border-[#002147] bg-[#002147] p-6 text-white shadow-sm">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f0a800] text-[#002147]">
+                                        <MessageSquare className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="mt-4 text-base font-bold text-white">
+                                        Need Personal Assistance?
+                                    </h3>
+                                    <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
+                                        Have a specific question about a parcel certificate, title transfer, or account role?
+                                    </p>
+                                    <Link
+                                        to="/contact"
+                                        className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#f0a800] px-4 py-2.5 text-sm font-bold text-[#002147] transition-colors hover:bg-[#d69500]"
+                                    >
+                                        Contact Registry Support
+                                    </Link>
+                                </div>
+                            </div>
+                        </aside>
+
+                        {/* FAQ Accordion List */}
+                        <div className="lg:col-span-8">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="text-lg font-bold text-[#002147]">
+                                    {activeCategory === 'All' ? 'All Knowledge Base Articles' : activeCategory}
+                                </h2>
+                                <span className="text-xs font-semibold text-[#6e6248]">
+                                    Showing {filteredFaqs.length} {filteredFaqs.length === 1 ? 'article' : 'articles'}
+                                </span>
+                            </div>
+
+                            {filteredFaqs.length === 0 ? (
+                                <div className="rounded-2xl border border-[#e7e3da] bg-white p-10 text-center shadow-sm">
+                                    <HelpCircle className="mx-auto h-10 w-10 text-[#8d7f5e]" />
+                                    <h3 className="mt-3 text-base font-bold text-[#002147]">
+                                        No matching articles found
+                                    </h3>
+                                    <p className="mt-1 text-sm text-[#6e6248]">
+                                        Try clearing your search filter or switching to All categories.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearchQuery('');
+                                            setActiveCategory('All');
+                                        }}
+                                        className="mt-4 inline-flex items-center rounded-lg bg-[#002147] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#003366]"
+                                    >
+                                        Reset Filters
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {filteredFaqs.map((faq) => {
+                                        const isOpen = openQuestion === faq.question;
+                                        return (
+                                            <div
+                                                key={faq.question}
+                                                className={`rounded-2xl border bg-white transition-colors ${
+                                                    isOpen ? 'border-[#002147] shadow-sm' : 'border-[#e7e3da]'
+                                                }`}
+                                            >
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleToggle(faq.question)}
+                                                    aria-expanded={isOpen}
+                                                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
+                                                >
+                                                    <div className="flex flex-wrap items-center gap-2.5">
+                                                        <span className="rounded-md bg-[#f8f7f5] px-2.5 py-1 text-[11px] font-bold tracking-wider text-[#8d7f5e] uppercase ring-1 ring-[#e7e3da]">
+                                                            {faq.category}
+                                                        </span>
+                                                        <span className="text-sm font-bold text-[#002147] sm:text-base">
+                                                            {faq.question}
+                                                        </span>
+                                                    </div>
+                                                    <ChevronDown
+                                                        className={`h-5 w-5 shrink-0 text-[#8d7f5e] transition-transform duration-200 ${
+                                                            isOpen ? 'rotate-180 text-[#002147]' : ''
+                                                        }`}
+                                                    />
+                                                </button>
+
+                                                {isOpen && (
+                                                    <div className="border-t border-[#e7e3da] px-5 py-4 text-sm leading-relaxed text-[#6e6248] sm:px-6">
+                                                        {faq.answer}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
             </div>
-        </section>
-      </main>
-
-      {/* Standard Footer */}
-      <footer className="bg-white px-6 py-10 border-t border-[#e7e3da] mt-auto relative z-30">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between text-sm text-[#8d7f5e]">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f0a800]/20 text-[#f0a800]">
-              <ShieldCheck size={20} />
-            </div>
-            <span className="text-lg font-bold text-[#002147]">LandGuard</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6 font-medium">
-            <Link to="/about" className="hover:text-[#f0a800] transition-colors">About</Link>
-            <Link to="/contact" className="hover:text-[#f0a800] transition-colors">Contact Us</Link>
-          </div>
-
-          <div className="text-xs font-medium">
-             © 2026 LandGuard. All rights reserved.
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+        </Layout>
+    );
 }
+
+export default HelpCenterPage;

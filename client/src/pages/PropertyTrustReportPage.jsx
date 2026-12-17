@@ -1,366 +1,618 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
-import { 
-  ShieldCheck, User, MapPin, Maximize, Hash, 
-  AlertTriangle, Zap, CheckCircle, Loader2, ArrowLeft,
-  BarChart3, XCircle, Hourglass
+import { Link, useNavigate, useLocation, useParams } from 'react-router-dom';
+import {
+    ShieldCheck, User, MapPin, Maximize, Hash,
+    AlertTriangle, Zap, CheckCircle, Loader2, ArrowLeft,
+    BarChart3, XCircle, Hourglass, Search, Printer, ChevronDown, ChevronUp, Tag, Award, ExternalLink, Bookmark
 } from 'lucide-react';
+import Layout from '../components/Layout';
+import { LandGuardSymbol } from '../components/BrandLogo';
+import OfficialDeedModal from '../components/OfficialDeedModal';
+import PropertyImageGallery from '../components/PropertyImageGallery';
+import KenyaPropertyMap from '../components/KenyaPropertyMap';
+import { formatCoords } from '../utils/kenyaLocations';
+import { useAuth } from '../context/useAuth';
+import { useToast } from '../context/useToast';
+import api from '../api/client';
 
 export default function PropertyTrustReportPage() {
-  const location = useLocation();
-  const navigate = useNavigate();
+    const { titleNumber: paramTitle } = useParams();
+    const location = useLocation();
+    const activeTitle = decodeURIComponent(paramTitle || location.state?.titleNumber || '');
 
-  const userName = localStorage.getItem('userName') || 'Buyer';
-  
-  const [currentTitle, setCurrentTitle] = useState(location.state?.titleNumber || '');
-  
-  const [propertyData, setPropertyData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+    return <TrustReportContent key={activeTitle || '__empty__'} activeTitle={activeTitle} />;
+}
 
-  useEffect(() => {
-    if (!currentTitle) {
-      navigate('/');
-      return;
-    }
+function TrustReportContent({ activeTitle }) {
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    const { showToast } = useToast();
 
-    const fetchProperty = async () => {
-      setIsLoading(true);
-      setError('');
-      try {
-        const response = await axios.post('https://landguard-backend-ar7b.onrender.com/api/properties/search', 
-          { titleNumber: currentTitle },
-          { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
-        );
-        setPropertyData(response.data);
-      } catch (err) {
-        console.error("Error fetching property:", err);
-        setError(err.response?.data?.message || 'Property not found in the registry.');
-      } finally {
-        setIsLoading(false);
-      }
+    const dashboardPath = user?.role === 'Seller'
+        ? '/seller'
+        : user?.role === 'Registrar'
+            ? '/registrar'
+            : '/buyer';
+
+    const [inlineSearch, setInlineSearch] = useState(activeTitle);
+    const [propertyData, setPropertyData] = useState(null);
+    const [isLoading, setIsLoading] = useState(Boolean(activeTitle));
+    const [error, setError] = useState('');
+    const [showMetrics, setShowMetrics] = useState(false);
+    const [showAllHistory, setShowAllHistory] = useState(false);
+    const [certModalOpen, setCertModalOpen] = useState(false);
+    const [isSaved, setIsSaved] = useState(false);
+    const [savingShortlist, setSavingShortlist] = useState(false);
+
+    useEffect(() => {
+        if (!activeTitle) {
+            navigate('/', { replace: true });
+            return;
+        }
+
+        let active = true;
+
+        api.post('/properties/search', { titleNumber: activeTitle })
+            .then(({ data }) => {
+                if (active) setPropertyData(data);
+            })
+            .catch((err) => {
+                if (active) {
+                    setError(err.response?.data?.message || 'Property not found in the LandGuard registry.');
+                }
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [activeTitle, navigate]);
+
+    const handleInlineSearch = (e) => {
+        e.preventDefault();
+        const clean = inlineSearch.trim();
+        if (!clean) return;
+        navigate(`/report/${encodeURIComponent(clean)}`);
     };
 
-    fetchProperty();
-  }, [currentTitle, navigate]);
+    const overview = propertyData?.overview;
+    const valuation = propertyData?.valuation;
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate('/login');
-  };
+    useEffect(() => {
+        if (user?.role !== 'Buyer' || !overview?._id) return;
+        let active = true;
+        api.get('/properties/saved')
+            .then(({ data }) => {
+                if (active) {
+                    const ids = Array.isArray(data?.savedIds) ? data.savedIds.map(String) : [];
+                    setIsSaved(ids.includes(String(overview._id)));
+                }
+            })
+            .catch(() => {});
+        return () => {
+            active = false;
+        };
+    }, [user?.role, overview?._id]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#f8f9fa] flex flex-col items-center justify-center font-sans">
-        <Loader2 size={48} className="animate-spin text-[#002147] mb-4" />
-        <h2 className="text-xl font-bold text-[#002147]">Generating Trust Report...</h2>
-        <p className="text-slate-500 mt-2">Running AI valuation and checking custody chain.</p>
-      </div>
+    const handleToggleShortlist = async () => {
+        if (!overview?._id) return;
+        setSavingShortlist(true);
+        try {
+            const { data } = await api.post(`/properties/saved/${overview._id}`);
+            setIsSaved(Boolean(data?.saved));
+            showToast(data?.message || 'Updated My Interested Properties.', data?.saved ? 'success' : 'info');
+        } catch (err) {
+            showToast(err?.response?.data?.message || 'Failed to update shortlist.', 'error');
+        } finally {
+            setSavingShortlist(false);
+        }
+    };
+    const chain = propertyData?.chainOfCustody || [];
+    const trust = propertyData?.trust;
+
+    const dbStatus = overview?.status || 'Pending';
+    const reportRef = overview?._id
+        ? `LG-${overview._id.slice(-6).toUpperCase()}`
+        : 'LG-REPORT';
+
+    const trustScore = trust?.score ?? (dbStatus === 'Verified' ? 95 : dbStatus === 'Pending' ? 45 : 15);
+    const trustLabel = trust?.label ?? (dbStatus === 'Verified' ? 'High Integrity' : dbStatus === 'Pending' ? 'Awaiting Verification' : 'High Risk / Rejected');
+
+    const trustTheme = dbStatus === 'Verified' && !valuation?.isHighRisk
+        ? { color: 'text-green-800', bg: 'bg-green-50', border: 'border-green-200', badge: 'bg-green-600' }
+        : dbStatus === 'Rejected'
+            ? { color: 'text-red-800', bg: 'bg-red-50', border: 'border-red-200', badge: 'bg-red-600' }
+            : { color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badge: 'bg-amber-500' };
+
+    const visibleHistory = showAllHistory ? chain : chain.slice(0, 4);
+    const askingPrice = Number(overview?.listingPrice || 0);
+    const estimatedValue = Number(valuation?.estimatedValue || 0);
+    const galleryImages = overview?.propertyImages?.length
+        ? overview.propertyImages
+        : (overview?.coverImage ? [overview.coverImage] : []);
+    const coords = overview?.coordinates;
+    const canViewFullTitle = user?.role === 'Registrar' || (
+        overview?.currentOwnerID?._id && String(overview.currentOwnerID._id) === String(user?.id)
     );
-  }
 
-  let dbStatus = 'Pending';
-  let trustScore = 0;
-  let trustLabel = '';
-  let trustColor = '';
-  let trustBg = '';
-  let trustBorder = '';
+    return (
+        <Layout>
+            {/* Quick Search Header */}
+            <div className="no-print bg-[#002147] border-b border-[#001733] px-4 sm:px-6 lg:px-10 py-4">
+                <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <Link to={dashboardPath} className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-[#f0a800]">
+                        <ArrowLeft size={15} /> Back to Dashboard
+                    </Link>
 
-  if (propertyData && propertyData.overview) {
-      dbStatus = propertyData.overview.status;
-      
-      if (dbStatus === 'Verified') {
-          trustScore = 98;
-          trustLabel = 'High Integrity';
-          trustColor = 'text-green-800';
-          trustBg = 'bg-green-50';
-          trustBorder = 'border-green-200';
-      } else if (dbStatus === 'Pending') {
-          trustScore = 45;
-          trustLabel = 'Awaiting Verification';
-          trustColor = 'text-yellow-800';
-          trustBg = 'bg-yellow-50';
-          trustBorder = 'border-yellow-200';
-      } else {
-          trustScore = 12;
-          trustLabel = 'High Risk / Rejected';
-          trustColor = 'text-red-800';
-          trustBg = 'bg-red-50';
-          trustBorder = 'border-red-200';
-      }
-  }
-
-  return (
-    <div className="min-h-screen bg-[#f8f9fa] font-sans text-slate-800 flex flex-col">
-      
-      <nav className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm sticky top-0 z-50">
-         <Link to="/" className="flex items-center gap-2 font-black text-xl text-[#002147]">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#F2A900]/20 text-[#F2A900]">
-              <ShieldCheck size={20} />
+                    <form onSubmit={handleInlineSearch} className="flex items-center gap-2 w-full sm:max-w-md">
+                        <div className="relative flex-1">
+                            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                value={inlineSearch}
+                                onChange={(e) => setInlineSearch(e.target.value)}
+                                placeholder="Inspect another Title Number..."
+                                className="w-full rounded-lg bg-white/10 border border-white/20 pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-400 focus:border-[#f0a800] focus:outline-none"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            className="rounded-lg bg-[#f0a800] px-4 py-2 text-xs font-black text-[#002147] hover:bg-[#d69500] cursor-pointer"
+                        >
+                            Inspect
+                        </button>
+                    </form>
+                </div>
             </div>
-            LandGuard
-         </Link>
 
-         <div className="hidden md:flex items-center gap-8 text-sm font-bold text-slate-500">
-            <Link to="/" className="hover:text-[#F2A900] transition-colors">New Search</Link>
-            <span className="text-[#F2A900] border-b-2 border-[#F2A900] pb-1">Current Trust Report</span>
-         </div>
-         
-         <div className="flex items-center gap-4">
-           <div className="flex items-center gap-2 bg-slate-100 pl-3 pr-1 py-1 rounded-full border border-slate-200">
-             <span className="font-bold text-sm text-[#002147] hidden sm:block">{userName}</span>
-             <div className="h-8 w-8 rounded-full bg-[#002147] text-white flex items-center justify-center text-xs font-bold">
-               {userName.charAt(0).toUpperCase()}
-             </div>
-           </div>
-           <button onClick={handleLogout} className="text-sm font-bold text-red-500 hover:text-red-700 transition-colors">
-             Logout
-           </button>
-         </div>
-      </nav>
-      
-      <main className="flex-grow w-full max-w-[1200px] mx-auto px-4 sm:px-6 mt-8 pb-12">
-        
-        {error ? (
-           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center max-w-2xl mx-auto mt-10">
-              <div className="mx-auto w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6">
-                 <AlertTriangle size={32} />
-              </div>
-              <h2 className="text-2xl font-black text-[#002147] mb-2">Record Not Found</h2>
-              <p className="text-slate-500 mb-8">{error}</p>
-              <Link to="/" className="inline-flex items-center gap-2 bg-[#F2A900] text-[#002147] px-6 py-3 rounded-xl font-bold hover:bg-yellow-500 transition-colors">
-                 <ArrowLeft size={18} /> Back to Search
-              </Link>
-           </div>
-        ) : propertyData ? (
-           <div className="animate-in fade-in duration-500">
-              
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-8">
-                 <div>
-                    <div className="flex flex-wrap items-center gap-3 mb-2">
-                        <h1 className="text-3xl font-black text-[#002147]">
-                        Property Report: {propertyData.overview.titleNumber}
-                        </h1>
-                        
-                        {dbStatus === 'Verified' && (
-                            <span className="bg-green-100 text-green-700 px-3 py-1 rounded text-xs font-black flex items-center gap-1 uppercase tracking-wider">
-                            <CheckCircle size={14}/> Verified
-                            </span>
-                        )}
-                        {dbStatus === 'Pending' && (
-                            <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded text-xs font-black flex items-center gap-1 uppercase tracking-wider">
-                            <Hourglass size={14}/> Pending
-                            </span>
-                        )}
-                        {dbStatus === 'Rejected' && (
-                            <span className="bg-red-100 text-red-700 px-3 py-1 rounded text-xs font-black flex items-center gap-1 uppercase tracking-wider">
-                            <XCircle size={14}/> Rejected
-                            </span>
-                        )}
+            <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+                {isLoading ? (
+                    <div className="bg-white rounded-2xl border border-[#e7e3da] p-16 text-center shadow-sm">
+                        <Loader2 size={44} className="animate-spin text-[#002147] mx-auto mb-4" />
+                        <h2 className="text-xl font-black text-[#002147]">Generating Trust Report...</h2>
+                        <p className="text-sm text-[#8d7f5e] mt-1">
+                            Verifying Chain of Custody logs and running AI fair market valuation.
+                        </p>
                     </div>
-                    <p className="text-slate-500 text-sm font-medium">
-                        Report generated on {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} • Ref: LG-{Math.floor(1000 + Math.random() * 9000)}-X
-                    </p>
-                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                 
-                 <div className="space-y-6">
-                    
-                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                       <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
-                         <h2 className="text-lg font-black text-[#002147]">Property Overview</h2>
-                       </div>
-                       
-                       <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-                          <div className="p-6 flex items-start gap-4">
-                             <div className="mt-1 text-slate-400 bg-slate-100 p-2 rounded-lg"><MapPin size={20} /></div>
-                             <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Location</p>
-                                <p className="text-[#002147] font-bold text-lg">{propertyData.overview.locationWard || propertyData.overview.location}</p>
-                             </div>
-                          </div>
-                          
-                          <div className="p-6 flex items-start gap-4">
-                             <div className="mt-1 text-slate-400 bg-slate-100 p-2 rounded-lg"><User size={20} /></div>
-                             <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Registered Owner</p>
-                                <p className="text-[#002147] font-bold text-lg flex items-center gap-2">
-                                    {propertyData.overview.currentOwnerID?.name || propertyData.overview.ownerId?.name || 'Verified Owner'}
-                                    {dbStatus === 'Verified' && <CheckCircle size={16} className="text-[#00D170]"/>}
-                                </p>
-                             </div>
-                          </div>
-                          
-                          <div className="p-6 flex items-start gap-4 border-t border-slate-100">
-                             <div className="mt-1 text-slate-400 bg-slate-100 p-2 rounded-lg"><Maximize size={20} /></div>
-                             <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Size</p>
-                                <p className="text-[#002147] font-bold text-lg">{propertyData.overview.sizeAcres} Acres</p>
-                             </div>
-                          </div>
-                          
-                          <div className="p-6 flex items-start gap-4 border-t border-slate-100">
-                             <div className="mt-1 text-slate-400 bg-slate-100 p-2 rounded-lg"><Hash size={20} /></div>
-                             <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Title Number</p>
-                                <p className="text-[#002147] font-bold text-lg">{propertyData.overview.titleNumber}</p>
-                             </div>
-                          </div>
-                       </div>
+                ) : error ? (
+                    <div className="bg-white rounded-2xl shadow-sm border border-[#e7e3da] p-12 text-center max-w-2xl mx-auto mt-6">
+                        <div className="mx-auto w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6">
+                            <AlertTriangle size={32} />
+                        </div>
+                        <h2 className="text-2xl font-black text-[#002147] mb-2">Record Not Found</h2>
+                        <p className="text-[#8d7f5e] mb-8">{error}</p>
+                        <div className="flex flex-wrap gap-3 justify-center">
+                            <Link
+                                to={dashboardPath}
+                                className="inline-flex items-center gap-2 bg-[#f0a800] text-[#002147] px-6 py-3 rounded-xl font-black hover:bg-[#d69500] transition-colors"
+                            >
+                                <ArrowLeft size={18} /> Back to Dashboard
+                            </Link>
+                        </div>
                     </div>
+                ) : overview ? (
+                    <div className="space-y-6">
+                        {/* Report Header */}
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-2xl border border-[#e7e3da] p-6 shadow-sm">
+                            <div className="flex items-start gap-4">
+                                <LandGuardSymbol variant="default" size={48} className="shrink-0 hidden sm:block" />
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-3 mb-2">
+                                        <h1 className="text-2xl sm:text-3xl font-black text-[#002147]">
+                                            Property Trust Report: {overview.titleNumber}
+                                        </h1>
 
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                       <div className="flex justify-between items-end mb-6">
-                          <h2 className="text-lg font-black text-[#002147]">Chain of Custody</h2>
-                          <span className="text-xs font-bold text-[#F2A900] uppercase tracking-wider cursor-pointer hover:underline">Full History</span>
-                       </div>
-                       
-                       <div className="relative border-l-2 border-slate-200 ml-2 space-y-8 pb-2">
-
-                          <div className="relative pl-6">
-                             <div className={`absolute w-4 h-4 rounded-full -left-[9px] top-1 ring-4 ring-white shadow-sm ${
-                                dbStatus === 'Verified' ? 'bg-[#00D170]' : 
-                                dbStatus === 'Pending' ? 'bg-[#F2A900]' : 'bg-red-500'
-                             }`}></div>
-                             
-                             <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${
-                                dbStatus === 'Verified' ? 'text-[#00D170]' : 
-                                dbStatus === 'Pending' ? 'text-[#F2A900]' : 'text-red-500'
-                             }`}>
-                                Current Status: {dbStatus}
-                             </div>
-                             
-                             <div className="font-black text-[#002147] text-base">
-                                {dbStatus === 'Verified' ? 'Transfer to New Owner Confirmed' : 
-                                 dbStatus === 'Pending' ? 'Transfer Pending Verification' : 'Transfer Rejected'}
-                             </div>
-                             
-                             <div className="text-sm text-slate-500 mt-1 mb-2 leading-relaxed">
-                                {dbStatus === 'Verified' ? 'Registration officially completed via LandGuard Registrar validation.' : 
-                                 dbStatus === 'Pending' ? 'Seller has uploaded documents. Waiting for Registrar approval.' : 
-                                 'WARNING: The registrar declined this listing. Potential fraud detected.'}
-                             </div>
-                             
-                             <span className="inline-block bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded border border-slate-200">
-                                Doc: #TR-{Math.floor(10000 + Math.random() * 90000)}
-                             </span>
-                          </div>
-
-                          {propertyData.chainOfCustody && propertyData.chainOfCustody.length > 0 ? (
-                             propertyData.chainOfCustody.map((log, idx) => (
-                                <div key={idx} className="relative pl-6 opacity-50">
-                                   <div className="absolute w-3 h-3 bg-slate-300 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
-                                   <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                                      {new Date(log.transferDate).getFullYear()}
-                                   </div>
-                                   <div className="font-bold text-slate-700">Transferred to: {log.newOwner}</div>
-                                   <div className="text-sm text-slate-500 mt-1 leading-relaxed">
-                                      Previous Owner: {log.previousOwner}
-                                   </div>
-                                   <div className="mt-2 inline-block bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
-                                      Ref: {log.verifiedBy}
-                                   </div>
+                                        {dbStatus === 'Verified' && (
+                                            <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1 uppercase tracking-wider">
+                                                <CheckCircle size={14} /> Verified
+                                            </span>
+                                        )}
+                                        {dbStatus === 'Pending' && (
+                                            <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1 uppercase tracking-wider">
+                                                <Hourglass size={14} /> Pending Verification
+                                            </span>
+                                        )}
+                                        {dbStatus === 'Rejected' && (
+                                            <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1 uppercase tracking-wider">
+                                                <XCircle size={14} /> Rejected
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-[#8d7f5e] text-sm font-medium">
+                                        Generated {new Date().toLocaleDateString('en-KE', { year: 'numeric', month: 'short', day: 'numeric' })} • Ref: <span className="font-bold text-[#002147]">{reportRef}</span>
+                                    </p>
                                 </div>
-                             ))
-                          ) : (
-                             <p className="text-sm text-slate-400 italic mt-4 pl-6">No historical records found.</p>
-                          )}
-                       </div>
+                            </div>
+
+                            <div className="no-print flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+                                {user?.role === 'Buyer' && (
+                                    <button
+                                        type="button"
+                                        onClick={handleToggleShortlist}
+                                        disabled={savingShortlist}
+                                        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                                            isSaved
+                                                ? 'border-[#f0a800] bg-[#fffbeb] text-[#002147]'
+                                                : 'border-[#e7e3da] bg-[#f8f7f5] text-[#002147] hover:border-[#f0a800]'
+                                        }`}
+                                    >
+                                        <Bookmark size={16} className={isSaved ? 'fill-[#f0a800] text-[#002147]' : ''} />
+                                        {isSaved ? 'Saved in Shortlist' : 'Save to Interested'}
+                                    </button>
+                                )}
+                                {dbStatus === 'Verified' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setCertModalOpen(true)}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#f0a800] px-4 py-2.5 text-sm font-black text-[#002147] hover:bg-[#d69500] transition-colors cursor-pointer"
+                                    >
+                                        <Award size={16} />
+                                        {canViewFullTitle ? 'View Official Sealed Deed' : 'View Official Search Certificate'}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => window.print()}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm font-bold text-[#002147] hover:border-[#f0a800] transition-colors cursor-pointer"
+                                >
+                                    <Printer size={16} /> Print / Save PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        {dbStatus === 'Rejected' && overview.rejectionReason && (
+                            <div className="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-start gap-3">
+                                <XCircle size={22} className="text-red-600 shrink-0 mt-0.5" />
+                                <div>
+                                    <p className="text-sm font-black text-red-800">
+                                        Registrar Rejection Notice{overview.rejectionCategory ? ` — ${overview.rejectionCategory}` : ''}
+                                    </p>
+                                    <p className="text-sm text-red-700 mt-1">{overview.rejectionReason}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Property Visuals & Kenya Map Location */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <PropertyImageGallery
+                                images={galleryImages}
+                                title={overview.titleNumber}
+                            />
+
+                            <div className="bg-white rounded-2xl border border-[#e7e3da] p-4 shadow-sm flex flex-col justify-between gap-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                                    <div>
+                                        <h2 className="text-sm font-black text-[#002147]">Official Parcel Location (Kenya)</h2>
+                                        <p className="text-xs text-[#8d7f5e]">
+                                            {overview.locationWard}, {overview.county || 'Nairobi'} • {formatCoords(coords?.lat, coords?.lng)}
+                                        </p>
+                                    </div>
+                                    {coords?.lat != null && coords?.lng != null && (
+                                        <a
+                                            href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="no-print inline-flex items-center gap-1 rounded-lg border border-[#e7e3da] bg-[#f8f7f5] px-3 py-1.5 text-xs font-bold text-[#002147] hover:border-[#f0a800]"
+                                        >
+                                            Google Maps <ExternalLink size={12} />
+                                        </a>
+                                    )}
+                                </div>
+
+                                <KenyaPropertyMap
+                                    mode="explore"
+                                    properties={[overview]}
+                                    singleFocus
+                                    heightClass="h-[260px]"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            {/* Left Column: Overview + Chain of Custody */}
+                            <div className="space-y-6">
+                                <div className="bg-white rounded-2xl shadow-sm border border-[#e7e3da] overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-[#e7e3da] bg-[#f8f7f5] flex justify-between items-center">
+                                        <h2 className="text-base font-black text-[#002147]">Property Overview</h2>
+                                        <span className="text-xs font-bold text-[#8d7f5e] uppercase tracking-wider">
+                                            {overview.landUse || 'Residential'}
+                                        </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#e7e3da]">
+                                        <div className="p-5 flex items-start gap-3.5">
+                                            <div className="mt-0.5 text-[#002147] bg-[#f8f7f5] p-2 rounded-lg"><MapPin size={18} /></div>
+                                            <div>
+                                                <p className="text-[11px] font-bold text-[#8d7f5e] uppercase tracking-wider mb-0.5">Location</p>
+                                                <p className="text-[#002147] font-bold text-base">
+                                                    {overview.locationWard}{overview.county ? `, ${overview.county}` : ''}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-5 flex items-start gap-3.5">
+                                            <div className="mt-0.5 text-[#002147] bg-[#f8f7f5] p-2 rounded-lg"><User size={18} /></div>
+                                            <div>
+                                                <p className="text-[11px] font-bold text-[#8d7f5e] uppercase tracking-wider mb-0.5">Registered Owner</p>
+                                                <p className="text-[#002147] font-bold text-base flex items-center gap-1.5">
+                                                    {overview.currentOwnerID?.name || 'Verified Owner'}
+                                                    {dbStatus === 'Verified' && <CheckCircle size={15} className="text-green-600" />}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-5 flex items-start gap-3.5 border-t border-[#e7e3da]">
+                                            <div className="mt-0.5 text-[#002147] bg-[#f8f7f5] p-2 rounded-lg"><Maximize size={18} /></div>
+                                            <div>
+                                                <p className="text-[11px] font-bold text-[#8d7f5e] uppercase tracking-wider mb-0.5">Parcel Area</p>
+                                                <p className="text-[#002147] font-bold text-base">{overview.sizeAcres} Acres</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-5 flex items-start gap-3.5 border-t border-[#e7e3da]">
+                                            <div className="mt-0.5 text-[#002147] bg-[#f8f7f5] p-2 rounded-lg"><Hash size={18} /></div>
+                                            <div>
+                                                <p className="text-[11px] font-bold text-[#8d7f5e] uppercase tracking-wider mb-0.5">Title Number</p>
+                                                <p className="text-[#002147] font-bold text-base">{overview.titleNumber}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {overview.additionalNotes && (
+                                        <div className="px-6 py-4 border-t border-[#e7e3da] bg-[#f8f7f5]/60">
+                                            <p className="text-[11px] font-bold text-[#8d7f5e] uppercase tracking-wider mb-1">Parcel Notes</p>
+                                            <p className="text-sm text-slate-700 leading-relaxed">{overview.additionalNotes}</p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Chain of Custody */}
+                                <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#e7e3da]">
+                                    <div className="flex justify-between items-center mb-6">
+                                        <h2 className="text-base font-black text-[#002147]">Chain of Custody</h2>
+                                        {chain.length > 4 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAllHistory((prev) => !prev)}
+                                                className="text-xs font-bold text-[#d69500] uppercase tracking-wider hover:underline cursor-pointer"
+                                            >
+                                                {showAllHistory ? 'Show Recent' : `Full History (${chain.length})`}
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <div className="relative border-l-2 border-[#e7e3da] ml-2 space-y-6 pb-2">
+                                        <div className="relative pl-6">
+                                            <div className={`absolute w-4 h-4 rounded-full -left-[9px] top-1 ring-4 ring-white shadow-sm ${
+                                                dbStatus === 'Verified' ? 'bg-green-500' : dbStatus === 'Pending' ? 'bg-[#f0a800]' : 'bg-red-500'
+                                            }`} />
+                                            <div className={`text-xs font-black uppercase tracking-wider mb-1 ${
+                                                dbStatus === 'Verified' ? 'text-green-700' : dbStatus === 'Pending' ? 'text-[#d69500]' : 'text-red-600'
+                                            }`}>
+                                                Current Status: {dbStatus}
+                                            </div>
+                                            <p className="font-black text-[#002147] text-sm">
+                                                {dbStatus === 'Verified'
+                                                    ? 'Registry Validation Confirmed'
+                                                    : dbStatus === 'Pending'
+                                                        ? 'Awaiting Chief Registrar Inspection'
+                                                        : 'Submission Declined by Registrar'}
+                                            </p>
+                                            {overview.verifiedAt && dbStatus === 'Verified' && (
+                                                <p className="text-xs text-[#8d7f5e] mt-1">
+                                                    Verified on {new Date(overview.verifiedAt).toLocaleDateString()}
+                                                    {overview.verifiedBy?.name ? ` by ${overview.verifiedBy.name}` : ''}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {visibleHistory.length > 0 ? (
+                                            visibleHistory.map((log) => (
+                                                <div key={log._id || `${log.transferDate}-${log.newOwner}`} className="relative pl-6">
+                                                    <div className="absolute w-3 h-3 bg-[#002147] rounded-full -left-[7px] top-1.5 ring-4 ring-white" />
+                                                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                                                        <span className="text-xs font-bold text-[#8d7f5e] uppercase tracking-wider">
+                                                            {new Date(log.transferDate).toLocaleDateString('en-KE', {
+                                                                year: 'numeric',
+                                                                month: 'short',
+                                                                day: 'numeric'
+                                                            })}
+                                                        </span>
+                                                        {log.eventType && (
+                                                            <span className="rounded bg-[#f8f7f5] border border-[#e7e3da] px-2 py-0.5 text-[10px] font-black uppercase text-[#002147]">
+                                                                {log.eventType}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="font-bold text-[#002147] text-sm">
+                                                        {log.previousOwner} → {log.newOwner}
+                                                    </div>
+                                                    {log.notes && (
+                                                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{log.notes}</p>
+                                                    )}
+                                                    <div className="mt-1.5 inline-block bg-[#f8f7f5] border border-[#e7e3da] text-[#8d7f5e] px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
+                                                        Recorded by: {log.verifiedBy}
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-slate-400 italic pl-6">
+                                                No historical custody events recorded yet for this parcel.
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right Column: AI Valuation & Composite Trust Score */}
+                            <div className="space-y-6">
+                                <div className={`bg-gradient-to-b ${(valuation?.isHighRisk || dbStatus === 'Rejected') ? 'from-red-50' : 'from-[#fffbeb]'} to-white rounded-2xl shadow-sm border-2 ${(valuation?.isHighRisk || dbStatus === 'Rejected') ? 'border-red-200' : 'border-[#f0a800]/40'} overflow-hidden relative`}>
+                                    <BarChart3 size={120} className={`absolute -right-6 -top-6 rotate-12 pointer-events-none ${(valuation?.isHighRisk || dbStatus === 'Rejected') ? 'text-red-500/10' : 'text-[#f0a800]/15'}`} />
+
+                                    <div className="p-6 relative z-10">
+                                        <div className="flex items-center justify-between gap-2 mb-4">
+                                            <div className="flex items-center gap-2">
+                                                <div className={`${(valuation?.isHighRisk || dbStatus === 'Rejected') ? 'bg-red-500' : 'bg-[#f0a800]'} p-1.5 rounded text-white`}>
+                                                    <Zap size={16} fill="currentColor" />
+                                                </div>
+                                                <h2 className="text-xs font-black text-[#002147] uppercase tracking-widest">
+                                                    AI Fair Market Valuation
+                                                </h2>
+                                            </div>
+                                            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${valuation?.aiServiceOnline ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}>
+                                                {valuation?.aiServiceOnline ? 'Live ML Model' : 'Benchmark Estimate'}
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                                            <div className="bg-white rounded-xl border border-[#e7e3da] p-4">
+                                                <p className="text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    AI Estimated Value
+                                                </p>
+                                                <p className="text-2xl sm:text-3xl font-black text-[#002147]">
+                                                    Ksh {estimatedValue ? estimatedValue.toLocaleString() : 'N/A'}
+                                                </p>
+                                                {valuation?.priceRangeLow && valuation?.priceRangeHigh && (
+                                                    <p className="text-xs font-semibold text-[#8d7f5e] mt-1">
+                                                        Range: {(valuation.priceRangeLow / 1000000).toFixed(1)}M – {(valuation.priceRangeHigh / 1000000).toFixed(1)}M
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="bg-white rounded-xl border border-[#e7e3da] p-4">
+                                                <p className="text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1 flex items-center gap-1">
+                                                    <Tag size={12} /> Seller Asking Price
+                                                </p>
+                                                <p className="text-2xl sm:text-3xl font-black text-[#002147]">
+                                                    Ksh {askingPrice.toLocaleString()}
+                                                </p>
+                                                <p className={`text-xs font-bold mt-1 ${
+                                                    valuation?.isHighRisk ? 'text-red-600' : 'text-green-700'
+                                                }`}>
+                                                    {valuation?.variancePercentage ?? 0}% {valuation?.varianceDirection === 'fair' ? 'within fair band' : `${valuation?.varianceDirection || ''} estimate`}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {valuation?.isHighRisk && (
+                                            <div className="bg-red-100 text-red-800 p-3.5 rounded-xl flex items-start gap-2.5 mb-5 border border-red-200">
+                                                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+                                                <p className="text-xs font-bold leading-relaxed">
+                                                    Price Anomaly Alert ({valuation.riskLevel} Risk): The seller&apos;s asking price diverges by {valuation.variancePercentage}% from the AI fair market estimate. Conduct an independent physical valuation before paying any deposit.
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        <div className="mb-2 text-sm font-bold text-[#002147] flex justify-between">
+                                            <span>Model Confidence Score</span>
+                                            <span className={valuation?.isHighRisk ? 'text-red-600' : 'text-[#d69500]'}>
+                                                {valuation?.confidence ?? 45}%
+                                            </span>
+                                        </div>
+                                        <div className="w-full bg-slate-200 rounded-full h-2.5 mb-3">
+                                            <div
+                                                className={`${valuation?.isHighRisk ? 'bg-red-500' : 'bg-[#f0a800]'} h-2.5 rounded-full transition-all`}
+                                                style={{ width: `${valuation?.confidence ?? 45}%` }}
+                                            />
+                                        </div>
+
+                                        <p className="text-xs text-[#8d7f5e] leading-relaxed mb-5">
+                                            {valuation?.areaKnown
+                                                ? `Matched ward "${valuation.matchedLocation}" using ${valuation.comparablesCount} comparables (${valuation.modelType}).`
+                                                : `Area "${overview.locationWard}" has limited local comparables; national median fallback applied.`}
+                                        </p>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowMetrics((prev) => !prev)}
+                                            className="no-print w-full py-3 bg-white border border-[#e7e3da] hover:border-[#f0a800] text-[#002147] font-bold rounded-xl transition-colors text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                                        >
+                                            {showMetrics ? 'Hide Detailed Valuation Metrics' : 'View Detailed Valuation Metrics'}
+                                            {showMetrics ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                                        </button>
+
+                                        {showMetrics && (
+                                            <div className="mt-4 bg-white rounded-xl border border-[#e7e3da] p-4 grid grid-cols-2 gap-3 text-xs">
+                                                <div>
+                                                    <p className="text-[#8d7f5e] font-bold uppercase">Asking / Acre</p>
+                                                    <p className="text-[#002147] font-black text-sm mt-0.5">
+                                                        Ksh {(valuation?.askingPricePerAcre || 0).toLocaleString()}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-[#8d7f5e] font-bold uppercase">AI Est. / Acre</p>
+                                                    <p className="text-[#002147] font-black text-sm mt-0.5">
+                                                        Ksh {(valuation?.predictedPricePerAcre || 0).toLocaleString()}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-[#8d7f5e] font-bold uppercase">Ward Median / Acre</p>
+                                                    <p className="text-[#002147] font-black text-sm mt-0.5">
+                                                        Ksh {(valuation?.areaAvgPricePerAcre || 0).toLocaleString()}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-[#8d7f5e] font-bold uppercase">Model Engine</p>
+                                                    <p className="text-[#002147] font-black text-sm mt-0.5">
+                                                        {valuation?.modelType || 'Ridge Regression'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Trust Score Card */}
+                                <div className={`${trustTheme.bg} border ${trustTheme.border} rounded-2xl p-6 shadow-sm`}>
+                                    <div className="flex items-center justify-between gap-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`${trustTheme.badge} text-white p-3 rounded-xl shadow-sm`}>
+                                                {dbStatus === 'Verified' ? <ShieldCheck size={28} /> : dbStatus === 'Pending' ? <AlertTriangle size={28} /> : <XCircle size={28} />}
+                                            </div>
+                                            <div>
+                                                <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${trustTheme.color} opacity-80`}>
+                                                    Overall Trust Score
+                                                </p>
+                                                <p className={`${trustTheme.color} font-black text-xl leading-none`}>
+                                                    {trustLabel}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className={`text-4xl font-black ${trustTheme.color}`}>
+                                            {trustScore}<span className="text-lg opacity-60">/100</span>
+                                        </div>
+                                    </div>
+
+                                    {trust?.breakdown && (
+                                        <div className="mt-4 pt-4 border-t border-black/10 grid grid-cols-3 gap-2 text-center text-xs">
+                                            <div>
+                                                <p className="font-bold opacity-70">Verification</p>
+                                                <p className="font-black text-[#002147]">{trust.breakdown.verificationPoints}/60</p>
+                                            </div>
+                                            <div>
+                                                <p className="font-bold opacity-70">Price Fairness</p>
+                                                <p className="font-black text-[#002147]">{trust.breakdown.pricingPoints}/25</p>
+                                            </div>
+                                            <div>
+                                                <p className="font-bold opacity-70">Custody Trail</p>
+                                                <p className="font-black text-[#002147]">{trust.breakdown.custodyPoints}/15</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
                     </div>
-
-                 </div>
-
-                 <div className="space-y-6">
-                    
-                    <div className={`bg-gradient-to-b ${(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'from-red-50' : 'from-[#fffbeb]'} to-white rounded-xl shadow-md border-2 ${(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'border-red-200' : 'border-[#F2A900]/30'} overflow-hidden relative`}>
-                       <BarChart3 size={120} className={`absolute -right-6 -top-6 rotate-12 pointer-events-none ${(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'text-red-500/10' : 'text-[#F2A900]/10'}`} />
-                       
-                       <div className="p-6 relative z-10">
-                          <div className="flex items-center gap-2 mb-4">
-                             <div className={`${(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'bg-red-500' : 'bg-[#F2A900]'} p-1.5 rounded text-white`}>
-                                <Zap size={16} fill="currentColor"/>
-                             </div>
-                             <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">AI Estimated Market Value</h2>
-                          </div>
-                          
-                          <div className="text-3xl sm:text-5xl font-black text-[#002147] tracking-tight mb-2">
-                             Ksh {propertyData.valuation?.estimatedValue?.toLocaleString() || "Pending"}
-                          </div>
-                          
-                          <p className="text-sm font-medium text-slate-500 mb-4">
-                             Range: {(propertyData.valuation?.estimatedValue * 0.90 / 1000000).toFixed(1)}M - {(propertyData.valuation?.estimatedValue * 1.10 / 1000000).toFixed(1)}M
-                          </p>
-
-                          {propertyData.valuation?.isHighRisk && (
-                             <div className="bg-red-100 text-red-700 p-3 rounded-lg flex items-start gap-2 mb-6 border border-red-200 animate-in fade-in slide-in-from-top-2">
-                                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
-                                <p className="text-xs font-bold leading-relaxed">
-                                   High Risk Warning: The seller's asking price has a {propertyData.valuation?.variancePercentage}% variance from the AI's fair market value. Proceed with caution.
-                                </p>
-                             </div>
-                          )}
-                          
-                          <div className="mb-2 text-sm font-bold text-[#002147] flex justify-between">
-                             <span>AI Confidence Score</span>
-                             <span className={(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'text-red-500' : 'text-[#F2A900]'}>
-                                {propertyData.valuation?.confidence || 85}%
-                             </span>
-                          </div>
-                          <div className="w-full bg-slate-200 rounded-full h-2 mb-3">
-                             <div className={`${(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'bg-red-500' : 'bg-[#F2A900]'} h-2 rounded-full`} style={{width: `${propertyData.valuation?.confidence || 85}%`}}></div>
-                          </div>
-                          <p className="text-[12px] text-slate-400 font-medium mb-6 leading-relaxed">
-                             Based on recent verified sales in {propertyData.overview.locationWard || "this area"} and specific land characteristics. This estimate does not constitute a legal valuation.
-                          </p>
-
-                          <button className={`w-full py-3 bg-white border font-bold rounded-lg transition-colors text-sm shadow-sm ${(propertyData.valuation?.isHighRisk || dbStatus === 'Rejected') ? 'border-red-500 text-red-500 hover:bg-red-50' : 'border-[#F2A900] text-[#F2A900] hover:bg-[#fffbeb]'}`}>
-                             View Detailed Valuation Metrics
-                          </button>
-                       </div>
-                    </div>
-
-                    <div className={`${trustBg} border ${trustBorder} rounded-xl p-6 flex items-center justify-between shadow-sm transition-colors duration-500`}>
-                       <div className="flex items-center gap-4">
-                          <div className={`${dbStatus === 'Verified' ? 'bg-green-600' : dbStatus === 'Pending' ? 'bg-yellow-500' : 'bg-red-600'} text-white p-3 rounded-lg shadow-sm transition-colors`}>
-                             {dbStatus === 'Verified' ? <ShieldCheck size={28} /> : dbStatus === 'Pending' ? <AlertTriangle size={28} /> : <XCircle size={28} />}
-                          </div>
-                          <div>
-                             <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${trustColor} opacity-70`}>Overall Trust Score</p>
-                             <p className={`${trustColor} font-black text-xl leading-none`}>{trustLabel}</p>
-                          </div>
-                       </div>
-                       <div className={`text-4xl font-black ${trustColor}`}>
-                          {trustScore}<span className="text-xl opacity-50">/100</span>
-                       </div>
-                    </div>
-
-                 </div>
-              </div>
-           </div>
-        ) : null}
-      </main>
-
-      <footer className="bg-white px-6 py-10 border-t border-slate-200 mt-auto">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 md:flex-row md:items-center md:justify-between text-sm text-slate-500">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F2A900]/20 text-[#F2A900]">
-              <ShieldCheck size={20} />
+                ) : null}
             </div>
-            <span className="text-lg font-bold text-[#002147]">LandGuard</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-6 font-medium">
-            <Link to="/about" className="hover:text-[#f0a800] transition-colors">About</Link>
-            <Link to="/contact" className="hover:text-[#f0a800] transition-colors">Contact Us</Link>
-            <Link to="/help" className="hover:text-[#f0a800] transition-colors" >Help Center</Link>
-          </div>
-          <div className="text-xs font-medium">
-             © 2026 LandGuard. All rights reserved.
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+
+            <OfficialDeedModal
+                isOpen={certModalOpen}
+                propertyId={overview?._id}
+                onClose={() => setCertModalOpen(false)}
+            />
+        </Layout>
+    );
 }

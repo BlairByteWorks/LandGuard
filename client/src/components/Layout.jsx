@@ -1,13 +1,13 @@
-import { Outlet } from 'react-router-dom';
+import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
-export default function Layout() {
+export default function Layout({ children, overlayHeader = false }) {
     return (
-        <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden group/design-root min-w-[320px]">
-            <Navbar />
+        <div className="flex min-h-screen w-full flex-col bg-[#f8f7f5] text-[#181610]">
+            <Navbar overlay={overlayHeader} />
             <main className="flex flex-1 flex-col">
-                <Outlet />
+                {children}
             </main>
             <Footer />
         </div>

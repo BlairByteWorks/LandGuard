@@ -1,22 +1,25 @@
+import React from 'react';
 import { Link } from 'react-router-dom';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
     return (
-        <footer className="bg-white px-6 py-12 dark:bg-background-dark dark:border-t dark:border-gray-800">
-            <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 md:flex-row md:justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="flex size-8 items-center justify-center rounded-lg bg-primary/20 text-primary">
-                        <span className="material-symbols-outlined text-[20px]">verified_user</span>
-                    </div>
-                    <span className="text-lg font-bold text-secondary dark:text-white">LandGuard</span>
+        <footer data-nav-theme="white" className="no-print border-t border-[#e7e3da] bg-white px-6 py-10">
+            <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 md:flex-row md:justify-between">
+                <Link to="/" className="flex items-center">
+                    <BrandLogo theme="light" size="sm" subtitle="Property Verification & Valuation" />
+                </Link>
+
+                <div className="flex flex-wrap justify-center gap-6 text-sm font-bold text-[#8d7f5e]">
+                    <Link to="/" className="hover:text-[#002147] transition-colors">Home</Link>
+                    <Link to="/about" className="hover:text-[#002147] transition-colors">About</Link>
+                    <Link to="/help" className="hover:text-[#002147] transition-colors">Help Center</Link>
+                    <Link to="/contact" className="hover:text-[#002147] transition-colors">Contact Us</Link>
                 </div>
-                <div className="flex flex-wrap justify-center gap-8 text-sm text-text-muted dark:text-gray-400">
-                    <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
-                    <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
-                    <a href="#" className="hover:text-primary transition-colors">Contact Us</a>
-                    <a href="#" className="hover:text-primary transition-colors">Help Center</a>
-                </div>
-                <p className="text-sm text-text-muted dark:text-gray-500">© 2026 LandGuard. All rights reserved.</p>
+
+                <p className="text-xs font-semibold text-[#8d7f5e]">
+                    © 2026 LandGuard Kenya. All rights reserved.
+                </p>
             </div>
         </footer>
     );

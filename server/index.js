@@ -1,33 +1,35 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
 const dotenv = require('dotenv');
+const mongoose = require('mongoose');
+const app = require('./app');
+const { getJwtSecret } = require('./middleware/auth');
 
 dotenv.config();
 
-const app = express();
+const startServer = async () => {
+    if (!process.env.MONGO_URI) {
+        console.error('FATAL: MONGO_URI is not set in environment variables.');
+        process.exit(1);
+    }
 
-app.use(cors()); 
+    try {
+        getJwtSecret();
+    } catch (err) {
+        console.error(`FATAL: ${err.message}`);
+        process.exit(1);
+    }
 
-app.use(express.json({ limit: '10mb' })); 
-app.use(express.urlencoded({ limit: '10mb', extended: true })); 
+    try {
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log('Connected to MongoDB successfully.');
+    } catch (err) {
+        console.error('MongoDB Connection Error:', err.message);
+        process.exit(1);
+    }
 
-app.use((req, res, next) => {
-    console.log(`➡️ Incoming Request: [${req.method}] ${req.url}`);
-    next();
-});
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+        console.log(`LandGuard API server running on http://localhost:${PORT}`);
+    });
+};
 
-const authRoutes = require('./routes/auth');
-const propertiesRoutes = require('./routes/properties');
-
-app.use('/api/auth', authRoutes);
-app.use('/api/properties', propertiesRoutes);
-
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('Successfully connected to MongoDB!'))
-  .catch((err) => console.error('MongoDB Connection Error:', err));
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server is running on http://localhost:${PORT}`);
-});
+startServer();

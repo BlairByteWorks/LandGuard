@@ -1,276 +1,657 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, MapPin, Phone, Mail, Clock, Send, CheckCircle, UserCircle, LogOut } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+    CheckCircle2,
+    Clock,
+    Headphones,
+    Loader2,
+    Mail,
+    MapPin,
+    MessageSquare,
+    Phone,
+    Search,
+    Send,
+    ShieldCheck,
+} from 'lucide-react';
+import Layout from '../components/Layout';
+import api from '../api/client';
+import { useAuth } from '../context/useAuth';
+import { useToast } from '../context/useToast';
 
-export default function ContactPage() {
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const [status, setStatus] = useState('idle');
+const OFFICE_CHANNELS = [
+    {
+        icon: MapPin,
+        label: 'Nairobi Headquarters',
+        primary: 'Ardhi Plaza, 4th Floor, Upper Hill',
+        secondary: 'P.O. Box 45120-00100, Nairobi, Kenya',
+    },
+    {
+        icon: Phone,
+        label: 'Registry Telephone Desk',
+        primary: '+254 700 412 890',
+        secondary: '+254 20 804 5100 (Landline)',
+    },
+    {
+        icon: Mail,
+        label: 'Support & Verification Email',
+        primary: 'support@landguard.co.ke',
+        secondary: 'registrar@landguard.co.ke',
+    },
+    {
+        icon: Clock,
+        label: 'Operating Hours (EAT)',
+        primary: 'Mon - Fri: 8:00 AM - 5:00 PM EAT',
+        secondary: 'Sat: 9:00 AM - 1:00 PM EAT',
+    },
+];
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState('');
-
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    const storedName = localStorage.getItem('userName');
-    
-    if (token) {
-      setIsLoggedIn(true);
-      setUserName(storedName || 'User');
-    } else {
-      setIsLoggedIn(false);
-      setUserName('');
-    }
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.clear();
-    setIsLoggedIn(false); 
-    setUserName('');
-    navigate('/'); 
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setStatus('submitting');
-    setTimeout(() => {
-      setStatus('success');
-      setFormData({ name: '', email: '', subject: '', message: '' });
-      setTimeout(() => setStatus('idle'), 5000);
-    }, 1500);
-  };
-
-  return (
-    <div className="bg-[#f8f7f5] font-sans text-[#181610] antialiased min-h-screen flex flex-col">
-      
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 flex items-center justify-between border-b border-[#e7e3da] bg-white/95 backdrop-blur-sm px-6 py-4 lg:px-20 shadow-sm">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f0a800] text-[#002147] shadow-md">
-            <ShieldCheck size={26} strokeWidth={2.5} />
-          </div>
-          <h2 className="text-[#002147] text-xl font-black tracking-tight">LandGuard</h2>
-        </Link>
-        
-        <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-slate-500 text-sm font-bold hover:text-[#002147] transition-colors">Home</Link>
-       
-        {isLoggedIn ? (
-            <div className="flex items-center gap-4 animate-in fade-in duration-300 ml-2 pl-6 border-l border-slate-200">
-              <span className="flex items-center gap-2 font-bold text-[#002147] bg-green-50 px-4 py-2 rounded-full border border-green-200 shadow-sm">
-                <UserCircle size={18} className="text-green-600"/>
-                {userName}!
-              </span>
-              <button onClick={handleLogout} className="flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-50 px-4 py-2 rounded-xl transition-colors cursor-pointer">
-                <LogOut size={16} /> Logout
-              </button>
-            </div>
-          ) : (
-            <div className="ml-2 pl-6 border-l border-slate-200">
-              <Link to="/login" className="text-slate-500 text-sm font-bold hover:text-[#002147] transition-colors">Login / Register</Link>
-            </div>
-          )}
-        </div>
-      </header>
-
-      <main className="flex-1">
-        
-        <section className="relative text-white py-24 px-6 lg:px-20 text-center overflow-hidden bg-[#002147]">
-            <div className="absolute inset-0 z-0">
-                <div className="absolute right-0 top-0 h-[400px] w-[400px] rounded-full bg-[#f0a800]/20 blur-[100px] z-10"></div>
-                
-            </div>
-
-            <div className="relative z-20 max-w-2xl mx-auto flex flex-col items-center">
-                <div className="bg-[#f0a800]/20 text-[#f0a800] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-6 border border-[#f0a800]/30 backdrop-blur-sm">
-                    Contact Us
-                </div>
-                <h1 className="text-4xl md:text-5xl font-black mb-6 leading-tight drop-shadow-md">
-                    Get in Touch
-                </h1>
-                <p className="text-lg text-slate-200 leading-relaxed font-light drop-shadow-sm">
-                    Have questions about verifying a title or partnering with LandGuard? Our Nairobi-based team is here to help you secure your investments.
-                </p>
-            </div>
-        </section>
-
-        
-        <section className="relative py-24 px-6 lg:px-10 overflow-hidden">
-            
-            <div className="absolute inset-0 z-0">
-                <div className="absolute inset-0 bg-[#001733]/80 z-10 backdrop-blur-[2px]"></div>
-                <img 
-                    src="/contactpage-image.png" 
-                    alt="Corporate Background" 
-                    className="w-full h-full object-cover" 
-                />
-            </div>
-
-            <div className="relative z-20 max-w-[1200px] mx-auto grid lg:grid-cols-5 gap-10 items-stretch">
-                
-                <div className="lg:col-span-2 bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-100 flex flex-col justify-center transform transition-transform hover:-translate-y-1 duration-300">
-                    <div>
-                        <h2 className="text-3xl font-black text-[#002147] mb-6">Contact Information</h2>
-                        <p className="text-slate-600 leading-relaxed mb-8">
-                            Reach out to us through any of the channels below. For official legal inquiries, please visit our headquarters.
-                        </p>
-                    </div>
-
-                    <div className="space-y-6">
-                        <div className="flex items-start gap-4">
-                            <div className="bg-blue-50 p-3 rounded-xl text-blue-600 shrink-0 shadow-sm mt-0.5">
-                                <MapPin size={22} />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-[#002147] text-lg mb-1">LandGuard Headquarters</h3>
-                                <p className="text-slate-600 text-sm leading-relaxed">
-                                    4th Floor, Blair Tower<br />
-                                    K/N Road, Ridge<br />
-                                    P.O. Box 12345 - 00100<br />
-                                    Nairobi, Kenya
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-4">
-                            <div className="bg-green-50 p-3 rounded-xl text-green-600 shrink-0 shadow-sm mt-0.5">
-                                <Phone size={22} />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-[#002147] text-lg mb-1">Phone Lines</h3>
-                                <p className="text-slate-600 text-sm flex flex-col gap-1">
-                                    <span>Main: <a href="tel:+254201234567" className="hover:text-[#f0a800] font-medium">+254 20 123 456 789</a></span>
-                                    <span>Support: <a href="tel:+254700000000" className="hover:text-[#f0a800] font-medium">+254 721 000 000</a></span>
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-4">
-                            <div className="bg-purple-50 p-3 rounded-xl text-purple-600 shrink-0 shadow-sm mt-0.5">
-                                <Mail size={22} />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-[#002147] text-lg mb-1">Email Address</h3>
-                                <p className="text-slate-600 text-sm flex flex-col gap-1">
-                                    <span><a href="mailto:support@landguard.co.ke" className="hover:text-[#f0a800] font-medium">support@landguard.co.ke</a></span>
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-4">
-                            <div className="bg-orange-50 p-3 rounded-xl text-orange-600 shrink-0 shadow-sm mt-0.5">
-                                <Clock size={22} />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-[#002147] text-lg mb-1">Business Hours (EAT)</h3>
-                                <p className="text-slate-600 text-sm leading-relaxed">
-                                    Monday - Friday: 8:00 AM - 5:00 PM<br />
-                                    Saturday: Closed<br />
-                                    Sunday & Public Holidays: Closed
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="lg:col-span-3 bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-100 relative overflow-hidden h-full flex flex-col justify-center transform transition-transform hover:-translate-y-1 duration-300">
-                    <div className="absolute -top-10 -right-10 bg-[#f0a800] h-40 w-40 rounded-full blur-3xl opacity-20"></div>
-                    
-                    {status === 'success' ? (
-                        <div className="flex flex-col items-center justify-center text-center h-full py-12 animate-in zoom-in duration-300 relative z-10">
-                            <div className="h-20 w-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6 shadow-sm">
-                                <CheckCircle size={40} />
-                            </div>
-                            <h3 className="text-3xl font-black text-[#002147] mb-3">Message Sent!</h3>
-                            <p className="text-slate-600 text-lg leading-relaxed">
-                                Asante! We have received your message and our team will get back to you shortly.
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="relative z-10">
-                            <h3 className="text-3xl font-black text-[#002147] mb-8">Send us a Message</h3>
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-bold text-[#002147]">Full Name</label>
-                                        <input 
-                                            type="text" 
-                                            required
-                                            className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3.5 focus:outline-none focus:border-[#f0a800] focus:ring-2 focus:ring-[#f0a800]/20 transition-all font-medium"
-                                            value={formData.name}
-                                            onChange={(e) => setFormData({...formData, name: e.target.value})}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-bold text-[#002147]">Email Address</label>
-                                        <input 
-                                            type="email" 
-                                            required
-                                            className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3.5 focus:outline-none focus:border-[#f0a800] focus:ring-2 focus:ring-[#f0a800]/20 transition-all font-medium"
-                                            value={formData.email}
-                                            onChange={(e) => setFormData({...formData, email: e.target.value})}
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-bold text-[#002147]">Subject</label>
-                                    <select 
-                                        className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3.5 focus:outline-none focus:border-[#f0a800] focus:ring-2 focus:ring-[#f0a800]/20 transition-all font-medium"
-                                        value={formData.subject}
-                                        onChange={(e) => setFormData({...formData, subject: e.target.value})}
-                                    >
-                                        <option value="">Select a topic...</option>
-                                        <option value="verification">Title Verification Issue</option>
-                                        <option value="valuation">AI Valuation Query</option>
-                                        <option value="other">Other Inquiry</option>
-                                    </select>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-bold text-[#002147]">Your Message</label>
-                                    <textarea 
-                                        required 
-                                        placeholder="How can we help you today?"
-                                        rows="5"
-                                        className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl p-4 focus:outline-none focus:border-[#f0a800] focus:ring-2 focus:ring-[#f0a800]/20 transition-all resize-none font-medium"
-                                        value={formData.message}
-                                        onChange={(e) => setFormData({...formData, message: e.target.value})}
-                                    ></textarea>
-                                </div>
-                                <button 
-                                    type="submit" 
-                                    disabled={status === 'submitting'}
-                                    className="w-full flex items-center justify-center gap-2 bg-[#f0a800] hover:bg-[#d69500] text-[#002147] font-black text-lg py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed mt-4"
-                                >
-                                    {status === 'submitting' ? 'Sending Message...' : (
-                                        <>Send Message <Send size={20} className="ml-1" /></>
-                                    )}
-                                </button>
-                            </form>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </section>
-      </main>
-
-      <footer className="bg-white px-6 py-10 border-t border-[#e7e3da] mt-auto">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between text-sm text-[#8d7f5e]">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f0a800]/20 text-[#f0a800]">
-              <ShieldCheck size={20} />
-            </div>
-            <span className="text-lg font-bold text-[#002147]">LandGuard</span>
-          </div>
-          
-          <div className="flex flex-wrap items-center gap-6 font-medium">
-            <Link to="/about" className="hover:text-[#f0a800] transition-colors">About</Link>
-            <Link to="/help" className="hover:text-[#f0a800] transition-colors">Help Center</Link>
-          </div>
-
-          <div className="text-xs font-medium">
-             © 2026 LandGuard. All rights reserved.
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+function getStatusPillClass(status) {
+    if (status === 'Resolved') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    if (status === 'Reviewed') return 'bg-blue-50 text-blue-700 border-blue-200';
+    return 'bg-amber-50 text-amber-800 border-amber-200';
 }
+
+function getNormalizedReplies(ticket) {
+    if (!ticket) return [];
+    if (Array.isArray(ticket.replies) && ticket.replies.length > 0) {
+        return ticket.replies;
+    }
+    if (ticket.registrarReply) {
+        return [
+            {
+                _id: `${ticket.ticketRef}-legacy-reply`,
+                senderName: ticket.repliedBy || 'Chief Registrar',
+                senderRole: 'Registrar',
+                message: ticket.registrarReply,
+                createdAt: ticket.repliedAt || ticket.updatedAt,
+            },
+        ];
+    }
+    return [];
+}
+
+function ContactPage() {
+    const { isAuthenticated, user } = useAuth();
+    const { showToast } = useToast();
+
+    const [activeCardTab, setActiveCardTab] = useState('send');
+
+    const [formData, setFormData] = useState({
+        name: user?.name || '',
+        email: user?.email || '',
+        subject: 'Title Verification Inquiry',
+        titleNumber: '',
+        message: '',
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [ticketRef, setTicketRef] = useState('');
+    const [submittedEmail, setSubmittedEmail] = useState('');
+
+    // Ticket Tracker State
+    const [trackTicketRef, setTrackTicketRef] = useState('');
+    const [trackEmail, setTrackEmail] = useState(user?.email || '');
+    const [trackingLoading, setTrackingLoading] = useState(false);
+    const [trackError, setTrackError] = useState('');
+    const [trackedTicket, setTrackedTicket] = useState(null);
+
+    const dashboardPath =
+        user?.role === 'Seller' ? '/seller' : user?.role === 'Buyer' ? '/buyer' : null;
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (formData.name.trim().length < 2) {
+            showToast('Please enter your full name (at least 2 characters).', 'warning');
+            return;
+        }
+        if (formData.message.trim().length < 10) {
+            showToast('Please provide at least 10 characters in your message.', 'warning');
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const cleanEmail = formData.email.trim();
+            const { data } = await api.post('/contact', {
+                name: formData.name.trim(),
+                email: cleanEmail,
+                subject: formData.subject,
+                titleNumber: formData.titleNumber.trim(),
+                message: formData.message.trim(),
+            });
+            setTicketRef(data.ticketRef || 'LG-MSG-VERIFIED');
+            setSubmittedEmail(cleanEmail);
+            showToast(
+                data.message || 'Inquiry routed to the Registrar Support Inbox.',
+                'success'
+            );
+            setFormData((prev) => ({ ...prev, titleNumber: '', message: '' }));
+        } catch (err) {
+            const errorMsg =
+                err?.response?.data?.message ||
+                'Unable to submit inquiry right now. Please try again shortly.';
+            showToast(errorMsg, 'error');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const performTrackLookup = async (refToFind, emailToFind) => {
+        const cleanRef = String(refToFind || '').trim().toUpperCase();
+        const cleanEmail = String(emailToFind || '').trim().toLowerCase();
+        if (!cleanRef || !cleanEmail) {
+            setTrackError('Please enter both your Ticket Reference and Email Address.');
+            return;
+        }
+
+        setTrackingLoading(true);
+        setTrackError('');
+        setTrackedTicket(null);
+        try {
+            const { data } = await api.get('/contact/track', {
+                params: { ticketRef: cleanRef, email: cleanEmail },
+            });
+            setTrackedTicket(data.inquiry);
+        } catch (err) {
+            setTrackError(
+                err?.response?.data?.message ||
+                    'No inquiry found matching that Ticket Reference and Email.'
+            );
+        } finally {
+            setTrackingLoading(false);
+        }
+    };
+
+    const handleTrackSubmit = async (e) => {
+        e.preventDefault();
+        await performTrackLookup(trackTicketRef, trackEmail);
+    };
+
+    const handleTrackJustSubmitted = async () => {
+        const lookupEmail = submittedEmail || formData.email;
+        setTrackTicketRef(ticketRef);
+        setTrackEmail(lookupEmail);
+        setActiveCardTab('track');
+        await performTrackLookup(ticketRef, lookupEmail);
+    };
+
+    const trackedReplies = getNormalizedReplies(trackedTicket);
+
+    return (
+        <Layout overlayHeader>
+            <div className="bg-[#f8f7f5] text-[#002147]">
+                {/* Homepage-matched Airy Image-Backed Hero Header */}
+                <section
+                    data-nav-theme="alabaster"
+                    className="relative overflow-hidden border-b border-[#e7e3da] px-4 pt-28 pb-14 sm:px-6 lg:px-8"
+                >
+                    <div className="absolute inset-0 z-0 bg-[#f8f7f5]">
+                        <div className="absolute top-0 right-0 h-[440px] w-[440px] rounded-full bg-[#f0a800]/12 blur-[100px]" />
+                        <div className="absolute bottom-0 left-0 h-[360px] w-[360px] rounded-full bg-[#002147]/6 blur-[90px]" />
+                        <div
+                            className="absolute inset-0 bg-cover bg-center opacity-20"
+                            style={{ backgroundImage: "url('/support/contact-hero.jpg')" }}
+                        />
+                    </div>
+
+                    <div className="relative z-10 mx-auto max-w-6xl">
+                        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                            <div className="max-w-2xl">
+                                <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e3da] bg-white/90 px-4 py-1.5 text-xs font-black tracking-widest text-[#002147] uppercase shadow-sm">
+                                    <Headphones className="h-3.5 w-3.5 text-[#f0a800]" />
+                                    Registry Support Desk
+                                </span>
+                                <h1 className="mt-4 text-3xl font-black tracking-tight text-[#002147] sm:text-4xl lg:text-5xl">
+                                    Contact <span className="text-[#d69500]">LandGuard Kenya</span>
+                                </h1>
+                                <p className="mt-3 text-sm leading-relaxed font-medium text-[#6e6248] sm:text-base">
+                                    Send verification questions directly into the Chief Registrar&apos;s Support Inbox or track replies using your ticket reference.
+                                </p>
+                            </div>
+                            <div className="inline-flex items-center gap-2 rounded-xl border border-[#e7e3da] bg-white/90 px-4 py-2.5 text-xs font-bold text-[#002147] shadow-sm">
+                                <Clock className="h-4 w-4 text-[#f0a800]" />
+                                <span>Typical response: within 4 business hours</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* 2-Column Support Desk Content */}
+                <section data-nav-theme="alabaster" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+                        {/* Left Column: Structured Channels */}
+                        <div className="space-y-6 lg:col-span-2">
+                            <div className="rounded-2xl border border-[#e7e3da] bg-white p-6 shadow-sm sm:p-7">
+                                <h2 className="text-lg font-bold text-[#002147]">
+                                    Official Support Channels
+                                </h2>
+                                <p className="mt-1 text-sm text-[#6e6248]">
+                                    Direct lines to our Upper Hill registry coordination desk.
+                                </p>
+
+                                <div className="mt-6 space-y-5">
+                                    {OFFICE_CHANNELS.map((channel) => {
+                                        const Icon = channel.icon;
+                                        return (
+                                            <div key={channel.label} className="flex items-start gap-3.5">
+                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f8f7f5] text-[#002147] ring-1 ring-[#e7e3da]">
+                                                    <Icon className="h-4 w-4" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                                        {channel.label}
+                                                    </p>
+                                                    <p className="mt-0.5 text-sm font-semibold text-[#002147]">
+                                                        {channel.primary}
+                                                    </p>
+                                                    <p className="text-xs text-[#6e6248]">
+                                                        {channel.secondary}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="mt-7 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] p-4">
+                                    <div className="flex items-start gap-3">
+                                        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#002147]" />
+                                        <div>
+                                            <p className="text-xs font-bold text-[#002147] uppercase">
+                                                Direct Registrar Escalation
+                                            </p>
+                                            <p className="mt-1 text-xs leading-relaxed text-[#6e6248]">
+                                                Every submitted message lands straight in the Registrar Support Inbox with a tracked ticket reference and in-app reply thread.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Right Column: Support Form + Ticket Tracker */}
+                        <div className="lg:col-span-3">
+                            <div className="rounded-2xl border border-[#e7e3da] bg-white p-6 shadow-sm sm:p-8">
+                                {/* 2-Tab Switcher */}
+                                <div className="mb-6 flex rounded-xl border border-[#e7e3da] bg-[#f8f7f5] p-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveCardTab('send')}
+                                        className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors sm:text-sm ${
+                                            activeCardTab === 'send'
+                                                ? 'bg-[#002147] text-white shadow-sm'
+                                                : 'text-[#6e6248] hover:text-[#002147]'
+                                        }`}
+                                    >
+                                        <Send className="h-3.5 w-3.5" />
+                                        <span>Send a Support Message</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveCardTab('track')}
+                                        className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors sm:text-sm ${
+                                            activeCardTab === 'track'
+                                                ? 'bg-[#002147] text-white shadow-sm'
+                                                : 'text-[#6e6248] hover:text-[#002147]'
+                                        }`}
+                                    >
+                                        <Search className="h-3.5 w-3.5" />
+                                        <span>Track Ticket &amp; Replies</span>
+                                    </button>
+                                </div>
+
+                                {activeCardTab === 'send' ? (
+                                    ticketRef ? (
+                                        <div className="py-6 text-center">
+                                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
+                                                <CheckCircle2 className="h-7 w-7" />
+                                            </div>
+                                            <h2 className="mt-4 text-2xl font-bold text-[#002147]">
+                                                Delivered to Registrar Support Inbox
+                                            </h2>
+                                            <p className="mx-auto mt-2 max-w-md text-sm text-[#6e6248]">
+                                                Your inquiry is now queued inside the Chief Registrar&apos;s Support Inbox. Save your ticket reference to read official replies right here or in your dashboard.
+                                            </p>
+                                            <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-5 py-3">
+                                                <span className="text-xs font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                                    Ticket Ref:
+                                                </span>
+                                                <span className="font-mono text-sm font-extrabold text-[#002147]">
+                                                    {ticketRef}
+                                                </span>
+                                            </div>
+                                            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={handleTrackJustSubmitted}
+                                                    className="cursor-pointer rounded-lg bg-[#f0a800] px-5 py-2.5 text-sm font-bold text-[#002147] transition-colors hover:bg-[#d69500]"
+                                                >
+                                                    Track This Ticket
+                                                </button>
+                                                {isAuthenticated && dashboardPath && (
+                                                    <Link
+                                                        to={dashboardPath}
+                                                        className="rounded-lg bg-[#002147] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#003366]"
+                                                    >
+                                                        Open My Inquiries
+                                                    </Link>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setTicketRef('')}
+                                                    className="cursor-pointer rounded-lg border border-[#e7e3da] bg-white px-5 py-2.5 text-sm font-semibold text-[#002147] transition-colors hover:bg-[#f8f7f5]"
+                                                >
+                                                    Send Another Inquiry
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div>
+                                                <h2 className="text-xl font-bold text-[#002147]">
+                                                    Send a Support Message
+                                                </h2>
+                                                <p className="mt-1 text-sm text-[#6e6248]">
+                                                    Include your Title / Parcel Number if inquiring about an existing submission.
+                                                </p>
+                                            </div>
+
+                                            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+                                                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                                    <div>
+                                                        <label
+                                                            htmlFor="contact-name"
+                                                            className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                        >
+                                                            Full Name
+                                                        </label>
+                                                        <input
+                                                            id="contact-name"
+                                                            name="name"
+                                                            type="text"
+                                                            required
+                                                            value={formData.name}
+                                                            onChange={handleChange}
+                                                            placeholder="e.g., Wanjiku Mwangi"
+                                                            className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm text-[#002147] placeholder-slate-400 focus:border-[#002147] focus:bg-white focus:ring-2 focus:ring-[#002147]/15 focus:outline-none"
+                                                        />
+                                                    </div>
+
+                                                    <div>
+                                                        <label
+                                                            htmlFor="contact-email"
+                                                            className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                        >
+                                                            Email Address
+                                                        </label>
+                                                        <input
+                                                            id="contact-email"
+                                                            name="email"
+                                                            type="email"
+                                                            required
+                                                            value={formData.email}
+                                                            onChange={handleChange}
+                                                            placeholder="you@example.co.ke"
+                                                            className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm text-[#002147] placeholder-slate-400 focus:border-[#002147] focus:bg-white focus:ring-2 focus:ring-[#002147]/15 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                                    <div>
+                                                        <label
+                                                            htmlFor="contact-subject"
+                                                            className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                        >
+                                                            Inquiry Category
+                                                        </label>
+                                                        <select
+                                                            id="contact-subject"
+                                                            name="subject"
+                                                            value={formData.subject}
+                                                            onChange={handleChange}
+                                                            className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm text-[#002147] focus:border-[#002147] focus:bg-white focus:ring-2 focus:ring-[#002147]/15 focus:outline-none"
+                                                        >
+                                                            <option value="Title Verification Inquiry">
+                                                                Title Verification Inquiry
+                                                            </option>
+                                                            <option value="Rejected Listing Clarification">
+                                                                Rejected Listing Clarification
+                                                            </option>
+                                                            <option value="Official Certificate & Seal Issue">
+                                                                Official Certificate &amp; Seal Issue
+                                                            </option>
+                                                            <option value="Buyer / Seller Account Access">
+                                                                Buyer / Seller Account Access
+                                                            </option>
+                                                            <option value="Report Suspected Fraudulent Listing">
+                                                                Report Suspected Fraudulent Listing
+                                                            </option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div>
+                                                        <label
+                                                            htmlFor="contact-title-number"
+                                                            className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                        >
+                                                            Title / Parcel Number (Optional)
+                                                        </label>
+                                                        <input
+                                                            id="contact-title-number"
+                                                            name="titleNumber"
+                                                            type="text"
+                                                            value={formData.titleNumber}
+                                                            onChange={handleChange}
+                                                            placeholder="e.g., LR-20418/NBO"
+                                                            className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm text-[#002147] uppercase placeholder:normal-case placeholder-slate-400 focus:border-[#002147] focus:bg-white focus:ring-2 focus:ring-[#002147]/15 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label
+                                                        htmlFor="contact-message"
+                                                        className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                    >
+                                                        Message Details
+                                                    </label>
+                                                    <textarea
+                                                        id="contact-message"
+                                                        name="message"
+                                                        rows={5}
+                                                        required
+                                                        value={formData.message}
+                                                        onChange={handleChange}
+                                                        placeholder="Describe your question, Title Number (if applicable), and how our team can assist..."
+                                                        className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-3 text-sm text-[#002147] placeholder-slate-400 focus:border-[#002147] focus:bg-white focus:ring-2 focus:ring-[#002147]/15 focus:outline-none"
+                                                    />
+                                                </div>
+
+                                                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                                                    <p className="text-xs text-[#6e6248]">
+                                                        Need immediate answers?{' '}
+                                                        <Link to="/help" className="font-semibold text-[#002147] underline hover:text-[#f0a800]">
+                                                            Search our Help Center
+                                                        </Link>
+                                                    </p>
+                                                    <button
+                                                        type="submit"
+                                                        disabled={submitting}
+                                                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#002147] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#003366] disabled:cursor-not-allowed disabled:opacity-60"
+                                                    >
+                                                        {submitting ? (
+                                                            <>
+                                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                                <span>Submitting...</span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Send className="h-4 w-4 text-[#f0a800]" />
+                                                                <span>Submit Inquiry</span>
+                                                            </>
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </>
+                                    )
+                                ) : (
+                                    <div className="space-y-6">
+                                        <div>
+                                            <h2 className="text-xl font-bold text-[#002147]">
+                                                Track Ticket &amp; Official Replies
+                                            </h2>
+                                            <p className="mt-1 text-sm text-[#6e6248]">
+                                                Enter your Ticket Reference and Email Address to inspect status updates and Registrar replies.
+                                            </p>
+                                        </div>
+
+                                        <form onSubmit={handleTrackSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                            <div>
+                                                <label
+                                                    htmlFor="track-ticket-ref"
+                                                    className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                >
+                                                    Ticket Reference
+                                                </label>
+                                                <input
+                                                    id="track-ticket-ref"
+                                                    type="text"
+                                                    required
+                                                    value={trackTicketRef}
+                                                    onChange={(e) => setTrackTicketRef(e.target.value)}
+                                                    placeholder="e.g., LG-MSG-A1B2"
+                                                    className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 font-mono text-sm text-[#002147] uppercase placeholder:font-sans placeholder:normal-case placeholder-slate-400 focus:border-[#002147] focus:bg-white focus:outline-none"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label
+                                                    htmlFor="track-email"
+                                                    className="block text-xs font-bold tracking-wider text-[#002147] uppercase"
+                                                >
+                                                    Email Address
+                                                </label>
+                                                <input
+                                                    id="track-email"
+                                                    type="email"
+                                                    required
+                                                    value={trackEmail}
+                                                    onChange={(e) => setTrackEmail(e.target.value)}
+                                                    placeholder="you@example.co.ke"
+                                                    className="mt-1.5 w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm text-[#002147] placeholder-slate-400 focus:border-[#002147] focus:bg-white focus:outline-none"
+                                                />
+                                            </div>
+
+                                            <div className="sm:col-span-2 flex justify-end">
+                                                <button
+                                                    type="submit"
+                                                    disabled={trackingLoading}
+                                                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#002147] px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#003366] disabled:opacity-60"
+                                                >
+                                                    {trackingLoading ? (
+                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <Search className="h-4 w-4 text-[#f0a800]" />
+                                                    )}
+                                                    Look Up Ticket
+                                                </button>
+                                            </div>
+                                        </form>
+
+                                        {trackError && (
+                                            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                                                {trackError}
+                                            </div>
+                                        )}
+
+                                        {trackedTicket && (
+                                            <div className="space-y-4 rounded-2xl border border-[#e7e3da] bg-[#f8f7f5] p-5">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e7e3da] pb-3">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="rounded-lg bg-[#002147] px-2.5 py-1 font-mono text-xs font-bold text-[#f0a800]">
+                                                            {trackedTicket.ticketRef}
+                                                        </span>
+                                                        <span
+                                                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${getStatusPillClass(
+                                                                trackedTicket.status
+                                                            )}`}
+                                                        >
+                                                            {trackedTicket.status}
+                                                        </span>
+                                                        {trackedTicket.titleNumber && (
+                                                            <Link
+                                                                to={`/report/${encodeURIComponent(trackedTicket.titleNumber)}`}
+                                                                className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#002147] ring-1 ring-[#e7e3da] hover:underline"
+                                                            >
+                                                                Parcel: {trackedTicket.titleNumber}
+                                                            </Link>
+                                                        )}
+                                                    </div>
+                                                    <span className="text-xs text-[#6e6248]">
+                                                        {new Date(trackedTicket.createdAt).toLocaleString()}
+                                                    </span>
+                                                </div>
+
+                                                <div>
+                                                    <h3 className="text-sm font-bold text-[#002147]">
+                                                        {trackedTicket.subject}
+                                                    </h3>
+                                                    <p className="mt-1 rounded-xl border border-[#e7e3da] bg-white p-3.5 text-sm leading-relaxed text-[#002147]">
+                                                        {trackedTicket.message}
+                                                    </p>
+                                                </div>
+
+                                                {trackedReplies.length > 0 ? (
+                                                    <div className="space-y-2.5">
+                                                        {trackedReplies.map((reply) => {
+                                                            const isReg = reply.senderRole === 'Registrar';
+                                                            return (
+                                                                <div
+                                                                    key={reply._id}
+                                                                    className={`rounded-xl border p-3.5 ${
+                                                                        isReg
+                                                                            ? 'border-emerald-200 bg-emerald-50'
+                                                                            : 'border-[#e7e3da] bg-white'
+                                                                    }`}
+                                                                >
+                                                                    <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                                                                        <span className={isReg ? 'text-emerald-800 inline-flex items-center gap-1.5' : 'text-[#002147] inline-flex items-center gap-1.5'}>
+                                                                            {isReg ? <ShieldCheck className="h-3.5 w-3.5" /> : <MessageSquare className="h-3.5 w-3.5 text-[#8d7f5e]" />}
+                                                                            {isReg ? `Chief Registrar (${reply.senderName})` : reply.senderName}
+                                                                        </span>
+                                                                        <span className="text-[11px] font-normal text-[#6e6248]">
+                                                                            {new Date(reply.createdAt).toLocaleString()}
+                                                                        </span>
+                                                                    </div>
+                                                                    <p className="mt-1.5 text-sm leading-relaxed text-[#002147]">
+                                                                        {reply.message}
+                                                                    </p>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-xs font-semibold text-[#6e6248]">
+                                                        Your inquiry is queued in the Registrar Support Inbox and awaiting an official reply.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </Layout>
+    );
+}
+
+export default ContactPage;

@@ -1,192 +1,274 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Eye, TrendingUp, Lock, ArrowRight, AlertTriangle, UserCircle, LogOut } from 'lucide-react';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+    AlertTriangle,
+    ArrowRight,
+    Award,
+    Building2,
+    CheckCircle2,
+    FileCheck2,
+    Lock,
+    MapPin,
+    Scale,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
+import Layout from '../components/Layout';
+import { useAuth } from '../context/useAuth';
 
-export default function AboutPage() {
-    const navigate = useNavigate();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState('');
+const PILLARS = [
+    {
+        icon: Award,
+        title: 'Official Sealed Title Deeds',
+        description:
+            'Every verified parcel receives a serialized digital Certificate of Title carrying the Chief Registrar seal and SHA-256 verification digest.',
+    },
+    {
+        icon: Scale,
+        title: 'AI Fair-Market Valuation',
+        description:
+            'Independent acreage and ward benchmarks flag overpricing or anomalies before buyers commit capital to a transaction.',
+    },
+    {
+        icon: Lock,
+        title: 'Immutable Chain of Custody',
+        description:
+            'Role-isolated workflows track every upload, registrar review, rejection reason, and issued title in an auditable record.',
+    },
+];
 
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    const storedName = localStorage.getItem('userName');
-    
-    if (token) {
-      setIsLoggedIn(true);
-      setUserName(storedName || 'User');
-    } else {
-      setIsLoggedIn(false);
-      setUserName('');
-    }
-  }, []);
+const CRISIS_POINTS = [
+    'Forged or duplicated paper title deeds circulating outside official county registries.',
+    'Opaque parcel boundaries and unverified seller claims across rapidly growing Kenyan wards.',
+    'Speculative pricing detached from fair per-acre market rates in neighboring blocks.',
+    'Months of manual registry queues before buyers know if an encumbrance exists.',
+];
 
-  const handleLogout = () => {
-    localStorage.clear();
-    setIsLoggedIn(false); 
-    setUserName('');
-    navigate('/'); 
-  };
-  return (
-    <div className="bg-[#f8f7f5] font-sans text-[#181610] antialiased min-h-screen flex flex-col">
-      
-      <header className="sticky top-0 z-50 flex items-center justify-between border-b border-[#e7e3da] bg-white/95 backdrop-blur-sm px-6 py-4 lg:px-20 shadow-sm">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f0a800] text-[#002147] shadow-md">
-            <ShieldCheck size={26} strokeWidth={2.5} />
-          </div>
-          <h2 className="text-[#002147] text-xl font-black tracking-tight">LandGuard</h2>
-        </Link>
-        
-        <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-slate-500 text-sm font-bold hover:text-[#002147] transition-colors">Home</Link>
+const STANDARD_POINTS = [
+    'Direct document verification and structured official deed issuance by a Chief Registrar.',
+    'Interactive Kenya parcel mapping pinpointing county, ward, and GPS boundary coordinates.',
+    'Transparent rejection logs stating exact compliance grounds so sellers can remediate cleanly.',
+    'Instant single-page A4 official certificate printing and public trust status lookup.',
+];
 
-          {isLoggedIn ? (
-            <div className="flex items-center gap-4 animate-in fade-in duration-300 ml-2 pl-6 border-l border-slate-200">
-              <span className="flex items-center gap-2 font-bold text-[#002147] bg-green-50 px-4 py-2 rounded-full border border-green-200 shadow-sm">
-                <UserCircle size={18} className="text-green-600"/>
-                {userName}!
-              </span>
-              <button onClick={handleLogout} className="flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-50 px-4 py-2 rounded-xl transition-colors cursor-pointer">
-                <LogOut size={16} /> Logout
-              </button>
-            </div>
-          ) : (
-            <div className="ml-2 pl-6 border-l border-slate-200">
-              <Link to="/login" className="text-slate-500 text-sm font-bold hover:text-[#002147] transition-colors">Login / Register</Link>
-            </div>
-          )}
-        </div>
-      </header>
+const STAKEHOLDERS = [
+    {
+        badge: 'FOR BUYERS',
+        icon: MapPin,
+        title: 'Buyer Dashboard',
+        description:
+            'Browse all active seller listings across Kenya, inspect parcel photos and map pins, filter by Registrar verification status, and print official A4 title certificates.',
+        points: ['Live Kenya map & ward search', 'Trust reports & AI valuations', 'Verified seal & encumbrance check'],
+    },
+    {
+        badge: 'FOR SELLERS',
+        icon: Building2,
+        title: 'Seller Portal',
+        description:
+            'Publish clean property listings with parcel imagery, exact GPS coordinates, and authenticated deed scans while tracking registrar inspection feedback in real time.',
+        points: ['Structured deed & parcel submission', 'Real-time pending & verified badges', 'Clear rejection reasons for resubmission'],
+    },
+    {
+        badge: 'FOR REGISTRARS',
+        icon: FileCheck2,
+        title: 'Chief Registrar Console',
+        description:
+            'Audit submitted title deeds side-by-side, reject deficient records with mandatory stated grounds, or seal and issue standardized digital Certificates of Title.',
+        points: ['Clean deed issuance retaining legal form', 'Official Chief Registrar digital seal', 'Mandatory reason enforcement on rejection'],
+    },
+];
 
-      <main className="flex-1">
-        <section className="relative text-white py-24 px-6 lg:px-20 text-center overflow-hidden bg-[#002147]">
-            <div className="absolute inset-0 z-0">
-                <div className="absolute inset-0 bg-[#002147]/80 z-10"></div> 
-                <div className="absolute right-0 top-0 h-[400px] w-[400px] rounded-full bg-[#f0a800]/20 blur-[100px] z-10"></div>
-                <div 
-                    className="absolute inset-0 bg-center bg-cover z-0 opacity-40 mix-blend-overlay"
-                    style={{ backgroundImage: "url('/nairobi-bg.jpg')" }}
-                ></div>
-            </div>
+function getDashboardRoute(role) {
+    if (role === 'Buyer') return { path: '/buyer', label: 'Open Buyer Dashboard' };
+    if (role === 'Seller') return { path: '/seller', label: 'Open Seller Portal' };
+    if (role === 'Registrar') return { path: '/registrar', label: 'Open Registrar Console' };
+    return { path: '/login', label: 'Access Registry Portal' };
+}
 
-            <div className="relative z-20 max-w-3xl mx-auto flex flex-col items-center">
-                <div className="bg-[#f0a800]/20 text-[#f0a800] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-6 border border-[#f0a800]/30 backdrop-blur-sm">
-                    Our Mission
-                </div>
-                <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight drop-shadow-md">
-                    Restoring Trust in <br/><span className="text-[#f0a800]">Real Estate.</span>
-                </h1>
-                <p className="text-lg text-slate-200 leading-relaxed font-light drop-shadow-sm">
-                    LandGuard was built to solve the "Information Asymmetry" crisis in the Kenyan land sector. 
-                    We provide a centralized, secure, and intelligent platform for property verification.
-                </p>
-            </div>
-        </section>
+function AboutPage() {
+    const { isAuthenticated, user } = useAuth();
+    const ctaTarget = isAuthenticated ? getDashboardRoute(user?.role) : { path: '/login', label: 'Get Started with LandGuard' };
 
-        <section className="relative py-24 px-6 lg:px-10 overflow-hidden">
-            <div className="absolute inset-0 z-0">
-                <div className="absolute inset-0 bg-[#001733]/80 z-10 backdrop-blur-[2px]"></div>
-                <img 
-                    src="/nairobi-city.jpg" 
-                    alt="Nairobi City CBD Image" 
-                    className="w-full h-full object-cover"
-                />
-            </div>
+    return (
+        <Layout overlayHeader>
+            <div className="bg-[#f8f7f5] text-[#002147]">
+                {/* Homepage-matched Airy Image-Backed Hero Header */}
+                <section
+                    data-nav-theme="alabaster"
+                    className="relative overflow-hidden border-b border-[#e7e3da] px-4 pt-28 pb-16 sm:px-6 lg:px-8"
+                >
+                    <div className="absolute inset-0 z-0 bg-[#f8f7f5]">
+                        <div className="absolute top-0 right-0 h-[440px] w-[440px] rounded-full bg-[#f0a800]/12 blur-[100px]" />
+                        <div className="absolute bottom-0 left-0 h-[360px] w-[360px] rounded-full bg-[#002147]/6 blur-[90px]" />
+                        <div
+                            className="absolute inset-0 bg-cover bg-center opacity-20"
+                            style={{ backgroundImage: "url('/support/about-hero.jpg')" }}
+                        />
+                    </div>
 
-            <div className="relative z-20 max-w-[1200px] mx-auto grid lg:grid-cols-2 gap-10 items-stretch">
-                
-                <div className="bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-100 flex flex-col justify-center transform transition-transform hover:-translate-y-1 duration-300">
-                    <h2 className="text-3xl font-black text-[#002147] mb-6">The Problem We Solve</h2>
-                    <p className="text-slate-600 leading-relaxed mb-8">
-                        For decades, property transactions have relied on fragmented, manual paper records. This opacity has fostered an environment ripe for exploitation, resulting in two major crises:
-                    </p>
-                    <ul className="space-y-6">
-                        <li className="flex items-start gap-4">
-                            <div className="bg-red-50 p-2.5 rounded-lg text-red-500 shrink-0 mt-0.5">
-                                <AlertTriangle size={20} />
-                            </div>
-                            <div>
-                                <strong className="text-[#002147] block text-lg mb-1">Title Fraud & Double Allocations</strong>
-                                <span className="text-slate-600 text-sm leading-relaxed">Fraudsters exploit delays in manual record updating to sell the same piece of land to multiple unsuspecting buyers.</span>
-                            </div>
-                        </li>
-                        <li className="flex items-start gap-4">
-                            <div className="bg-red-50 p-2.5 rounded-lg text-red-500 shrink-0 mt-0.5">
-                                <AlertTriangle size={20} />
-                            </div>
-                            <div>
-                                <strong className="text-[#002147] block text-lg mb-1">Value Inflation</strong>
-                                <span className="text-slate-600 text-sm leading-relaxed">Without a unified pricing index, buyers are often unable to determine if a quoted price aligns with fair market value.</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <div className="bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-100 flex flex-col justify-center relative overflow-hidden transform transition-transform hover:-translate-y-1 duration-300">
-                    <div className="absolute -top-10 -right-10 bg-[#f0a800] h-40 w-40 rounded-full blur-3xl opacity-20"></div>
-                    <h2 className="text-3xl font-black text-[#002147] mb-8 flex items-center gap-3">
-                        <ShieldCheck className="text-[#f0a800]" size={36} />
-                        The Solution
-                    </h2>
-                    <div className="space-y-8 relative z-10">
-                        <div className="flex gap-4 items-start">
-                            <div className="bg-blue-50 p-3 rounded-xl text-blue-600 shrink-0 shadow-sm"><Lock size={22} /></div>
-                            <div>
-                                <strong className="text-[#002147] block text-base mb-1">Digitized Chain of Custody</strong>
-                                <p className="text-sm text-slate-600 leading-relaxed">We centralize the historical timeline of ownership, ensuring buyers can instantly verify a title's legitimacy.</p>
-                            </div>
-                        </div>
-                        <div className="flex gap-4 items-start">
-                            <div className="bg-green-50 p-3 rounded-xl text-green-600 shrink-0 shadow-sm"><TrendingUp size={22} /></div>
-                            <div>
-                                <strong className="text-[#002147] block text-base mb-1">Intelligent AI Valuation</strong>
-                                <p className="text-sm text-slate-600 leading-relaxed">Our integrated machine learning model analyzes location and size data to predict fair market value and flag pricing anomalies.</p>
-                            </div>
-                        </div>
-                        <div className="flex gap-4 items-start">
-                            <div className="bg-purple-50 p-3 rounded-xl text-purple-600 shrink-0 shadow-sm"><Eye size={22} /></div>
-                            <div>
-                                <strong className="text-[#002147] block text-base mb-1">Role-Based Transparency</strong>
-                                <p className="text-sm text-slate-600 leading-relaxed">Strict access controls ensure only authorized registrars can verify documents, while giving buyers read-only transparency.</p>
-                            </div>
+                    <div className="relative z-10 mx-auto max-w-6xl">
+                        <div className="max-w-3xl">
+                            <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e3da] bg-white/90 px-4 py-1.5 text-xs font-black tracking-widest text-[#002147] uppercase shadow-sm">
+                                <ShieldCheck className="h-3.5 w-3.5 text-[#f0a800]" />
+                                About LandGuard Kenya
+                            </span>
+                            <h1 className="mt-5 text-3xl font-black tracking-tight text-[#002147] sm:text-4xl lg:text-5xl">
+                                Securing Kenya&apos;s land market through{' '}
+                                <span className="text-[#d69500]">verified digital title records.</span>
+                            </h1>
+                            <p className="mt-4 text-base leading-relaxed font-medium text-[#6e6248] sm:text-lg">
+                                LandGuard connects property buyers, verified sellers, and Chief Land Registrars on a single transparent platform combining official deed authentication, interactive Kenya parcel mapping, and AI valuation intelligence.
+                            </p>
                         </div>
                     </div>
-                </div>
-                
+                </section>
+
+                {/* 3-Column Institutional Pillar Bar */}
+                <section data-nav-theme="white" className="border-b border-[#e7e3da] bg-white">
+                    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                            {PILLARS.map((pillar) => {
+                                const Icon = pillar.icon;
+                                return (
+                                    <div key={pillar.title} className="flex items-start gap-4 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] p-5">
+                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#002147] text-[#f0a800]">
+                                            <Icon className="h-5 w-5" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-sm font-bold text-[#002147]">{pillar.title}</h2>
+                                            <p className="mt-1 text-sm leading-relaxed text-[#6e6248]">{pillar.description}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Crisis vs Standard 2-Column Comparison */}
+                <section data-nav-theme="alabaster" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                        <div className="rounded-2xl border border-[#e7e3da] bg-white p-7 shadow-sm sm:p-8">
+                            <div className="inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-bold tracking-wider text-amber-800 uppercase">
+                                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                                The Crisis We Address
+                            </div>
+                            <h2 className="mt-4 text-2xl font-bold text-[#002147]">
+                                Fragmented verification leaves buyers exposed to costly disputes.
+                            </h2>
+                            <p className="mt-2.5 text-sm leading-relaxed text-[#6e6248]">
+                                Paper-heavy conveyancing slows down legitimate transactions while leaving room for double allocations, tampered scans, and unverified valuations.
+                            </p>
+                            <ul className="mt-6 space-y-3.5">
+                                {CRISIS_POINTS.map((point) => (
+                                    <li key={point} className="flex items-start gap-3 text-sm text-slate-700">
+                                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                                        <span>{point}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="rounded-2xl border border-[#e7e3da] bg-white p-7 shadow-sm sm:p-8">
+                            <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase">
+                                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                The LandGuard Standard
+                            </div>
+                            <h2 className="mt-4 text-2xl font-bold text-[#002147]">
+                                Registry-grade validation built directly into every workspace.
+                            </h2>
+                            <p className="mt-2.5 text-sm leading-relaxed text-[#6e6248]">
+                                Every parcel passes structured legal review and geospatial indexing so buyers can confirm title authenticity before scheduling a site visit.
+                            </p>
+                            <ul className="mt-6 space-y-3.5">
+                                {STANDARD_POINTS.map((point) => (
+                                    <li key={point} className="flex items-start gap-3 text-sm text-slate-700">
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                                        <span>{point}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Stakeholder Dashboards Overview */}
+                <section data-nav-theme="white" className="border-t border-[#e7e3da] bg-white">
+                    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+                        <div className="max-w-2xl">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                <Users className="h-3.5 w-3.5 text-[#f0a800]" />
+                                Dedicated Role Workspaces
+                            </span>
+                            <h2 className="mt-2 text-2xl font-extrabold text-[#002147] sm:text-3xl">
+                                Built for Every Stakeholder
+                            </h2>
+                            <p className="mt-2 text-sm leading-relaxed text-[#6e6248] sm:text-base">
+                                Separation of duties guarantees that buyers inspect, sellers disclose, and registrars certify without overlapping privileges.
+                            </p>
+                        </div>
+
+                        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+                            {STAKEHOLDERS.map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                    <div key={item.title} className="flex flex-col rounded-2xl border border-[#e7e3da] bg-[#f8f7f5] p-6">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[11px] font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                                {item.badge}
+                                            </span>
+                                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#002147] ring-1 ring-[#e7e3da]">
+                                                <Icon className="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                        <h3 className="mt-4 text-lg font-bold text-[#002147]">{item.title}</h3>
+                                        <p className="mt-2 flex-1 text-sm leading-relaxed text-[#6e6248]">{item.description}</p>
+                                        <div className="mt-5 space-y-2 border-t border-[#e7e3da] pt-4">
+                                            {item.points.map((pt) => (
+                                                <div key={pt} className="flex items-center gap-2 text-xs font-semibold text-[#002147]">
+                                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#f0a800]" />
+                                                    <span>{pt}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Role-Aware CTA Banner */}
+                <section data-nav-theme="alabaster" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+                    <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#002147] bg-[#002147] p-8 text-white sm:flex-row sm:items-center">
+                        <div>
+                            <h2 className="text-xl font-bold text-white sm:text-2xl">
+                                Ready to verify or register a Kenyan land parcel?
+                            </h2>
+                            <p className="mt-1.5 text-sm text-slate-200">
+                                Enter your dedicated workspace or speak directly with our Nairobi registry support team.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Link
+                                to={ctaTarget.path}
+                                className="inline-flex items-center gap-2 rounded-lg bg-[#f0a800] px-5 py-2.5 text-sm font-bold text-[#002147] transition-colors hover:bg-[#d69500]"
+                            >
+                                <span>{ctaTarget.label}</span>
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                            >
+                                Contact Support
+                            </Link>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </section>
-
-        <section className="bg-white border-t border-[#e7e3da] py-20 px-6 text-center">
-            <h2 className="text-3xl font-black text-[#002147] mb-6">Ready to secure your investment?</h2>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link to="/" className="w-full sm:w-auto bg-[#002147] text-white px-8 py-4 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
-                    Search a Title
-                </Link>
-                <Link to="/login" className="w-full sm:w-auto bg-[#f0a800] text-[#002147] px-8 py-4 rounded-xl font-bold shadow-lg hover:bg-yellow-500 transition-all flex items-center justify-center gap-2">
-                    Create an Account <ArrowRight size={18} />
-                </Link>
-            </div>
-        </section>
-      </main>
-
-      
-
-      <footer className="bg-[#002147] px-6 py-10 border-t border-[#001733] text-slate-400 text-sm">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2 font-bold text-white">
-                <ShieldCheck size={20} className="text-[#f0a800]" /> LandGuard
-            </div>
-
-            <div className="flex flex-wrap items-center gap-6 font-medium">
-                        <Link to="/contact" className="hover:text-[#f0a800] transition-colors">Contact Us</Link>
-                        <Link to="/help" className="hover:text-[#f0a800] transition-colors">Help Center</Link>
-            </div>
-
-            <div className="text-xs font-medium">
-             © 2026 LandGuard. All rights reserved.
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+        </Layout>
+    );
 }
+
+export default AboutPage;

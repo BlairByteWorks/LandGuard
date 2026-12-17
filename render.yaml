@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: landguard-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: landguard-ai
+          property: url
+      - key: AI_SERVICE_SECRET
+        sync: false
+
+  - type: web
+    name: landguard-ai
+    runtime: python
+    rootDir: ai-service
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: AI_SERVICE_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "*"
