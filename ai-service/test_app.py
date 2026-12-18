@@ -11,21 +11,22 @@ class AiServiceTestCase(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
 
-    def test_health_endpoint(self):
+    def test_health_endpoint_covers_47_counties(self):
         res = self.client.get('/health')
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         self.assertEqual(data['status'], 'ok')
         self.assertTrue(data['modelReady'])
-        self.assertGreaterEqual(data['knownLocationsCount'], 12)
+        self.assertEqual(data['knownCountiesCount'], 47)
+        self.assertGreaterEqual(data['knownLocationsCount'], 60)
 
-    def test_locations_endpoint(self):
+    def test_locations_endpoint_includes_nationwide_markets(self):
         res = self.client.get('/locations')
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         names = [item['location'] for item in data['locations']]
-        self.assertIn('Kilimani', names)
-        self.assertIn('Karen', names)
+        for expected in ('Kilimani', 'Karen', 'Nyali', 'Diani', 'Naivasha', 'Riat Hills', 'Eldoret', 'Nanyuki'):
+            self.assertIn(expected, names)
 
     def test_predict_known_location_and_monotonic_scaling(self):
         small_res = self.client.post('/predict', json={
@@ -37,6 +38,7 @@ class AiServiceTestCase(unittest.TestCase):
         small_data = small_res.get_json()
         self.assertTrue(small_data['areaKnown'])
         self.assertEqual(small_data['matchedLocation'], 'Karen')
+        self.assertEqual(small_data['matchedCounty'], 'Nairobi')
         self.assertGreaterEqual(small_data['confidence'], 72)
 
         large_res = self.client.post('/predict', json={
@@ -48,10 +50,55 @@ class AiServiceTestCase(unittest.TestCase):
         large_data = large_res.get_json()
         self.assertGreater(large_data['predictedPrice'], small_data['predictedPrice'])
 
+    def test_predict_nationwide_regional_wards_and_county_fallback(self):
+        nyali = self.client.post('/predict', json={
+            'sizeAcres': 0.5,
+            'locationWard': 'Nyali',
+            'county': 'Mombasa',
+            'landUse': 'Residential',
+            'askingPrice': 26000000,
+        })
+        self.assertEqual(nyali.status_code, 200)
+        nyali_data = nyali.get_json()
+        self.assertTrue(nyali_data['areaKnown'])
+        self.assertEqual(nyali_data['matchedLocation'], 'Nyali')
+        self.assertEqual(nyali_data['matchedCounty'], 'Mombasa')
+
+        # Unlisted sub-ward should fall back cleanly to its county benchmark
+        sub_ward = self.client.post('/predict', json={
+            'sizeAcres': 1.0,
+            'locationWard': 'Kabarnet North Ridge',
+            'county': 'Baringo',
+            'landUse': 'Agricultural',
+            'askingPrice': 1400000,
+        })
+        self.assertEqual(sub_ward.status_code, 200)
+        sub_data = sub_ward.get_json()
+        self.assertTrue(sub_data['areaKnown'])
+        self.assertEqual(sub_data['matchedCounty'], 'Baringo')
+        self.assertEqual(sub_data['landUse'], 'Agricultural')
+
+    def test_predict_land_use_multiplier_commercial_above_agricultural(self):
+        comm = self.client.post('/predict', json={
+            'sizeAcres': 0.5,
+            'locationWard': 'Naivasha',
+            'county': 'Nakuru',
+            'landUse': 'Commercial',
+            'askingPrice': 4500000,
+        }).get_json()
+        agri = self.client.post('/predict', json={
+            'sizeAcres': 0.5,
+            'locationWard': 'Naivasha',
+            'county': 'Nakuru',
+            'landUse': 'Agricultural',
+            'askingPrice': 4500000,
+        }).get_json()
+        self.assertGreater(comm['predictedPrice'], agri['predictedPrice'])
+
     def test_predict_unknown_location_low_confidence(self):
         res = self.client.post('/predict', json={
             'sizeAcres': 1.0,
-            'locationWard': 'Turkana Rural',
+            'locationWard': 'Unmapped Remote Hamlet',
             'askingPrice': 5000000,
         })
         self.assertEqual(res.status_code, 200)

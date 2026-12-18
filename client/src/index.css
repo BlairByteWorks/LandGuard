@@ -34,3 +34,19 @@
     background: #ffffff !important;
   }
 }
+
+@keyframes lg-splash-progress {
+  0% {
+    width: 0%;
+  }
+  70% {
+    width: 54%;
+  }
+  100% {
+    width: 58%;
+  }
+}
+
+.lg-splash-bar {
+  animation: lg-splash-progress 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

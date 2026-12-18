@@ -5,10 +5,12 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { authenticateToken, getJwtSecret } = require('../middleware/auth');
 const { validatePassword, isValidEmail } = require('../utils/validators');
+const { sendPasswordResetEmail } = require('../utils/mailer');
 
 const router = express.Router();
 
 const SELF_REGISTRABLE_ROLES = ['Buyer', 'Seller'];
+const MAX_FAILED_LOGIN_ATTEMPTS = 3;
 
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 
@@ -84,13 +86,58 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
 
+        if (user.isLocked || (user.failedLoginAttempts || 0) >= MAX_FAILED_LOGIN_ATTEMPTS) {
+            return res.status(423).json({
+                message: 'Your account has been locked after 3 failed login attempts. Please reset your password to unlock your account.',
+                accountLocked: true,
+                requiresPasswordReset: true,
+                failedLoginAttempts: user.failedLoginAttempts || MAX_FAILED_LOGIN_ATTEMPTS,
+                attemptsRemaining: 0,
+                maxAttempts: MAX_FAILED_LOGIN_ATTEMPTS
+            });
+        }
+
         if (!user.password || !(user.password.startsWith('$2a$') || user.password.startsWith('$2b$'))) {
             return res.status(500).json({ message: 'Account password configuration is invalid. Please reset your password.' });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return res.status(401).json({ message: 'Invalid email or password.' });
+            const nextAttempts = (user.failedLoginAttempts || 0) + 1;
+            user.failedLoginAttempts = nextAttempts;
+
+            if (nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+                user.isLocked = true;
+                user.lockedAt = new Date();
+                await user.save();
+
+                return res.status(423).json({
+                    message: 'Your account has been locked after 3 failed login attempts. Please reset your password to unlock your account.',
+                    accountLocked: true,
+                    requiresPasswordReset: true,
+                    failedLoginAttempts: nextAttempts,
+                    attemptsRemaining: 0,
+                    maxAttempts: MAX_FAILED_LOGIN_ATTEMPTS
+                });
+            }
+
+            const attemptsRemaining = MAX_FAILED_LOGIN_ATTEMPTS - nextAttempts;
+            await user.save();
+
+            return res.status(401).json({
+                message: `Invalid email or password. You have ${attemptsRemaining} ${attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining before your account is locked.`,
+                accountLocked: false,
+                failedLoginAttempts: nextAttempts,
+                attemptsRemaining,
+                maxAttempts: MAX_FAILED_LOGIN_ATTEMPTS
+            });
+        }
+
+        if (user.failedLoginAttempts > 0 || user.isLocked || user.lockedAt) {
+            user.failedLoginAttempts = 0;
+            user.isLocked = false;
+            user.lockedAt = null;
+            await user.save();
         }
 
         const token = jwt.sign(
@@ -153,12 +200,20 @@ router.post('/forgot-password', async (req, res) => {
             const clientOrigin = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
             const resetUrl = `${clientOrigin}/reset-password/${rawToken}`;
 
-            if (process.env.NODE_ENV !== 'test') {
-                console.log('\n======================================================');
-                console.log('EMAIL SIMULATION SYSTEM (LandGuard)');
-                console.log(`TO: ${user.email}`);
-                console.log(`RESET LINK: ${resetUrl}`);
-                console.log('======================================================\n');
+            try {
+                const mailResult = await sendPasswordResetEmail({
+                    to: user.email,
+                    name: user.name,
+                    resetUrl
+                });
+                if (mailResult.sent && process.env.NODE_ENV !== 'test') {
+                    console.log(`[MAILER] Password reset email sent to ${user.email} (${mailResult.messageId})`);
+                }
+            } catch (mailErr) {
+                console.error(`[MAILER] SMTP error sending reset email to ${user.email}:`, mailErr.message);
+                if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
+                    console.log(`[MAILER FALLBACK] RESET LINK for ${user.email}: ${resetUrl}`);
+                }
             }
         }
 
@@ -196,9 +251,12 @@ router.post('/reset-password', async (req, res) => {
         user.password = await bcrypt.hash(newPassword, salt);
         user.resetPasswordToken = undefined;
         user.resetPasswordExpires = undefined;
+        user.failedLoginAttempts = 0;
+        user.isLocked = false;
+        user.lockedAt = null;
         await user.save();
 
-        return res.json({ message: 'Password successfully updated! You can now sign in.' });
+        return res.json({ message: 'Password updated and account unlocked! You can now sign in with your new password.' });
     } catch (err) {
         return res.status(500).json({ message: 'Failed to reset password.', error: err.message });
     }

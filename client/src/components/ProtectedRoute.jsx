@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
-    const { isAuthenticated, user, loading } = useAuth();
+    const { isAuthenticated, user, loading, sessionLocked, lockNotice } = useAuth();
     const location = useLocation();
 
     if (loading) {
@@ -17,7 +17,10 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     }
 
     if (!isAuthenticated || !user) {
-        return <Navigate to="/login" state={{ from: location }} replace />;
+        if (sessionLocked) {
+            return <div className="min-h-screen bg-[#002147]" aria-hidden="true" />;
+        }
+        return <Navigate to="/login" state={{ from: location, sessionExpired: Boolean(lockNotice) }} replace />;
     }
 
     if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {

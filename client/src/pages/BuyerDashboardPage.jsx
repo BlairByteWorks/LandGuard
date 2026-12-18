@@ -13,6 +13,13 @@ import BrandLogo from '../components/BrandLogo';
 import OfficialDeedModal from '../components/OfficialDeedModal';
 import KenyaPropertyMap from '../components/KenyaPropertyMap';
 import MyInquiriesPanel from '../components/MyInquiriesPanel';
+import {
+    KENYA_COUNTIES,
+    KENYA_REGIONS,
+    getWardEntriesForCounty,
+    getSubCountiesForCounty,
+    resolveDefaultPropertyImage
+} from '../utils/kenyaLocations';
 
 export default function BuyerDashboardPage() {
     const navigate = useNavigate();
@@ -21,6 +28,10 @@ export default function BuyerDashboardPage() {
 
     const userName = user?.name || 'Buyer';
     const userEmail = user?.email || '';
+    const nameParts = userName.split(/\s+/).filter(Boolean);
+    const userInitials = nameParts.length > 1
+        ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
+        : (nameParts[0]?.[0] || 'B').toUpperCase();
 
     const [activeTab, setActiveTab] = useState('marketplace');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -32,8 +43,10 @@ export default function BuyerDashboardPage() {
     // Verified Marketplace state
     const [listings, setListings] = useState([]);
     const [locations, setLocations] = useState([]);
+    const [counties, setCounties] = useState(KENYA_COUNTIES);
     const [loadingListings, setLoadingListings] = useState(true);
     const [search, setSearch] = useState('');
+    const [countyFilter, setCountyFilter] = useState('');
     const [locationFilter, setLocationFilter] = useState('');
     const [landUseFilter, setLandUseFilter] = useState('');
     const [sort, setSort] = useState('newest');
@@ -72,6 +85,7 @@ export default function BuyerDashboardPage() {
         api.get('/properties/locations')
             .then(({ data }) => {
                 if (Array.isArray(data?.locations)) setLocations(data.locations);
+                if (Array.isArray(data?.counties) && data.counties.length > 0) setCounties(data.counties);
             })
             .catch(() => {});
 
@@ -90,6 +104,7 @@ export default function BuyerDashboardPage() {
             const params = new URLSearchParams();
             params.set('status', 'Verified');
             if (search.trim()) params.set('search', search.trim());
+            if (countyFilter) params.set('county', countyFilter);
             if (locationFilter) params.set('location', locationFilter);
             if (landUseFilter) params.set('landUse', landUseFilter);
             if (sort) params.set('sort', sort);
@@ -101,7 +116,7 @@ export default function BuyerDashboardPage() {
         } finally {
             setLoadingListings(false);
         }
-    }, [search, locationFilter, landUseFilter, sort]);
+    }, [search, countyFilter, locationFilter, landUseFilter, sort]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -168,6 +183,25 @@ export default function BuyerDashboardPage() {
         return wards.size;
     }, [listings]);
 
+    const uniqueCountiesCount = useMemo(() => {
+        const active = new Set(listings.map((p) => String(p.county || '').trim().toLowerCase()).filter(Boolean));
+        return active.size;
+    }, [listings]);
+
+    const countyOfficialWards = useMemo(
+        () => (countyFilter ? getWardEntriesForCounty(countyFilter) : []),
+        [countyFilter]
+    );
+    const countySubCounties = useMemo(
+        () => (countyFilter ? getSubCountiesForCounty(countyFilter) : []),
+        [countyFilter]
+    );
+    const countyActiveApiWards = useMemo(() => {
+        if (!countyFilter) return locations;
+        const lowerCounty = countyFilter.toLowerCase();
+        return locations.filter((loc) => String(loc.county || '').toLowerCase() === lowerCounty);
+    }, [countyFilter, locations]);
+
     const savedIdSet = useMemo(() => new Set(savedIds.map((id) => String(id))), [savedIds]);
 
     const renderParcelCard = (prop, { isShortlistView = false } = {}) => {
@@ -176,7 +210,8 @@ export default function BuyerDashboardPage() {
         const isSaved = savedIdSet.has(String(prop._id));
         const activeMapSelection = isShortlistView ? selectedSavedMapId : selectedMapId;
         const isSelected = activeMapSelection === prop._id;
-        const coverSrc = prop.coverImage || prop.propertyImages?.[0] || '';
+        const fallbackCover = resolveDefaultPropertyImage(prop);
+        const coverSrc = prop.coverImage || prop.propertyImages?.[0] || fallbackCover;
         const photoCount = prop.propertyImages?.length || (coverSrc ? 1 : 0);
         const pricePerAcre = prop.sizeAcres > 0 ? Math.round(prop.listingPrice / prop.sizeAcres) : 0;
 
@@ -200,6 +235,11 @@ export default function BuyerDashboardPage() {
                             <img
                                 src={coverSrc}
                                 alt={`${prop.titleNumber} parcel`}
+                                onError={(e) => {
+                                    if (e.currentTarget.dataset.fallback) return;
+                                    e.currentTarget.dataset.fallback = '1';
+                                    e.currentTarget.src = fallbackCover;
+                                }}
                                 className="w-full h-full object-cover"
                             />
                         ) : (
@@ -338,11 +378,15 @@ export default function BuyerDashboardPage() {
                     </Link>
                 </div>
 
-                <nav className="px-3 py-5 space-y-1.5">
+                <nav className="flex flex-col gap-1 px-3 mt-5">
+                    <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400/80">
+                        Discovery &amp; Verification
+                    </p>
+
                     <button
                         type="button"
                         onClick={() => { setActiveTab('marketplace'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'marketplace' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -352,7 +396,7 @@ export default function BuyerDashboardPage() {
                     <button
                         type="button"
                         onClick={() => { setActiveTab('saved'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'saved' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -371,17 +415,21 @@ export default function BuyerDashboardPage() {
                     <button
                         type="button"
                         onClick={() => { setActiveTab('verify'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'verify' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
                         <SearchCheck size={18} /> Verify Title Number
                     </button>
 
+                    <p className="px-3.5 pt-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400/80">
+                        Resources &amp; Support
+                    </p>
+
                     <button
                         type="button"
                         onClick={() => { setActiveTab('guide'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'guide' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -391,31 +439,34 @@ export default function BuyerDashboardPage() {
                     <button
                         type="button"
                         onClick={() => { setActiveTab('inquiries'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'inquiries' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
                         <Mail size={18} /> Support &amp; Inquiries
                     </button>
 
-                    <Link
-                        to="/"
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                        <Home size={18} /> Public Homepage
-                    </Link>
+                    <div className="mt-3 pt-3 border-t border-white/10">
+                        <Link
+                            to="/"
+                            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                        >
+                            <Home size={18} /> Public Homepage
+                        </Link>
+                    </div>
                 </nav>
             </div>
 
             <div className="p-4 border-t border-white/10">
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="h-10 w-10 rounded-full bg-[#f0a800] text-[#002147] flex items-center justify-center font-black text-base shrink-0">
-                            {userName.charAt(0).toUpperCase()}
+                        <div className="h-10 w-10 rounded-full bg-[#f0a800] text-[#002147] flex items-center justify-center font-black text-sm shrink-0">
+                            {userInitials}
                         </div>
                         <div className="overflow-hidden">
                             <p className="font-bold text-white text-sm truncate">{userName}</p>
-                            <p className="text-xs text-slate-300 truncate">{userEmail}</p>
+                            <p className="text-[11px] font-semibold text-[#f0a800] truncate">Verified Buyer</p>
+                            <p className="text-[10px] text-slate-300 truncate">{userEmail}</p>
                         </div>
                     </div>
                     <button
@@ -503,14 +554,19 @@ export default function BuyerDashboardPage() {
                                     <p className="text-2xl sm:text-3xl font-black text-[#002147] mt-1">{savedProperties.length}</p>
                                 </button>
                                 <div className="bg-white p-5 rounded-2xl border border-[#e7e3da] shadow-sm">
-                                    <p className="text-[#8d7f5e] text-xs font-bold uppercase tracking-wider">Kenyan Wards Covered</p>
-                                    <p className="text-2xl sm:text-3xl font-black text-[#002147] mt-1">{uniqueWardsCount}</p>
+                                    <p className="text-[#8d7f5e] text-xs font-bold uppercase tracking-wider">Counties Active</p>
+                                    <p className="text-2xl sm:text-3xl font-black text-[#002147] mt-1">
+                                        {uniqueCountiesCount} <span className="text-base font-bold text-[#8d7f5e]">/ 47</span>
+                                    </p>
+                                    <p className="text-[11px] font-semibold text-[#8d7f5e] mt-0.5">
+                                        Nationwide Registry • {uniqueWardsCount} wards
+                                    </p>
                                 </div>
                             </div>
 
                             {/* Search & Filters */}
                             <div className="bg-white rounded-2xl border border-[#e7e3da] p-5 shadow-sm space-y-4">
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
                                     <div className="relative">
                                         <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8d7f5e]" />
                                         <input
@@ -523,14 +579,72 @@ export default function BuyerDashboardPage() {
                                     </div>
 
                                     <select
+                                        value={countyFilter}
+                                        onChange={(e) => {
+                                            setCountyFilter(e.target.value);
+                                            setLocationFilter('');
+                                        }}
+                                        className="rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm font-semibold text-[#002147] focus:border-[#f0a800] focus:outline-none cursor-pointer"
+                                    >
+                                        <option value="">All 47 Counties</option>
+                                        {KENYA_REGIONS.filter((r) => r.id !== 'All Kenya').map((reg) => {
+                                            const regCounties = counties.filter((c) => c.region === reg.id);
+                                            if (regCounties.length === 0) return null;
+                                            return (
+                                                <optgroup key={reg.id} label={reg.label}>
+                                                    {regCounties.map((c) => (
+                                                        <option key={c.name} value={c.name}>
+                                                            {c.code ? `${c.code} — ${c.name}` : c.name}
+                                                            {c.verifiedCount > 0 ? ` (${c.verifiedCount})` : ''}
+                                                        </option>
+                                                    ))}
+                                                </optgroup>
+                                            );
+                                        })}
+                                    </select>
+
+                                    <select
                                         value={locationFilter}
                                         onChange={(e) => setLocationFilter(e.target.value)}
                                         className="rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-4 py-2.5 text-sm font-semibold text-[#002147] focus:border-[#f0a800] focus:outline-none cursor-pointer"
                                     >
-                                        <option value="">All Wards / Locations</option>
-                                        {locations.map((loc) => (
-                                            <option key={loc.location} value={loc.location}>{loc.location}</option>
-                                        ))}
+                                        <option value="">
+                                            {countyFilter
+                                                ? `All Wards in ${countyFilter} (${countyOfficialWards.length})`
+                                                : 'All Wards / Locations'}
+                                        </option>
+                                        {!countyFilter ? (
+                                            countyActiveApiWards.map((loc) => (
+                                                <option key={loc.location} value={loc.location}>{loc.location}</option>
+                                            ))
+                                        ) : (
+                                            <>
+                                                {countyActiveApiWards.some(
+                                                    (loc) => !countyOfficialWards.some((w) => w.name.toLowerCase() === String(loc.location || '').toLowerCase())
+                                                ) && (
+                                                    <optgroup label="Featured Estates & Corridors">
+                                                        {countyActiveApiWards
+                                                            .filter((loc) => !countyOfficialWards.some((w) => w.name.toLowerCase() === String(loc.location || '').toLowerCase()))
+                                                            .map((loc) => (
+                                                                <option key={`api-${loc.location}`} value={loc.location}>
+                                                                    {loc.location}
+                                                                </option>
+                                                            ))}
+                                                    </optgroup>
+                                                )}
+                                                {countySubCounties.map((sc) => (
+                                                    <optgroup key={sc} label={sc}>
+                                                        {countyOfficialWards
+                                                            .filter((w) => w.subCounty === sc)
+                                                            .map((w) => (
+                                                                <option key={`${sc}-${w.name}`} value={w.name}>
+                                                                    {w.name}
+                                                                </option>
+                                                            ))}
+                                                    </optgroup>
+                                                ))}
+                                            </>
+                                        )}
                                     </select>
 
                                     <select
@@ -612,6 +726,7 @@ export default function BuyerDashboardPage() {
                                         type="button"
                                         onClick={() => {
                                             setSearch('');
+                                            setCountyFilter('');
                                             setLocationFilter('');
                                             setLandUseFilter('');
                                         }}

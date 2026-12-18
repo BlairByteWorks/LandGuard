@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-    LayoutDashboard, ClipboardList, Hourglass, ClipboardCheck,
+    Home, ClipboardList, Hourglass, ClipboardCheck,
     Clock, FileText, Eye, CheckCircle, Loader2, LogOut, XCircle,
     Search, Mail, Send, Menu, X, Award, FilePlus2, MapPin, ImagePlus,
-    MessageSquare, ShieldCheck
+    MessageSquare, ShieldCheck, RefreshCw, ArrowRight, ArrowLeft, AlertTriangle
 } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/useAuth';
@@ -16,12 +16,24 @@ import ConfirmModal from '../components/ConfirmModal';
 import RejectPropertyModal from '../components/RejectPropertyModal';
 import BrandLogo from '../components/BrandLogo';
 import KenyaPropertyMap from '../components/KenyaPropertyMap';
-import { resolveKenyaCoordinates } from '../utils/kenyaLocations';
+import {
+    resolveKenyaCoordinates,
+    KENYA_COUNTIES,
+    KENYA_REGIONS,
+    getCountyByName,
+    getWardEntriesForCounty,
+    getSubCountiesForCounty,
+    validateCoordinatesForCounty,
+    formatCountyBounds
+} from '../utils/kenyaLocations';
 import { compressImageFile } from '../utils/imageUtils';
 
 const EMPTY_ISSUE_FORM = {
     titleNumber: '',
     deedPlanNumber: '',
+    certificateNumber: '',
+    countyCode: '047',
+    registrySequence: null,
     county: 'Nairobi',
     locationWard: '',
     tenureType: 'Freehold',
@@ -43,7 +55,12 @@ export default function RegistrarVerificationPage() {
     const { user, logout } = useAuth();
     const { showToast } = useToast();
 
-    const userName = user?.name || 'Chief Registrar';
+    const userName = user?.name || 'Tony B. Okwaro';
+    const userEmail = user?.email || 'admin@landguard.com';
+    const nameParts = userName.split(/\s+/).filter(Boolean);
+    const userInitials = nameParts.length > 1
+        ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
+        : (nameParts[0]?.[0] || 'T').toUpperCase();
 
     const [activeTab, setActiveTab] = useState('pending');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,7 +71,6 @@ export default function RegistrarVerificationPage() {
     const [rejectedProperties, setRejectedProperties] = useState([]);
     const [inquiries, setInquiries] = useState([]);
     const [usersDirectory, setUsersDirectory] = useState([]);
-    const [locations, setLocations] = useState([]);
     const [stats, setStats] = useState({
         pendingCount: 0,
         verifiedCount: 0,
@@ -64,8 +80,12 @@ export default function RegistrarVerificationPage() {
     });
 
     const [issueForm, setIssueForm] = useState(EMPTY_ISSUE_FORM);
+    const [issueSubCounty, setIssueSubCounty] = useState('');
+    const [issueStep, setIssueStep] = useState(1);
+    const [issueStepError, setIssueStepError] = useState('');
+    const [sequenceInfo, setSequenceInfo] = useState(null);
+    const [loadingSequence, setLoadingSequence] = useState(false);
     const [issueMapFocus, setIssueMapFocus] = useState(null);
-    const [issueHasManualPin, setIssueHasManualPin] = useState(false);
     const [isIssuing, setIsIssuing] = useState(false);
 
     const [isLoading, setIsLoading] = useState(true);
@@ -85,14 +105,13 @@ export default function RegistrarVerificationPage() {
     const fetchAllData = useCallback(async () => {
         setIsLoading(true);
         try {
-            const [pendingRes, verifiedRes, rejectedRes, statsRes, contactRes, usersRes, locRes] = await Promise.all([
+            const [pendingRes, verifiedRes, rejectedRes, statsRes, contactRes, usersRes] = await Promise.all([
                 api.get('/properties/pending'),
                 api.get('/properties/verified'),
                 api.get('/properties/rejected'),
                 api.get('/properties/stats'),
                 api.get('/contact'),
-                api.get('/properties/users/directory'),
-                api.get('/properties/locations')
+                api.get('/properties/users/directory')
             ]);
 
             setPendingProperties(Array.isArray(pendingRes.data) ? pendingRes.data : []);
@@ -101,7 +120,6 @@ export default function RegistrarVerificationPage() {
             if (statsRes.data) setStats(statsRes.data);
             setInquiries(Array.isArray(contactRes.data) ? contactRes.data : []);
             setUsersDirectory(Array.isArray(usersRes.data?.users) ? usersRes.data.users : []);
-            setLocations(Array.isArray(locRes.data?.locations) ? locRes.data.locations : []);
         } catch (err) {
             showToast(err.response?.data?.message || 'Failed to load registrar console.', 'error');
         } finally {
@@ -173,21 +191,156 @@ export default function RegistrarVerificationPage() {
         }));
     };
 
+    const fetchNextSequence = useCallback(async (countyName) => {
+        if (!countyName) return;
+        setLoadingSequence(true);
+        try {
+            const { data } = await api.get(
+                `/properties/registrar-next-sequence?county=${encodeURIComponent(countyName)}`
+            );
+            setSequenceInfo(data);
+            setIssueForm((prev) => ({
+                ...prev,
+                titleNumber: data.titleNumber || prev.titleNumber,
+                deedPlanNumber: data.deedPlanNumber || prev.deedPlanNumber,
+                certificateNumber: data.certificateNumber || prev.certificateNumber,
+                countyCode: data.countyCode || prev.countyCode,
+                registrySequence: data.nextSequence ?? prev.registrySequence
+            }));
+        } catch (err) {
+            showToast(
+                err.response?.data?.message || 'Unable to compute next county registry sequence.',
+                'error'
+            );
+        } finally {
+            setLoadingSequence(false);
+        }
+    }, [showToast]);
+
+    useEffect(() => {
+        if (activeTab !== 'issue' || !issueForm.county) return undefined;
+        const timerId = window.setTimeout(() => {
+            fetchNextSequence(issueForm.county);
+        }, 0);
+        return () => window.clearTimeout(timerId);
+    }, [activeTab, issueForm.county, fetchNextSequence]);
+
+    const selectedCountyMeta = getCountyByName(issueForm.county);
+    const issueSubCounties = getSubCountiesForCounty(issueForm.county);
+    const issueWardEntries = getWardEntriesForCounty(issueForm.county);
+    const filteredIssueWards = issueSubCounty
+        ? issueWardEntries.filter((w) => w.subCounty === issueSubCounty)
+        : issueWardEntries;
+    const coordValidation = validateCoordinatesForCounty(
+        issueForm.coordinates?.lat,
+        issueForm.coordinates?.lng,
+        issueForm.county
+    );
+
     const handleIssueWardChange = (nextWard) => {
-        if (!issueHasManualPin) {
-            const resolved = resolveKenyaCoordinates(nextWard, issueForm.county);
-            if (resolved.matched) {
-                setIssueForm((prev) => ({
-                    ...prev,
-                    locationWard: nextWard,
-                    county: resolved.county,
-                    coordinates: { lat: resolved.lat, lng: resolved.lng }
-                }));
-                setIssueMapFocus({ lat: resolved.lat, lng: resolved.lng, ts: Date.now() });
+        setIssueStepError('');
+        const official = issueWardEntries.find(
+            (w) => w.name.toLowerCase() === String(nextWard || '').trim().toLowerCase()
+        );
+        if (official) {
+            setIssueSubCounty(official.subCounty);
+            setIssueForm((prev) => ({
+                ...prev,
+                locationWard: official.name,
+                coordinates: { lat: official.lat, lng: official.lng }
+            }));
+            setIssueMapFocus({ lat: official.lat, lng: official.lng, ts: Date.now() });
+            return;
+        }
+
+        const resolved = resolveKenyaCoordinates(nextWard, issueForm.county);
+        if (resolved.matched && String(resolved.county || '').toLowerCase() === String(issueForm.county || '').toLowerCase()) {
+            setIssueForm((prev) => ({
+                ...prev,
+                locationWard: nextWard,
+                coordinates: { lat: resolved.lat, lng: resolved.lng }
+            }));
+            setIssueMapFocus({ lat: resolved.lat, lng: resolved.lng, ts: Date.now() });
+            return;
+        }
+        setIssueForm((prev) => ({ ...prev, locationWard: nextWard }));
+    };
+
+    const handleIssueCountyChange = (nextCounty) => {
+        const cInfo = getCountyByName(nextCounty);
+        setIssueStepError('');
+        setIssueSubCounty('');
+        setIssueForm((prev) => ({
+            ...prev,
+            county: nextCounty,
+            countyCode: cInfo?.code || prev.countyCode,
+            locationWard: '',
+            coordinates: cInfo ? { lat: cInfo.lat, lng: cInfo.lng } : prev.coordinates
+        }));
+        if (cInfo) {
+            setIssueMapFocus({ lat: cInfo.lat, lng: cInfo.lng, ts: Date.now() });
+        }
+    };
+
+    const handleLatInput = (rawLat) => {
+        const num = Number(rawLat);
+        setIssueForm((prev) => ({
+            ...prev,
+            coordinates: {
+                lat: rawLat === '' ? '' : (Number.isFinite(num) ? num : prev.coordinates.lat),
+                lng: prev.coordinates.lng
+            }
+        }));
+        if (Number.isFinite(num) && Number.isFinite(Number(issueForm.coordinates?.lng))) {
+            setIssueMapFocus({ lat: num, lng: Number(issueForm.coordinates.lng), ts: Date.now() });
+        }
+    };
+
+    const handleLngInput = (rawLng) => {
+        const num = Number(rawLng);
+        setIssueForm((prev) => ({
+            ...prev,
+            coordinates: {
+                lat: prev.coordinates.lat,
+                lng: rawLng === '' ? '' : (Number.isFinite(num) ? num : prev.coordinates.lng)
+            }
+        }));
+        if (Number.isFinite(Number(issueForm.coordinates?.lat)) && Number.isFinite(num)) {
+            setIssueMapFocus({ lat: Number(issueForm.coordinates.lat), lng: num, ts: Date.now() });
+        }
+    };
+
+    const handleGoToStep = (targetStep) => {
+        if (targetStep === issueStep) return;
+        if (targetStep > 1 && !selectedCountyMeta) {
+            const msg = 'Please select a valid Kenyan county first.';
+            setIssueStepError(msg);
+            showToast(msg, 'warning');
+            return;
+        }
+        if (targetStep > 2) {
+            if (!String(issueForm.locationWard || '').trim()) {
+                const msg = 'Please select an official Registration Section / Ward first.';
+                setIssueStepError(msg);
+                showToast(msg, 'warning');
+                return;
+            }
+            if (!coordValidation.valid) {
+                setIssueStepError(coordValidation.message);
+                showToast(coordValidation.message, 'error');
                 return;
             }
         }
-        setIssueForm((prev) => ({ ...prev, locationWard: nextWard }));
+        if (targetStep > 3) {
+            if (!(Number(issueForm.sizeAcres) > 0) || !(Number(issueForm.listingPrice) > 0)) {
+                const msg = 'Please enter valid Parcel Area (Acres) and Assessed Value (Ksh).';
+                setIssueStepError(msg);
+                showToast(msg, 'warning');
+                return;
+            }
+        }
+        setIssueStepError('');
+        setIssueStep(targetStep);
     };
 
     const handleIssuePhotosChange = async (e) => {
@@ -209,6 +362,13 @@ export default function RegistrarVerificationPage() {
 
     const handleIssueDeedSubmit = async (e) => {
         e.preventDefault();
+        setIssueStepError('');
+        if (!coordValidation.valid) {
+            setIssueStep(2);
+            setIssueStepError(coordValidation.message);
+            showToast(coordValidation.message, 'error');
+            return;
+        }
         setIsIssuing(true);
         try {
             const payload = {
@@ -221,15 +381,22 @@ export default function RegistrarVerificationPage() {
             const { data } = await api.post('/properties/registrar-issue', payload);
             showToast(data.message || 'Official Title Deed issued and sealed!', 'success');
             setIssueForm(EMPTY_ISSUE_FORM);
+            setIssueSubCounty('');
+            setIssueStep(1);
+            setIssueStepError('');
             setIssueMapFocus(null);
-            setIssueHasManualPin(false);
             await fetchAllData();
             setActiveTab('verified');
             if (data.property?._id) {
                 setCertModal({ open: true, propertyId: data.property._id });
             }
         } catch (err) {
-            showToast(err.response?.data?.message || 'Failed to issue Title Deed.', 'error');
+            const msg = err.response?.data?.message || 'Failed to issue Title Deed.';
+            if (err.response?.data?.coordinateError) {
+                setIssueStep(2);
+            }
+            setIssueStepError(msg);
+            showToast(msg, 'error');
         } finally {
             setIsIssuing(false);
         }
@@ -310,19 +477,15 @@ export default function RegistrarVerificationPage() {
                     </Link>
                 </div>
 
-                <nav className="flex flex-col gap-1.5 px-3 mt-5">
-                    <Link
-                        to="/"
-                        className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition-colors text-sm font-semibold"
-                    >
-                        <LayoutDashboard size={18} />
-                        Public Homepage
-                    </Link>
+                <nav className="flex flex-col gap-1 px-3 mt-5">
+                    <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400/80">
+                        Verification &amp; Registry
+                    </p>
 
                     <button
                         type="button"
                         onClick={() => { setActiveTab('pending'); setMobileMenuOpen(false); }}
-                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'pending' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -334,21 +497,8 @@ export default function RegistrarVerificationPage() {
 
                     <button
                         type="button"
-                        onClick={() => { setActiveTab('issue'); setMobileMenuOpen(false); }}
-                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
-                            activeTab === 'issue' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                        }`}
-                    >
-                        <span className="flex items-center gap-3"><FilePlus2 size={18} /> Issue Title Deed</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${activeTab === 'issue' ? 'bg-[#002147] text-[#f0a800]' : 'bg-[#f0a800]/20 text-[#f0a800]'}`}>
-                            Seal
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
                         onClick={() => { setActiveTab('verified'); setMobileMenuOpen(false); }}
-                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'verified' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -361,7 +511,7 @@ export default function RegistrarVerificationPage() {
                     <button
                         type="button"
                         onClick={() => { setActiveTab('rejected'); setMobileMenuOpen(false); }}
-                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'rejected' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -371,10 +521,27 @@ export default function RegistrarVerificationPage() {
                         </span>
                     </button>
 
+                    <p className="px-3.5 pt-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400/80">
+                        Issuance &amp; Desk
+                    </p>
+
+                    <button
+                        type="button"
+                        onClick={() => { setActiveTab('issue'); setMobileMenuOpen(false); }}
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                            activeTab === 'issue' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        }`}
+                    >
+                        <span className="flex items-center gap-3"><FilePlus2 size={18} /> Issue Title Deed</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${activeTab === 'issue' ? 'bg-[#002147] text-[#f0a800]' : 'bg-[#f0a800]/20 text-[#f0a800]'}`}>
+                            Seal
+                        </span>
+                    </button>
+
                     <button
                         type="button"
                         onClick={() => { setActiveTab('inquiries'); setMobileMenuOpen(false); }}
-                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeTab === 'inquiries' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -385,17 +552,39 @@ export default function RegistrarVerificationPage() {
                             </span>
                         )}
                     </button>
+
+                    <div className="mt-3 pt-3 border-t border-white/10">
+                        <Link
+                            to="/"
+                            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition-colors text-sm font-semibold"
+                        >
+                            <Home size={18} />
+                            Public Homepage
+                        </Link>
+                    </div>
                 </nav>
             </div>
 
             <div className="p-4 border-t border-white/10">
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex w-full items-center justify-center gap-2 text-slate-300 hover:text-white transition-colors py-2.5 px-4 rounded-xl border border-white/15 hover:bg-white/10 text-sm font-bold cursor-pointer"
-                >
-                    <LogOut size={16} /> Log Out
-                </button>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                    <div className="flex items-center gap-3 mb-3">
+                        <div className="h-10 w-10 rounded-full bg-[#f0a800] text-[#002147] flex items-center justify-center font-black text-sm shrink-0">
+                            {userInitials}
+                        </div>
+                        <div className="overflow-hidden">
+                            <p className="font-bold text-white text-sm truncate">{userName}</p>
+                            <p className="text-[11px] font-semibold text-[#f0a800] truncate">Chief Land Registrar</p>
+                            <p className="text-[10px] text-slate-300 truncate">{userEmail}</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center justify-center gap-2 text-white hover:bg-white/10 transition-colors py-2.5 px-4 rounded-xl border border-white/15 text-xs font-bold cursor-pointer"
+                    >
+                        <LogOut size={15} /> Log Out
+                    </button>
+                </div>
             </div>
         </div>
     );
@@ -425,7 +614,21 @@ export default function RegistrarVerificationPage() {
                                 {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
                             </button>
                             <div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-[#002147] tracking-tight">
+                                <p className="text-xs font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                    Registrar Console <span className="mx-1">/</span>
+                                    <span className="text-[#002147]">
+                                        {activeTab === 'pending'
+                                            ? 'Pending Queue'
+                                            : activeTab === 'issue'
+                                                ? 'Issue Title Deed'
+                                                : activeTab === 'verified'
+                                                    ? 'Verified Registry'
+                                                    : activeTab === 'rejected'
+                                                        ? 'Rejected Submissions'
+                                                        : 'Support Inbox'}
+                                    </span>
+                                </p>
+                                <h2 className="text-2xl sm:text-3xl font-black text-[#002147] tracking-tight mt-0.5">
                                     {activeTab === 'pending'
                                         ? 'Pending Title Verifications'
                                         : activeTab === 'issue'
@@ -460,12 +663,6 @@ export default function RegistrarVerificationPage() {
                                     <FilePlus2 size={15} /> Issue Title Deed
                                 </button>
                             )}
-                            <div className="flex items-center gap-2.5 bg-white px-4 py-2 rounded-full shadow-sm border border-[#e7e3da]">
-                                <span className="font-bold text-sm text-[#002147]">{userName}</span>
-                                <div className="h-8 w-8 rounded-full bg-[#002147] flex items-center justify-center text-[#f0a800] font-black text-sm">
-                                    {userName.charAt(0).toUpperCase()}
-                                </div>
-                            </div>
                         </div>
                     </div>
 
@@ -504,297 +701,612 @@ export default function RegistrarVerificationPage() {
                         </div>
                     </div>
 
-                    {/* OFFICIAL DEED ISSUANCE STUDIO */}
+                    {/* OFFICIAL DEED ISSUANCE STUDIO (4-Step Sequential County Workflow) */}
                     {activeTab === 'issue' ? (
                         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                             <form
                                 onSubmit={handleIssueDeedSubmit}
-                                className="xl:col-span-5 bg-white rounded-2xl border border-[#e7e3da] p-6 shadow-sm space-y-4"
+                                className="xl:col-span-5 bg-white rounded-2xl border border-[#e7e3da] p-6 shadow-sm space-y-5"
                             >
-                                <div className="pb-3 border-b border-[#e7e3da]">
-                                    <h3 className="text-base font-black text-[#002147]">Registry Issuance Particulars</h3>
-                                    <p className="text-xs text-[#8d7f5e] mt-0.5">
-                                        Fields automatically populate the fixed Title Deed Certificate template.
-                                    </p>
+                                <div className="pb-3 border-b border-[#e7e3da] flex items-start justify-between gap-3">
+                                    <div>
+                                        <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#d69500]">
+                                            Step {issueStep} of 4 • Automated County Registry
+                                        </span>
+                                        <h3 className="text-base font-black text-[#002147] mt-0.5">
+                                            Sequential Title Registration
+                                        </h3>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => fetchNextSequence(issueForm.county)}
+                                        disabled={loadingSequence}
+                                        title="Refresh next sequence number from registry"
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#e7e3da] bg-[#f8f7f5] px-2.5 py-1.5 text-[11px] font-bold text-[#002147] hover:border-[#f0a800] cursor-pointer disabled:opacity-60"
+                                    >
+                                        <RefreshCw size={12} className={loadingSequence ? 'animate-spin' : ''} />
+                                        Sync Sequence
+                                    </button>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Title / Parcel No *
-                                        </label>
-                                        <input
-                                            required
-                                            placeholder="LR-44021/NBO"
-                                            value={issueForm.titleNumber}
-                                            onChange={(e) => setIssueForm({ ...issueForm, titleNumber: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-bold text-[#002147] focus:border-[#f0a800] focus:outline-none"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Deed Plan Ref
-                                        </label>
-                                        <input
-                                            placeholder="DP-2026-4402"
-                                            value={issueForm.deedPlanNumber}
-                                            onChange={(e) => setIssueForm({ ...issueForm, deedPlanNumber: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] focus:border-[#f0a800] focus:outline-none"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            County
-                                        </label>
-                                        <input
-                                            value={issueForm.county}
-                                            onChange={(e) => setIssueForm({ ...issueForm, county: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] focus:border-[#f0a800] focus:outline-none"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Section / Ward *
-                                        </label>
-                                        <input
-                                            required
-                                            list="registrar-wards"
-                                            placeholder="Kilimani"
-                                            value={issueForm.locationWard}
-                                            onChange={(e) => handleIssueWardChange(e.target.value)}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] focus:border-[#f0a800] focus:outline-none"
-                                        />
-                                        <datalist id="registrar-wards">
-                                            {locations.map((loc) => (
-                                                <option key={loc.location} value={loc.location} />
-                                            ))}
-                                        </datalist>
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Tenure
-                                        </label>
-                                        <select
-                                            value={issueForm.tenureType}
-                                            onChange={(e) => setIssueForm({ ...issueForm, tenureType: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
-                                        >
-                                            <option value="Freehold">Freehold</option>
-                                            <option value="Leasehold">Leasehold</option>
-                                        </select>
-                                    </div>
-                                    {issueForm.tenureType === 'Leasehold' ? (
-                                        <div>
-                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                                Lease Term (Yrs)
-                                            </label>
-                                            <input
-                                                type="number"
-                                                min="1"
-                                                value={issueForm.leaseTermYears}
-                                                onChange={(e) => setIssueForm({ ...issueForm, leaseTermYears: e.target.value })}
-                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
-                                            />
-                                        </div>
-                                    ) : (
-                                        <div>
-                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                                Land Use
-                                            </label>
-                                            <select
-                                                value={issueForm.landUse}
-                                                onChange={(e) => setIssueForm({ ...issueForm, landUse: e.target.value })}
-                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
-                                            >
-                                                <option value="Residential">Residential</option>
-                                                <option value="Commercial">Commercial</option>
-                                                <option value="Agricultural">Agricultural</option>
-                                                <option value="Mixed-Use">Mixed-Use</option>
-                                            </select>
-                                        </div>
-                                    )}
-
-                                    {issueForm.tenureType === 'Leasehold' && (
-                                        <div className="sm:col-span-2">
-                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                                Land Use
-                                            </label>
-                                            <select
-                                                value={issueForm.landUse}
-                                                onChange={(e) => setIssueForm({ ...issueForm, landUse: e.target.value })}
-                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
-                                            >
-                                                <option value="Residential">Residential</option>
-                                                <option value="Commercial">Commercial</option>
-                                                <option value="Agricultural">Agricultural</option>
-                                                <option value="Mixed-Use">Mixed-Use</option>
-                                            </select>
-                                        </div>
-                                    )}
-
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Area (Acres) *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            min="0.01"
-                                            required
-                                            placeholder="0.50"
-                                            value={issueForm.sizeAcres}
-                                            onChange={(e) => setIssueForm({ ...issueForm, sizeAcres: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Assessed Value (Ksh) *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            required
-                                            placeholder="25000000"
-                                            value={issueForm.listingPrice}
-                                            onChange={(e) => setIssueForm({ ...issueForm, listingPrice: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="pt-2 border-t border-[#e7e3da] space-y-3">
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Assign Registered LandGuard Account (Optional)
-                                        </label>
-                                        <select
-                                            value={issueForm.ownerId}
-                                            onChange={(e) => handleOwnerPick(e.target.value)}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
-                                        >
-                                            <option value="">-- Enter Proprietor Manually Below --</option>
-                                            {usersDirectory.map((u) => (
-                                                <option key={u._id} value={u._id}>
-                                                    {u.name} ({u.email}) — {u.role}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                        <div>
-                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                                Proprietor Full Name *
-                                            </label>
-                                            <input
-                                                required
-                                                placeholder="Wanjiku Mwangi"
-                                                value={issueForm.ownerName}
-                                                onChange={(e) => setIssueForm({ ...issueForm, ownerName: e.target.value })}
-                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-bold text-[#002147]"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                                National ID / Reg No
-                                            </label>
-                                            <input
-                                                placeholder="KE-ID-28491022"
-                                                value={issueForm.ownerIdNumber}
-                                                onChange={(e) => setIssueForm({ ...issueForm, ownerIdNumber: e.target.value })}
-                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
-                                            Encumbrances / Special Conditions
-                                        </label>
-                                        <input
-                                            value={issueForm.encumbrances}
-                                            onChange={(e) => setIssueForm({ ...issueForm, encumbrances: e.target.value })}
-                                            className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
-                                        />
-                                    </div>
-
-                                    <div className="pt-2 space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e]">
-                                                <MapPin size={12} className="text-[#f0a800]" /> Pin Parcel on Kenya Map
-                                            </label>
+                                {/* Stepper Navigation Pills */}
+                                <div className="grid grid-cols-4 gap-1.5">
+                                    {[
+                                        { step: 1, label: 'County' },
+                                        { step: 2, label: 'Location' },
+                                        { step: 3, label: 'Parcel' },
+                                        { step: 4, label: 'Seal' }
+                                    ].map((s) => {
+                                        const isCurrent = issueStep === s.step;
+                                        const isCompleted = issueStep > s.step;
+                                        return (
                                             <button
+                                                key={s.step}
                                                 type="button"
-                                                onClick={() => {
-                                                    const res = resolveKenyaCoordinates(issueForm.locationWard, issueForm.county);
-                                                    setIssueForm((prev) => ({ ...prev, coordinates: { lat: res.lat, lng: res.lng } }));
-                                                    setIssueMapFocus({ lat: res.lat, lng: res.lng, ts: Date.now() });
-                                                    setIssueHasManualPin(false);
-                                                }}
-                                                className="text-[11px] font-bold text-[#002147] underline cursor-pointer"
+                                                onClick={() => handleGoToStep(s.step)}
+                                                className={`rounded-xl px-2 py-2 text-center transition-all cursor-pointer border ${
+                                                    isCurrent
+                                                        ? 'border-[#002147] bg-[#002147] text-white shadow-sm'
+                                                        : isCompleted
+                                                            ? 'border-green-200 bg-green-50 text-green-800'
+                                                            : 'border-[#e7e3da] bg-[#f8f7f5] text-[#6e6248] hover:border-[#f0a800]'
+                                                }`}
                                             >
-                                                Snap to Ward
+                                                <span className="block text-[10px] font-black uppercase tracking-wider">
+                                                    {isCompleted ? `✓ 0${s.step}` : `0${s.step}`}
+                                                </span>
+                                                <span className="block text-xs font-bold truncate">{s.label}</span>
                                             </button>
-                                        </div>
-                                        <KenyaPropertyMap
-                                            mode="picker"
-                                            value={issueForm.coordinates}
-                                            focusLocation={issueMapFocus}
-                                            onChange={(nextCoords) => {
-                                                setIssueForm((prev) => ({ ...prev, coordinates: nextCoords }));
-                                                setIssueHasManualPin(true);
-                                            }}
-                                            heightClass="h-[220px]"
-                                        />
-                                    </div>
+                                        );
+                                    })}
+                                </div>
 
-                                    <div className="pt-2 space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e]">
-                                                <ImagePlus size={12} className="text-[#f0a800]" /> Parcel Photos ({issueForm.propertyImages.length}/4)
+                                {issueStepError && (
+                                    <div
+                                        role="alert"
+                                        className="rounded-xl border border-amber-300 border-l-4 border-l-amber-500 bg-amber-50 px-3.5 py-3 flex items-start gap-2.5 text-xs font-bold text-[#002147] shadow-sm"
+                                    >
+                                        <AlertTriangle size={16} className="shrink-0 text-amber-600 mt-0.5" />
+                                        <span className="flex-1 leading-snug">{issueStepError}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setIssueStepError('')}
+                                            className="text-amber-700/70 hover:text-amber-900 p-0.5 cursor-pointer"
+                                            aria-label="Dismiss warning"
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* STEP 1: County Jurisdiction & Automated Registry Numbers */}
+                                {issueStep === 1 && (
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1.5">
+                                                1. Select County Jurisdiction (All 47 Counties) *
                                             </label>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {issueForm.propertyImages.map((imgSrc, idx) => (
-                                                <div key={`${imgSrc.slice(0, 20)}-${idx}`} className="relative h-14 w-20 rounded-lg overflow-hidden border border-[#e7e3da]">
-                                                    <img src={imgSrc} alt={`Parcel ${idx + 1}`} className="w-full h-full object-cover" />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIssueForm((prev) => ({
-                                                            ...prev,
-                                                            propertyImages: prev.propertyImages.filter((_, i) => i !== idx)
-                                                        }))}
-                                                        className="absolute top-0.5 right-0.5 rounded-full bg-red-600 p-0.5 text-white cursor-pointer"
-                                                    >
-                                                        <X size={10} />
-                                                    </button>
-                                                </div>
-                                            ))}
-                                            {issueForm.propertyImages.length < 4 && (
-                                                <label className="h-14 px-3 rounded-lg border-2 border-dashed border-[#e7e3da] bg-[#f8f7f5] hover:border-[#f0a800] flex items-center gap-1.5 text-xs font-bold text-[#002147] cursor-pointer">
-                                                    <input
-                                                        type="file"
-                                                        accept="image/*"
-                                                        multiple
-                                                        className="hidden"
-                                                        onChange={handleIssuePhotosChange}
-                                                    />
-                                                    <ImagePlus size={14} /> Add Photo
-                                                </label>
+                                            <select
+                                                value={issueForm.county}
+                                                onChange={(e) => handleIssueCountyChange(e.target.value)}
+                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-3 text-sm font-bold text-[#002147] focus:border-[#f0a800] focus:outline-none cursor-pointer"
+                                            >
+                                                {KENYA_REGIONS.filter((r) => r.id !== 'All Kenya').map((reg) => (
+                                                    <optgroup key={reg.id} label={reg.label}>
+                                                        {KENYA_COUNTIES.filter((c) => c.region === reg.id).map((c) => (
+                                                            <option key={c.code} value={c.name}>
+                                                                {c.code} ({c.abbr}) — {c.name}
+                                                            </option>
+                                                        ))}
+                                                    </optgroup>
+                                                ))}
+                                            </select>
+                                            {selectedCountyMeta && (
+                                                <p className="mt-1.5 text-[11px] font-semibold text-[#8d7f5e]">
+                                                    {selectedCountyMeta.name} County Land Registry • Code {selectedCountyMeta.code} • {selectedCountyMeta.region} Region
+                                                </p>
                                             )}
                                         </div>
-                                    </div>
-                                </div>
 
-                                <button
-                                    type="submit"
-                                    disabled={isIssuing}
-                                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#002147] hover:bg-[#003366] text-white font-black py-4 px-5 shadow-md transition-all disabled:opacity-60 cursor-pointer"
-                                >
-                                    {isIssuing ? <Loader2 size={18} className="animate-spin" /> : <Award size={18} className="text-[#f0a800]" />}
-                                    {isIssuing ? 'Sealing & Registering...' : 'Register Property & Issue Sealed Deed'}
-                                </button>
+                                        <div className="rounded-2xl border border-[#e7e3da] bg-[#f8f7f5] p-4 space-y-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-[11px] font-black uppercase tracking-wider text-[#002147]">
+                                                    Automated Sequential Allocation
+                                                </span>
+                                                {loadingSequence ? (
+                                                    <Loader2 size={14} className="animate-spin text-[#002147]" />
+                                                ) : (
+                                                    <span className="rounded-full bg-[#002147] px-2.5 py-0.5 text-[10px] font-black text-[#f0a800] uppercase">
+                                                        Entry #{String(issueForm.registrySequence || 1).padStart(5, '0')}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="rounded-xl bg-white border border-[#e7e3da] px-3.5 py-2.5 text-xs flex items-center justify-between">
+                                                <span className="text-[#8d7f5e] font-semibold">Previous Registered Entry</span>
+                                                <span className="font-mono font-bold text-[#002147]">
+                                                    {sequenceInfo?.lastSequence
+                                                        ? `#${String(sequenceInfo.lastSequence).padStart(5, '0')}${sequenceInfo.lastTitleNumber ? ` (${sequenceInfo.lastTitleNumber})` : ''}`
+                                                        : 'First Entry in County'}
+                                                </span>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                <div className="rounded-xl bg-white border border-[#e7e3da] px-3 py-2">
+                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                        Next Title / Parcel No
+                                                    </p>
+                                                    <p className="font-mono text-sm font-black text-[#002147] mt-0.5">
+                                                        {issueForm.titleNumber || 'Calculating...'}
+                                                    </p>
+                                                </div>
+                                                <div className="rounded-xl bg-white border border-[#e7e3da] px-3 py-2">
+                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                        Deed Plan Folio Ref
+                                                    </p>
+                                                    <p className="font-mono text-sm font-bold text-[#002147] mt-0.5">
+                                                        {issueForm.deedPlanNumber || 'Calculating...'}
+                                                    </p>
+                                                </div>
+                                                <div className="sm:col-span-2 rounded-xl bg-white border border-[#e7e3da] px-3 py-2 flex items-center justify-between">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                        Certificate Serial
+                                                    </span>
+                                                    <span className="font-mono text-xs font-black text-[#d69500]">
+                                                        {issueForm.certificateNumber || 'Calculating...'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleGoToStep(2)}
+                                            disabled={loadingSequence || !issueForm.titleNumber}
+                                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#002147] hover:bg-[#003366] text-white font-bold py-3.5 px-5 text-sm shadow-sm cursor-pointer disabled:opacity-60"
+                                        >
+                                            Continue to Step 2: Standardized Location <ArrowRight size={16} className="text-[#f0a800]" />
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* STEP 2: Official Constituency & Ward + Standardized WGS84 County Coordinates */}
+                                {issueStep === 2 && (
+                                    <div className="space-y-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1.5">
+                                                    Sub-County / Constituency ({issueSubCounties.length})
+                                                </label>
+                                                <select
+                                                    value={issueSubCounty}
+                                                    onChange={(e) => setIssueSubCounty(e.target.value)}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] focus:border-[#f0a800] focus:outline-none cursor-pointer"
+                                                >
+                                                    <option value="">All Sub-Counties ({issueWardEntries.length} Wards)</option>
+                                                    {issueSubCounties.map((sc) => (
+                                                        <option key={sc} value={sc}>
+                                                            {sc}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1.5">
+                                                    Official Ward in {issueForm.county} *
+                                                </label>
+                                                <select
+                                                    required
+                                                    value={issueForm.locationWard}
+                                                    onChange={(e) => handleIssueWardChange(e.target.value)}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-bold text-[#002147] focus:border-[#f0a800] focus:outline-none cursor-pointer"
+                                                >
+                                                    <option value="">
+                                                        {issueSubCounty
+                                                            ? `Select Ward in ${issueSubCounty} (${filteredIssueWards.length})`
+                                                            : `Select Official Ward (${issueWardEntries.length})`}
+                                                    </option>
+                                                    {issueSubCounty ? (
+                                                        filteredIssueWards.map((w) => (
+                                                            <option key={`${w.subCounty}-${w.name}`} value={w.name}>
+                                                                {w.name}
+                                                            </option>
+                                                        ))
+                                                    ) : (
+                                                        issueSubCounties.map((sc) => (
+                                                            <optgroup key={sc} label={sc}>
+                                                                {issueWardEntries
+                                                                    .filter((w) => w.subCounty === sc)
+                                                                    .map((w) => (
+                                                                        <option key={`${sc}-${w.name}`} value={w.name}>
+                                                                            {w.name}
+                                                                        </option>
+                                                                    ))}
+                                                            </optgroup>
+                                                        ))
+                                                    )}
+                                                    {(selectedCountyMeta?.wards || []).some(
+                                                        (legacy) => !issueWardEntries.some((w) => w.name.toLowerCase() === legacy.toLowerCase())
+                                                    ) && !issueSubCounty && (
+                                                        <optgroup label="Curated Estates & Corridors">
+                                                            {(selectedCountyMeta?.wards || [])
+                                                                .filter((legacy) => !issueWardEntries.some((w) => w.name.toLowerCase() === legacy.toLowerCase()))
+                                                                .map((legacy) => (
+                                                                    <option key={`legacy-${legacy}`} value={legacy}>
+                                                                        {legacy}
+                                                                    </option>
+                                                                ))}
+                                                        </optgroup>
+                                                    )}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <p className="text-[11px] font-semibold text-[#6e6248]">
+                                            {issueWardEntries.length} IEBC Official Wards across {issueSubCounties.length} Sub-Counties in {issueForm.county}. Picking a ward snaps the GPS pin automatically.
+                                        </p>
+
+                                        <div className="rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                            <span className="font-bold text-[#002147]">
+                                                Authorized {issueForm.county} WGS84 Standard
+                                            </span>
+                                            <span className="font-mono text-[#6e6248]">
+                                                {formatCountyBounds(selectedCountyMeta?.bounds)}
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    Latitude (° WGS84) *
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    step="0.000001"
+                                                    required
+                                                    value={issueForm.coordinates?.lat ?? ''}
+                                                    onChange={(e) => handleLatInput(e.target.value)}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3 py-2 text-sm font-mono font-bold text-[#002147] focus:border-[#f0a800] focus:outline-none"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    Longitude (° WGS84) *
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    step="0.000001"
+                                                    required
+                                                    value={issueForm.coordinates?.lng ?? ''}
+                                                    onChange={(e) => handleLngInput(e.target.value)}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3 py-2 text-sm font-mono font-bold text-[#002147] focus:border-[#f0a800] focus:outline-none"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                    <MapPin size={12} className="text-[#f0a800]" /> Pin Parcel Inside {issueForm.county} Boundary
+                                                </label>
+                                                <div className="flex items-center gap-3">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const res = resolveKenyaCoordinates(issueForm.locationWard, issueForm.county);
+                                                            const check = validateCoordinatesForCounty(res.lat, res.lng, issueForm.county);
+                                                            const snapTarget = check.valid
+                                                                ? { lat: res.lat, lng: res.lng }
+                                                                : (selectedCountyMeta ? { lat: selectedCountyMeta.lat, lng: selectedCountyMeta.lng } : { lat: res.lat, lng: res.lng });
+                                                            setIssueForm((prev) => ({ ...prev, coordinates: snapTarget }));
+                                                            setIssueMapFocus({ ...snapTarget, ts: Date.now() });
+                                                        }}
+                                                        className="text-[11px] font-bold text-[#002147] underline cursor-pointer"
+                                                    >
+                                                        Snap to Ward / County Center
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <KenyaPropertyMap
+                                                mode="picker"
+                                                value={issueForm.coordinates}
+                                                focusLocation={issueMapFocus}
+                                                countyBounds={selectedCountyMeta?.bounds || null}
+                                                countyLabel={issueForm.county}
+                                                onChange={(nextCoords) => {
+                                                    setIssueForm((prev) => ({ ...prev, coordinates: nextCoords }));
+                                                }}
+                                                heightClass="h-[230px]"
+                                            />
+                                        </div>
+
+                                        {coordValidation.valid ? (
+                                            <div className="rounded-xl border border-green-200 bg-green-50 px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold text-green-800">
+                                                <CheckCircle size={15} className="shrink-0 text-green-600" />
+                                                Coordinates verified inside {issueForm.county} County ({selectedCountyMeta?.code}).
+                                            </div>
+                                        ) : (
+                                            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 flex items-start gap-2 text-xs font-bold text-red-700">
+                                                <AlertTriangle size={15} className="shrink-0 mt-0.5 text-red-600" />
+                                                <span>{coordValidation.message}</span>
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-3 gap-2.5 pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleGoToStep(1)}
+                                                className="col-span-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3 py-3 text-xs font-bold text-[#002147] cursor-pointer"
+                                            >
+                                                <ArrowLeft size={14} /> Back
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleGoToStep(3)}
+                                                disabled={!coordValidation.valid || !String(issueForm.locationWard || '').trim()}
+                                                className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002147] hover:bg-[#003366] text-white font-bold py-3 px-4 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+                                            >
+                                                Continue to Step 3: Parcel Details <ArrowRight size={15} className="text-[#f0a800]" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* STEP 3: Parcel Particulars & Photos */}
+                                {issueStep === 3 && (
+                                    <div className="space-y-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    Tenure *
+                                                </label>
+                                                <select
+                                                    value={issueForm.tenureType}
+                                                    onChange={(e) => setIssueForm({ ...issueForm, tenureType: e.target.value })}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
+                                                >
+                                                    <option value="Freehold">Freehold</option>
+                                                    <option value="Leasehold">Leasehold</option>
+                                                </select>
+                                            </div>
+
+                                            {issueForm.tenureType === 'Leasehold' ? (
+                                                <div>
+                                                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                        Lease Term (Yrs)
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        value={issueForm.leaseTermYears}
+                                                        onChange={(e) => setIssueForm({ ...issueForm, leaseTermYears: e.target.value })}
+                                                        className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <div>
+                                                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                        Land Use *
+                                                    </label>
+                                                    <select
+                                                        value={issueForm.landUse}
+                                                        onChange={(e) => setIssueForm({ ...issueForm, landUse: e.target.value })}
+                                                        className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
+                                                    >
+                                                        <option value="Residential">Residential</option>
+                                                        <option value="Commercial">Commercial</option>
+                                                        <option value="Agricultural">Agricultural</option>
+                                                        <option value="Mixed-Use">Mixed-Use</option>
+                                                    </select>
+                                                </div>
+                                            )}
+
+                                            {issueForm.tenureType === 'Leasehold' && (
+                                                <div className="sm:col-span-2">
+                                                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                        Land Use *
+                                                    </label>
+                                                    <select
+                                                        value={issueForm.landUse}
+                                                        onChange={(e) => setIssueForm({ ...issueForm, landUse: e.target.value })}
+                                                        className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
+                                                    >
+                                                        <option value="Residential">Residential</option>
+                                                        <option value="Commercial">Commercial</option>
+                                                        <option value="Agricultural">Agricultural</option>
+                                                        <option value="Mixed-Use">Mixed-Use</option>
+                                                    </select>
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    Area (Acres) *
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    min="0.01"
+                                                    required
+                                                    placeholder="0.50"
+                                                    value={issueForm.sizeAcres}
+                                                    onChange={(e) => {
+                                                        setIssueStepError('');
+                                                        setIssueForm({ ...issueForm, sizeAcres: e.target.value });
+                                                    }}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
+                                                />
+                                                {Number(issueForm.sizeAcres) > 0 && (
+                                                    <p className="mt-1 text-[10px] font-semibold text-[#8d7f5e]">
+                                                        {(Number(issueForm.sizeAcres) * 0.404686).toFixed(4)} Hectares
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    Assessed Value (Ksh) *
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    required
+                                                    placeholder="25000000"
+                                                    value={issueForm.listingPrice}
+                                                    onChange={(e) => {
+                                                        setIssueStepError('');
+                                                        setIssueForm({ ...issueForm, listingPrice: e.target.value });
+                                                    }}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="pt-2 space-y-2">
+                                            <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                <ImagePlus size={12} className="text-[#f0a800]" /> Parcel Photos ({issueForm.propertyImages.length}/4 Optional)
+                                            </label>
+                                            <div className="flex flex-wrap gap-2">
+                                                {issueForm.propertyImages.map((imgSrc, idx) => (
+                                                    <div key={`${imgSrc.slice(0, 20)}-${idx}`} className="relative h-14 w-20 rounded-lg overflow-hidden border border-[#e7e3da]">
+                                                        <img src={imgSrc} alt={`Parcel ${idx + 1}`} className="w-full h-full object-cover" />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setIssueForm((prev) => ({
+                                                                ...prev,
+                                                                propertyImages: prev.propertyImages.filter((_, i) => i !== idx)
+                                                            }))}
+                                                            className="absolute top-0.5 right-0.5 rounded-full bg-red-600 p-0.5 text-white cursor-pointer"
+                                                        >
+                                                            <X size={10} />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                                {issueForm.propertyImages.length < 4 && (
+                                                    <label className="h-14 px-3 rounded-lg border-2 border-dashed border-[#e7e3da] bg-[#f8f7f5] hover:border-[#f0a800] flex items-center gap-1.5 text-xs font-bold text-[#002147] cursor-pointer">
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            multiple
+                                                            className="hidden"
+                                                            onChange={handleIssuePhotosChange}
+                                                        />
+                                                        <ImagePlus size={14} /> Add Photo
+                                                    </label>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-3 gap-2.5 pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleGoToStep(2)}
+                                                className="col-span-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3 py-3 text-xs font-bold text-[#002147] cursor-pointer"
+                                            >
+                                                <ArrowLeft size={14} /> Back
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleGoToStep(4)}
+                                                className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002147] hover:bg-[#003366] text-white font-bold py-3 px-4 text-xs sm:text-sm cursor-pointer"
+                                            >
+                                                Continue to Step 4: Proprietor &amp; Seal <ArrowRight size={15} className="text-[#f0a800]" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* STEP 4: Registered Proprietor & Official Sealing */}
+                                {issueStep === 4 && (
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                Assign Registered LandGuard Account (Optional)
+                                            </label>
+                                            <select
+                                                value={issueForm.ownerId}
+                                                onChange={(e) => handleOwnerPick(e.target.value)}
+                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147] cursor-pointer"
+                                            >
+                                                <option value="">-- Enter Proprietor Manually Below --</option>
+                                                {usersDirectory.map((u) => (
+                                                    <option key={u._id} value={u._id}>
+                                                        {u.name} ({u.email}) — {u.role}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    Proprietor Full Name *
+                                                </label>
+                                                <input
+                                                    required
+                                                    placeholder="Wanjiku Mwangi"
+                                                    value={issueForm.ownerName}
+                                                    onChange={(e) => {
+                                                        setIssueStepError('');
+                                                        setIssueForm({ ...issueForm, ownerName: e.target.value });
+                                                    }}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-bold text-[#002147]"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                    National ID / Reg No
+                                                </label>
+                                                <input
+                                                    placeholder="KE-ID-28491022"
+                                                    value={issueForm.ownerIdNumber}
+                                                    onChange={(e) => setIssueForm({ ...issueForm, ownerIdNumber: e.target.value })}
+                                                    className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e] mb-1">
+                                                Encumbrances / Special Conditions
+                                            </label>
+                                            <input
+                                                value={issueForm.encumbrances}
+                                                onChange={(e) => setIssueForm({ ...issueForm, encumbrances: e.target.value })}
+                                                className="w-full rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3.5 py-2.5 text-sm font-semibold text-[#002147]"
+                                            />
+                                        </div>
+
+                                        <div className="rounded-xl border border-[#e7e3da] bg-[#f8f7f5] p-3.5 text-xs space-y-1">
+                                            <p className="font-black text-[#002147] uppercase tracking-wider text-[10px]">
+                                                Final Registry Confirmation
+                                            </p>
+                                            <p className="text-[#475569]">
+                                                <strong className="text-[#002147]">{issueForm.titleNumber}</strong> • {issueForm.county} ({selectedCountyMeta?.code}) • {issueForm.locationWard}
+                                            </p>
+                                            <p className="font-mono text-[11px] text-[#6e6248]">
+                                                GPS: {Number(issueForm.coordinates.lat).toFixed(4)}°, {Number(issueForm.coordinates.lng).toFixed(4)}° • {issueForm.sizeAcres} Ac
+                                            </p>
+                                        </div>
+
+                                        <div className="grid grid-cols-3 gap-2.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleGoToStep(3)}
+                                                className="col-span-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#e7e3da] bg-[#f8f7f5] px-3 py-3.5 text-xs font-bold text-[#002147] cursor-pointer"
+                                            >
+                                                <ArrowLeft size={14} /> Back
+                                            </button>
+                                            <button
+                                                type="submit"
+                                                disabled={isIssuing || !coordValidation.valid}
+                                                className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[#002147] hover:bg-[#003366] text-white font-black py-3.5 px-4 shadow-md transition-all disabled:opacity-60 cursor-pointer text-xs sm:text-sm"
+                                            >
+                                                {isIssuing ? <Loader2 size={18} className="animate-spin" /> : <Award size={18} className="text-[#f0a800]" />}
+                                                {isIssuing ? 'Sealing & Registering...' : 'Register Property & Issue Sealed Deed'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
                             </form>
 
                             <div className="xl:col-span-7 xl:sticky xl:top-6">

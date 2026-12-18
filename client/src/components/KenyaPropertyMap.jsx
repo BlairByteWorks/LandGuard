@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Globe, Layers, MapPin } from 'lucide-react';
-import { KENYA_CENTER, KENYA_BOUNDS, resolveKenyaCoordinates, formatCoords } from '../utils/kenyaLocations';
+import { KENYA_CENTER, KENYA_BOUNDS, KENYA_REGIONS, resolveKenyaCoordinates, formatCoords } from '../utils/kenyaLocations';
 
 const TILE_LAYERS = {
     street: {
@@ -55,6 +55,8 @@ export default function KenyaPropertyMap({
     value = null,
     onChange = null,
     focusLocation = null,
+    countyBounds = null,
+    countyLabel = '',
     heightClass = 'h-[420px]'
 }) {
     const containerRef = useRef(null);
@@ -62,11 +64,13 @@ export default function KenyaPropertyMap({
     const tileLayerRef = useRef(null);
     const markersLayerRef = useRef(null);
     const pickerMarkerRef = useRef(null);
+    const countyBoundaryLayerRef = useRef(null);
     const onChangeRef = useRef(onChange);
     const onSelectRef = useRef(onSelectProperty);
     const onOpenReportRef = useRef(onOpenReport);
 
     const [mapStyle, setMapStyle] = useState('street');
+    const [selectedRegion, setSelectedRegion] = useState('All Kenya');
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -149,6 +153,7 @@ export default function KenyaPropertyMap({
             tileLayerRef.current = null;
             markersLayerRef.current = null;
             pickerMarkerRef.current = null;
+            countyBoundaryLayerRef.current = null;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mode]);
@@ -174,6 +179,42 @@ export default function KenyaPropertyMap({
             pickerMarkerRef.current.setLatLng([value.lat, value.lng]);
         }
     }, [mode, value]);
+
+    // Render dashed county boundary box & fit bounds when countyBounds changes in picker mode
+    useEffect(() => {
+        const map = mapRef.current;
+        if (mode !== 'picker' || !map) return;
+
+        if (countyBoundaryLayerRef.current) {
+            map.removeLayer(countyBoundaryLayerRef.current);
+            countyBoundaryLayerRef.current = null;
+        }
+
+        if (
+            countyBounds &&
+            countyBounds.minLat != null &&
+            countyBounds.maxLat != null &&
+            countyBounds.minLng != null &&
+            countyBounds.maxLng != null
+        ) {
+            const boundsLatLng = [
+                [countyBounds.minLat, countyBounds.minLng],
+                [countyBounds.maxLat, countyBounds.maxLng]
+            ];
+            const rect = L.rectangle(boundsLatLng, {
+                color: '#002147',
+                weight: 2,
+                dashArray: '6, 6',
+                fillColor: '#f0a800',
+                fillOpacity: 0.08
+            }).addTo(map);
+            if (countyLabel) {
+                rect.bindTooltip(`${countyLabel} Registry Zone`, { sticky: true });
+            }
+            countyBoundaryLayerRef.current = rect;
+            map.fitBounds(boundsLatLng, { padding: [24, 24], maxZoom: 12 });
+        }
+    }, [mode, countyBounds, countyLabel]);
 
     // Snap picker map smoothly when Ward focusLocation changes
     useEffect(() => {
@@ -249,8 +290,16 @@ export default function KenyaPropertyMap({
     }, [mode, properties, selectedPropertyId, singleFocus]);
 
     const handleResetKenyaView = () => {
+        setSelectedRegion('All Kenya');
         if (!mapRef.current) return;
         mapRef.current.flyTo([KENYA_CENTER.lat, KENYA_CENTER.lng], 6, { duration: 0.7 });
+    };
+
+    const handleRegionJump = (regionId) => {
+        setSelectedRegion(regionId);
+        if (!mapRef.current) return;
+        const target = KENYA_REGIONS.find((r) => r.id === regionId) || KENYA_REGIONS[0];
+        mapRef.current.flyTo([target.lat, target.lng], target.zoom, { duration: 0.75 });
     };
 
     return (
@@ -258,7 +307,20 @@ export default function KenyaPropertyMap({
             <div ref={containerRef} className={`w-full ${heightClass} z-0`} />
 
             {/* Floating Map Controls */}
-            <div className="no-print absolute top-3 right-3 z-[400] flex flex-wrap items-center gap-2">
+            <div className="no-print absolute top-3 right-3 z-[400] flex flex-wrap items-center justify-end gap-2 max-w-[calc(100%-3.5rem)]">
+                {mode === 'explore' && (
+                    <select
+                        aria-label="Jump to Kenya region"
+                        value={selectedRegion}
+                        onChange={(e) => handleRegionJump(e.target.value)}
+                        className="rounded-lg bg-white/95 border border-[#e7e3da] px-2.5 py-1.5 text-xs font-bold text-[#002147] shadow-md hover:border-[#f0a800] focus:outline-none cursor-pointer"
+                    >
+                        {KENYA_REGIONS.map((reg) => (
+                            <option key={reg.id} value={reg.id}>{reg.label}</option>
+                        ))}
+                    </select>
+                )}
+
                 <button
                     type="button"
                     onClick={handleResetKenyaView}

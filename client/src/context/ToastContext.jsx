@@ -4,22 +4,22 @@ import { ToastContext } from './toastContextInstance';
 
 const TOAST_STYLES = {
     success: {
-        container: 'bg-white border-green-200 text-[#002147]',
+        container: 'bg-white border-green-300 border-l-4 border-l-green-600 text-[#002147]',
         badge: 'bg-green-100 text-green-700',
         icon: CheckCircle
     },
     error: {
-        container: 'bg-white border-red-200 text-[#002147]',
+        container: 'bg-white border-red-300 border-l-4 border-l-red-600 text-[#002147]',
         badge: 'bg-red-100 text-red-700',
         icon: XCircle
     },
     warning: {
-        container: 'bg-white border-amber-200 text-[#002147]',
-        badge: 'bg-amber-100 text-amber-700',
+        container: 'bg-amber-50 border-amber-300 border-l-4 border-l-amber-500 text-[#002147]',
+        badge: 'bg-amber-200/80 text-amber-800',
         icon: AlertTriangle
     },
     info: {
-        container: 'bg-white border-slate-200 text-[#002147]',
+        container: 'bg-white border-slate-300 border-l-4 border-l-[#002147] text-[#002147]',
         badge: 'bg-blue-100 text-blue-700',
         icon: Info
     }
@@ -46,7 +46,7 @@ export function ToastProvider({ children }) {
     return (
         <ToastContext.Provider value={{ showToast, dismissToast }}>
             {children}
-            <div className="no-print fixed bottom-5 right-5 z-[120] flex flex-col gap-3 max-w-sm w-full px-4 sm:px-0 pointer-events-none">
+            <div className="no-print fixed top-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2.5 max-w-md w-full px-4 pointer-events-none">
                 {toasts.map((toast) => {
                     const style = TOAST_STYLES[toast.type] || TOAST_STYLES.info;
                     const Icon = style.icon;
@@ -54,7 +54,7 @@ export function ToastProvider({ children }) {
                         <div
                             key={toast.id}
                             role="status"
-                            className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-4 shadow-xl transition-all ${style.container}`}
+                            className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-4 shadow-2xl transition-all ${style.container}`}
                         >
                             <div className={`p-1.5 rounded-lg shrink-0 ${style.badge}`}>
                                 <Icon size={18} />

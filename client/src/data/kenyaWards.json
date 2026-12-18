@@ -1,0 +1,8796 @@
+{
+  "001": [
+    {
+      "w": "Airport",
+      "s": "Changamwe",
+      "lat": -4.028,
+      "lng": 39.605
+    },
+    {
+      "w": "Chaani",
+      "s": "Changamwe",
+      "lat": -4.029,
+      "lng": 39.625
+    },
+    {
+      "w": "Changamwe",
+      "s": "Changamwe",
+      "lat": -4.019,
+      "lng": 39.62
+    },
+    {
+      "w": "Kipevu",
+      "s": "Changamwe",
+      "lat": -4.038,
+      "lng": 39.635
+    },
+    {
+      "w": "Port Reitz",
+      "s": "Changamwe",
+      "lat": -4.019,
+      "lng": 39.612
+    },
+    {
+      "w": "Jomvu Kuu",
+      "s": "Jomvu",
+      "lat": -3.982,
+      "lng": 39.599
+    },
+    {
+      "w": "Mikindani",
+      "s": "Jomvu",
+      "lat": -4.012,
+      "lng": 39.63
+    },
+    {
+      "w": "Miritini",
+      "s": "Jomvu",
+      "lat": -4.02,
+      "lng": 39.587
+    },
+    {
+      "w": "Bamburi",
+      "s": "Kisauni",
+      "lat": -3.976,
+      "lng": 39.711
+    },
+    {
+      "w": "Junda",
+      "s": "Kisauni",
+      "lat": -4.018,
+      "lng": 39.673
+    },
+    {
+      "w": "Magogoni",
+      "s": "Kisauni",
+      "lat": -4.02,
+      "lng": 39.686
+    },
+    {
+      "w": "Mjambere",
+      "s": "Kisauni",
+      "lat": -4.033,
+      "lng": 39.682
+    },
+    {
+      "w": "Mtopanga",
+      "s": "Kisauni",
+      "lat": -3.994,
+      "lng": 39.69
+    },
+    {
+      "w": "Mwakirunge",
+      "s": "Kisauni",
+      "lat": -3.959,
+      "lng": 39.657
+    },
+    {
+      "w": "Shanzu",
+      "s": "Kisauni",
+      "lat": -3.98,
+      "lng": 39.731
+    },
+    {
+      "w": "Bofu",
+      "s": "Likoni",
+      "lat": -4.083,
+      "lng": 39.654
+    },
+    {
+      "w": "Likoni",
+      "s": "Likoni",
+      "lat": -4.093,
+      "lng": 39.643
+    },
+    {
+      "w": "Mtongwe",
+      "s": "Likoni",
+      "lat": -4.081,
+      "lng": 39.617
+    },
+    {
+      "w": "Shika Adabu",
+      "s": "Likoni",
+      "lat": -4.108,
+      "lng": 39.646
+    },
+    {
+      "w": "Timbwani",
+      "s": "Likoni",
+      "lat": -4.098,
+      "lng": 39.66
+    },
+    {
+      "w": "Ganjoni Ward-Shimanzi",
+      "s": "Mvita",
+      "lat": -4.057,
+      "lng": 39.656
+    },
+    {
+      "w": "Majengo",
+      "s": "Mvita",
+      "lat": -4.05,
+      "lng": 39.663
+    },
+    {
+      "w": "Makadara Ward-Mji Wa Kale",
+      "s": "Mvita",
+      "lat": -4.063,
+      "lng": 39.675
+    },
+    {
+      "w": "Tononoka",
+      "s": "Mvita",
+      "lat": -4.051,
+      "lng": 39.669
+    },
+    {
+      "w": "Tudor",
+      "s": "Mvita",
+      "lat": -4.038,
+      "lng": 39.664
+    },
+    {
+      "w": "Frere Town",
+      "s": "Nyali",
+      "lat": -4.025,
+      "lng": 39.691
+    },
+    {
+      "w": "Kadzandani",
+      "s": "Nyali",
+      "lat": -4.014,
+      "lng": 39.708
+    },
+    {
+      "w": "Kongowea",
+      "s": "Nyali",
+      "lat": -4.039,
+      "lng": 39.69
+    },
+    {
+      "w": "Mkomani",
+      "s": "Nyali",
+      "lat": -4.05,
+      "lng": 39.694
+    },
+    {
+      "w": "Ziwa La Ng'ombe",
+      "s": "Nyali",
+      "lat": -4.024,
+      "lng": 39.71
+    }
+  ],
+  "002": [
+    {
+      "w": "Chengoni/Samburu",
+      "s": "Kinango",
+      "lat": -3.77,
+      "lng": 39.241
+    },
+    {
+      "w": "Kasemeni",
+      "s": "Kinango",
+      "lat": -3.999,
+      "lng": 39.435
+    },
+    {
+      "w": "Kinango",
+      "s": "Kinango",
+      "lat": -4.09,
+      "lng": 39.423
+    },
+    {
+      "w": "Mackinon Road",
+      "s": "Kinango",
+      "lat": -3.808,
+      "lng": 39.125
+    },
+    {
+      "w": "Mwavumbo",
+      "s": "Kinango",
+      "lat": -3.887,
+      "lng": 39.422
+    },
+    {
+      "w": "Ndavaya",
+      "s": "Kinango",
+      "lat": -4.216,
+      "lng": 39.078
+    },
+    {
+      "w": "Puma",
+      "s": "Kinango",
+      "lat": -4.065,
+      "lng": 39.058
+    },
+    {
+      "w": "Dzombo",
+      "s": "Lunga Lunga",
+      "lat": -4.471,
+      "lng": 39.223
+    },
+    {
+      "w": "Mwereni",
+      "s": "Lunga Lunga",
+      "lat": -4.285,
+      "lng": 38.819
+    },
+    {
+      "w": "Pongwe Kikoneni",
+      "s": "Lunga Lunga",
+      "lat": -4.539,
+      "lng": 39.314
+    },
+    {
+      "w": "Vanga",
+      "s": "Lunga Lunga",
+      "lat": -4.587,
+      "lng": 39.146
+    },
+    {
+      "w": "Kubo South",
+      "s": "Matuga",
+      "lat": -4.282,
+      "lng": 39.351
+    },
+    {
+      "w": "Mkongani",
+      "s": "Matuga",
+      "lat": -4.269,
+      "lng": 39.284
+    },
+    {
+      "w": "Tiwi",
+      "s": "Matuga",
+      "lat": -4.227,
+      "lng": 39.567
+    },
+    {
+      "w": "Tsimba Golini",
+      "s": "Matuga",
+      "lat": -4.184,
+      "lng": 39.502
+    },
+    {
+      "w": "Waa Ngombeni",
+      "s": "Matuga",
+      "lat": -4.143,
+      "lng": 39.594
+    },
+    {
+      "w": "Gombato Bongwe",
+      "s": "Msambweni",
+      "lat": -4.286,
+      "lng": 39.533
+    },
+    {
+      "w": "Kinondo",
+      "s": "Msambweni",
+      "lat": -4.381,
+      "lng": 39.495
+    },
+    {
+      "w": "Ramisi",
+      "s": "Msambweni",
+      "lat": -4.483,
+      "lng": 39.414
+    },
+    {
+      "w": "Ukunda",
+      "s": "Msambweni",
+      "lat": -4.312,
+      "lng": 39.558
+    }
+  ],
+  "003": [
+    {
+      "w": "Bamba",
+      "s": "Ganze",
+      "lat": -3.498,
+      "lng": 39.353
+    },
+    {
+      "w": "Ganze",
+      "s": "Ganze",
+      "lat": -3.475,
+      "lng": 39.634
+    },
+    {
+      "w": "Jaribuni",
+      "s": "Ganze",
+      "lat": -3.626,
+      "lng": 39.692
+    },
+    {
+      "w": "Sokoke",
+      "s": "Ganze",
+      "lat": -3.356,
+      "lng": 39.676
+    },
+    {
+      "w": "Kaloleni",
+      "s": "Kaloleni",
+      "lat": -3.794,
+      "lng": 39.643
+    },
+    {
+      "w": "Kayafungo",
+      "s": "Kaloleni",
+      "lat": -3.762,
+      "lng": 39.474
+    },
+    {
+      "w": "Mariakani",
+      "s": "Kaloleni",
+      "lat": -3.831,
+      "lng": 39.468
+    },
+    {
+      "w": "Mwanamwinga",
+      "s": "Kaloleni",
+      "lat": -3.714,
+      "lng": 39.55
+    },
+    {
+      "w": "Dabaso",
+      "s": "Kilifi North",
+      "lat": -3.319,
+      "lng": 39.976
+    },
+    {
+      "w": "Kibarani",
+      "s": "Kilifi North",
+      "lat": -3.568,
+      "lng": 39.81
+    },
+    {
+      "w": "Matsangoni",
+      "s": "Kilifi North",
+      "lat": -3.426,
+      "lng": 39.927
+    },
+    {
+      "w": "Mnarani",
+      "s": "Kilifi North",
+      "lat": -3.7,
+      "lng": 39.818
+    },
+    {
+      "w": "Sokoni",
+      "s": "Kilifi North",
+      "lat": -3.616,
+      "lng": 39.867
+    },
+    {
+      "w": "Tezo",
+      "s": "Kilifi North",
+      "lat": -3.544,
+      "lng": 39.886
+    },
+    {
+      "w": "Watamu",
+      "s": "Kilifi North",
+      "lat": -3.318,
+      "lng": 40.063
+    },
+    {
+      "w": "Chasimba",
+      "s": "Kilifi South",
+      "lat": -3.727,
+      "lng": 39.738
+    },
+    {
+      "w": "Junju",
+      "s": "Kilifi South",
+      "lat": -3.83,
+      "lng": 39.782
+    },
+    {
+      "w": "Mtepeni",
+      "s": "Kilifi South",
+      "lat": -3.897,
+      "lng": 39.751
+    },
+    {
+      "w": "Mwarakaya",
+      "s": "Kilifi South",
+      "lat": -3.812,
+      "lng": 39.734
+    },
+    {
+      "w": "Shimo La Tewa",
+      "s": "Kilifi South",
+      "lat": -3.939,
+      "lng": 39.74
+    },
+    {
+      "w": "Adu",
+      "s": "Magarini",
+      "lat": -2.815,
+      "lng": 39.674
+    },
+    {
+      "w": "Garashi",
+      "s": "Magarini",
+      "lat": -3.101,
+      "lng": 39.861
+    },
+    {
+      "w": "Gongoni",
+      "s": "Magarini",
+      "lat": -2.958,
+      "lng": 40.124
+    },
+    {
+      "w": "Magarini",
+      "s": "Magarini",
+      "lat": -3.078,
+      "lng": 40.092
+    },
+    {
+      "w": "Marafa",
+      "s": "Magarini",
+      "lat": -2.946,
+      "lng": 39.838
+    },
+    {
+      "w": "Sabaki",
+      "s": "Magarini",
+      "lat": -3.178,
+      "lng": 40.1
+    },
+    {
+      "w": "Ganda",
+      "s": "Malindi",
+      "lat": -3.234,
+      "lng": 40.07
+    },
+    {
+      "w": "Jilore",
+      "s": "Malindi",
+      "lat": -3.229,
+      "lng": 39.846
+    },
+    {
+      "w": "Kakuyuni",
+      "s": "Malindi",
+      "lat": -3.197,
+      "lng": 39.992
+    },
+    {
+      "w": "Malindi Town",
+      "s": "Malindi",
+      "lat": -3.222,
+      "lng": 40.092
+    },
+    {
+      "w": "Shella",
+      "s": "Malindi",
+      "lat": -3.25,
+      "lng": 40.111
+    },
+    {
+      "w": "Kambe/Ribe",
+      "s": "Rabai",
+      "lat": -3.884,
+      "lng": 39.658
+    },
+    {
+      "w": "Mwawesa",
+      "s": "Rabai",
+      "lat": -3.924,
+      "lng": 39.618
+    },
+    {
+      "w": "Rabai/Kisurutini",
+      "s": "Rabai",
+      "lat": -3.941,
+      "lng": 39.562
+    },
+    {
+      "w": "Rurumaward",
+      "s": "Rabai",
+      "lat": -3.882,
+      "lng": 39.584
+    }
+  ],
+  "004": [
+    {
+      "w": "Bangale",
+      "s": "Bura",
+      "lat": -0.422,
+      "lng": 38.982
+    },
+    {
+      "w": "Chewele",
+      "s": "Bura",
+      "lat": -0.931,
+      "lng": 39.673
+    },
+    {
+      "w": "Hirimani",
+      "s": "Bura",
+      "lat": -1.008,
+      "lng": 39.394
+    },
+    {
+      "w": "Madogo",
+      "s": "Bura",
+      "lat": -0.348,
+      "lng": 39.268
+    },
+    {
+      "w": "Sala",
+      "s": "Bura",
+      "lat": -0.537,
+      "lng": 39.625
+    },
+    {
+      "w": "Chewani",
+      "s": "Galole",
+      "lat": -1.363,
+      "lng": 39.99
+    },
+    {
+      "w": "Kinakomba",
+      "s": "Galole",
+      "lat": -1.712,
+      "lng": 39.975
+    },
+    {
+      "w": "Mikinduni",
+      "s": "Galole",
+      "lat": -1.551,
+      "lng": 39.947
+    },
+    {
+      "w": "Wayu",
+      "s": "Galole",
+      "lat": -1.532,
+      "lng": 39.472
+    },
+    {
+      "w": "Garsen Central",
+      "s": "Garsen",
+      "lat": -2.343,
+      "lng": 40.193
+    },
+    {
+      "w": "Garsen North",
+      "s": "Garsen",
+      "lat": -2.03,
+      "lng": 40.056
+    },
+    {
+      "w": "Garsen South",
+      "s": "Garsen",
+      "lat": -2.583,
+      "lng": 39.437
+    },
+    {
+      "w": "Garsen West",
+      "s": "Garsen",
+      "lat": -2.411,
+      "lng": 39.552
+    },
+    {
+      "w": "Kipini East",
+      "s": "Garsen",
+      "lat": -2.496,
+      "lng": 40.547
+    },
+    {
+      "w": "Kipini West",
+      "s": "Garsen",
+      "lat": -2.569,
+      "lng": 40.252
+    }
+  ],
+  "005": [
+    {
+      "w": "Basuba",
+      "s": "Lamu East",
+      "lat": -1.873,
+      "lng": 41.068
+    },
+    {
+      "w": "Faza",
+      "s": "Lamu East",
+      "lat": -2.124,
+      "lng": 41.065
+    },
+    {
+      "w": "Kiunga",
+      "s": "Lamu East",
+      "lat": -1.934,
+      "lng": 41.375
+    },
+    {
+      "w": "Bahari",
+      "s": "Lamu West",
+      "lat": -2.406,
+      "lng": 40.717
+    },
+    {
+      "w": "Hindi",
+      "s": "Lamu West",
+      "lat": -2.046,
+      "lng": 40.719
+    },
+    {
+      "w": "Hongwe",
+      "s": "Lamu West",
+      "lat": -2.381,
+      "lng": 40.621
+    },
+    {
+      "w": "Mkomami",
+      "s": "Lamu West",
+      "lat": -2.292,
+      "lng": 40.862
+    },
+    {
+      "w": "Mkunumbi",
+      "s": "Lamu West",
+      "lat": -2.137,
+      "lng": 40.548
+    },
+    {
+      "w": "Shella",
+      "s": "Lamu West",
+      "lat": -2.273,
+      "lng": 40.938
+    },
+    {
+      "w": "Witu",
+      "s": "Lamu West",
+      "lat": -2.226,
+      "lng": 40.409
+    }
+  ],
+  "006": [
+    {
+      "w": "Bura",
+      "s": "Mwatate",
+      "lat": -3.529,
+      "lng": 38.228
+    },
+    {
+      "w": "Chawia",
+      "s": "Mwatate",
+      "lat": -3.803,
+      "lng": 38.379
+    },
+    {
+      "w": "Mwatate",
+      "s": "Mwatate",
+      "lat": -3.58,
+      "lng": 38.454
+    },
+    {
+      "w": "Ronge",
+      "s": "Mwatate",
+      "lat": -3.408,
+      "lng": 38.466
+    },
+    {
+      "w": "Wusi/Kishamba",
+      "s": "Mwatate",
+      "lat": -3.452,
+      "lng": 38.368
+    },
+    {
+      "w": "Bomani",
+      "s": "Taveta",
+      "lat": -3.412,
+      "lng": 37.687
+    },
+    {
+      "w": "Chala",
+      "s": "Taveta",
+      "lat": -3.279,
+      "lng": 37.752
+    },
+    {
+      "w": "Mahoo",
+      "s": "Taveta",
+      "lat": -3.357,
+      "lng": 37.695
+    },
+    {
+      "w": "Mata",
+      "s": "Taveta",
+      "lat": -3.564,
+      "lng": 37.985
+    },
+    {
+      "w": "Mboghoni",
+      "s": "Taveta",
+      "lat": -3.464,
+      "lng": 37.674
+    },
+    {
+      "w": "Kaloleni",
+      "s": "Voi",
+      "lat": -3.427,
+      "lng": 38.567
+    },
+    {
+      "w": "Kasigau",
+      "s": "Voi",
+      "lat": -3.889,
+      "lng": 38.69
+    },
+    {
+      "w": "Marungu",
+      "s": "Voi",
+      "lat": -3.743,
+      "lng": 38.832
+    },
+    {
+      "w": "Mbololo",
+      "s": "Voi",
+      "lat": -3.366,
+      "lng": 38.523
+    },
+    {
+      "w": "Ngolia",
+      "s": "Voi",
+      "lat": -3.264,
+      "lng": 38.464
+    },
+    {
+      "w": "Sagala",
+      "s": "Voi",
+      "lat": -3.358,
+      "lng": 38.841
+    },
+    {
+      "w": "Mwanda/Mgange",
+      "s": "Wundanyi",
+      "lat": -3.368,
+      "lng": 38.28
+    },
+    {
+      "w": "Werugha",
+      "s": "Wundanyi",
+      "lat": -3.361,
+      "lng": 38.318
+    },
+    {
+      "w": "Wumingu/Kishushe",
+      "s": "Wundanyi",
+      "lat": -3.032,
+      "lng": 38.177
+    },
+    {
+      "w": "Wundanyi/Mbale",
+      "s": "Wundanyi",
+      "lat": -3.382,
+      "lng": 38.373
+    }
+  ],
+  "007": [
+    {
+      "w": "Balambala",
+      "s": "Balambala",
+      "lat": 0.15,
+      "lng": 39.21
+    },
+    {
+      "w": "Danyere",
+      "s": "Balambala",
+      "lat": 0.136,
+      "lng": 38.854
+    },
+    {
+      "w": "Jarajara",
+      "s": "Balambala",
+      "lat": 0.069,
+      "lng": 38.963
+    },
+    {
+      "w": "Saka",
+      "s": "Balambala",
+      "lat": -0.048,
+      "lng": 39.303
+    },
+    {
+      "w": "Abakaile",
+      "s": "Dadaab",
+      "lat": 0.187,
+      "lng": 39.988
+    },
+    {
+      "w": "Dadaab",
+      "s": "Dadaab",
+      "lat": 0.043,
+      "lng": 40.301
+    },
+    {
+      "w": "Damajale",
+      "s": "Dadaab",
+      "lat": -0.017,
+      "lng": 40.657
+    },
+    {
+      "w": "Dertu",
+      "s": "Dadaab",
+      "lat": -0.028,
+      "lng": 39.776
+    },
+    {
+      "w": "Labisgale",
+      "s": "Dadaab",
+      "lat": 0.167,
+      "lng": 40.229
+    },
+    {
+      "w": "Liboi",
+      "s": "Dadaab",
+      "lat": 0.231,
+      "lng": 40.698
+    },
+    {
+      "w": "Galbet",
+      "s": "Dujis",
+      "lat": -0.365,
+      "lng": 39.713
+    },
+    {
+      "w": "Iftin",
+      "s": "Dujis",
+      "lat": -0.45,
+      "lng": 39.647
+    },
+    {
+      "w": "Sankuri",
+      "s": "Dujis",
+      "lat": -0.206,
+      "lng": 39.623
+    },
+    {
+      "w": "Township",
+      "s": "Dujis",
+      "lat": -0.38,
+      "lng": 39.744
+    },
+    {
+      "w": "Waberi",
+      "s": "Dujis",
+      "lat": -0.487,
+      "lng": 39.774
+    },
+    {
+      "w": "Bura",
+      "s": "Fafi",
+      "lat": -1.094,
+      "lng": 40.314
+    },
+    {
+      "w": "Dekaharia",
+      "s": "Fafi",
+      "lat": -1.049,
+      "lng": 40.829
+    },
+    {
+      "w": "Fafi",
+      "s": "Fafi",
+      "lat": -0.447,
+      "lng": 40.37
+    },
+    {
+      "w": "Jarajila",
+      "s": "Fafi",
+      "lat": -0.384,
+      "lng": 40.655
+    },
+    {
+      "w": "Nanighi",
+      "s": "Fafi",
+      "lat": -0.765,
+      "lng": 40.111
+    },
+    {
+      "w": "Hulugho",
+      "s": "Ijara",
+      "lat": -1.229,
+      "lng": 41.169
+    },
+    {
+      "w": "Ijara",
+      "s": "Ijara",
+      "lat": -1.593,
+      "lng": 40.558
+    },
+    {
+      "w": "Masalani",
+      "s": "Ijara",
+      "lat": -1.734,
+      "lng": 40.299
+    },
+    {
+      "w": "Sangailu",
+      "s": "Ijara",
+      "lat": -1.401,
+      "lng": 40.776
+    },
+    {
+      "w": "Baraki",
+      "s": "Lagdera",
+      "lat": 0.423,
+      "lng": 39.485
+    },
+    {
+      "w": "Benane",
+      "s": "Lagdera",
+      "lat": 0.452,
+      "lng": 38.774
+    },
+    {
+      "w": "Goreale",
+      "s": "Lagdera",
+      "lat": 0.288,
+      "lng": 39.694
+    },
+    {
+      "w": "Maalimin",
+      "s": "Lagdera",
+      "lat": 0.398,
+      "lng": 39.155
+    },
+    {
+      "w": "Modogashe",
+      "s": "Lagdera",
+      "lat": 0.534,
+      "lng": 39.141
+    },
+    {
+      "w": "Sabena",
+      "s": "Lagdera",
+      "lat": 0.793,
+      "lng": 39.405
+    }
+  ],
+  "008": [
+    {
+      "w": "Della",
+      "s": "Eldas",
+      "lat": 2.445,
+      "lng": 39.685
+    },
+    {
+      "w": "Eldas",
+      "s": "Eldas",
+      "lat": 2.387,
+      "lng": 39.422
+    },
+    {
+      "w": "Elnur/Tula Tula",
+      "s": "Eldas",
+      "lat": 2.189,
+      "lng": 39.483
+    },
+    {
+      "w": "Lakoley South/Basir",
+      "s": "Eldas",
+      "lat": 1.811,
+      "lng": 39.792
+    },
+    {
+      "w": "Elben",
+      "s": "Tarbaj",
+      "lat": 2.637,
+      "lng": 40.304
+    },
+    {
+      "w": "Sarman",
+      "s": "Tarbaj",
+      "lat": 2.721,
+      "lng": 39.942
+    },
+    {
+      "w": "Tarbaj",
+      "s": "Tarbaj",
+      "lat": 2.074,
+      "lng": 40.109
+    },
+    {
+      "w": "Wargadud",
+      "s": "Tarbaj",
+      "lat": 2.327,
+      "lng": 40.429
+    },
+    {
+      "w": "Barwaqo",
+      "s": "Wajir East",
+      "lat": 1.751,
+      "lng": 40.033
+    },
+    {
+      "w": "Khorof/Harar",
+      "s": "Wajir East",
+      "lat": 2.015,
+      "lng": 40.557
+    },
+    {
+      "w": "Township",
+      "s": "Wajir East",
+      "lat": 1.718,
+      "lng": 40.074
+    },
+    {
+      "w": "Wagberi",
+      "s": "Wajir East",
+      "lat": 1.775,
+      "lng": 40.09
+    },
+    {
+      "w": "Batalu",
+      "s": "Wajir North",
+      "lat": 2.926,
+      "lng": 39.747
+    },
+    {
+      "w": "Bute",
+      "s": "Wajir North",
+      "lat": 3.26,
+      "lng": 39.454
+    },
+    {
+      "w": "Danaba",
+      "s": "Wajir North",
+      "lat": 3.109,
+      "lng": 39.77
+    },
+    {
+      "w": "Godoma",
+      "s": "Wajir North",
+      "lat": 3.317,
+      "lng": 39.361
+    },
+    {
+      "w": "Gurar",
+      "s": "Wajir North",
+      "lat": 3.409,
+      "lng": 39.637
+    },
+    {
+      "w": "Korondile",
+      "s": "Wajir North",
+      "lat": 2.805,
+      "lng": 39.232
+    },
+    {
+      "w": "Malkagufu",
+      "s": "Wajir North",
+      "lat": 2.663,
+      "lng": 39.501
+    },
+    {
+      "w": "Benane",
+      "s": "Wajir South",
+      "lat": 0.639,
+      "lng": 40.372
+    },
+    {
+      "w": "Burder",
+      "s": "Wajir South",
+      "lat": 1.227,
+      "lng": 40.475
+    },
+    {
+      "w": "Dadaja Bulla",
+      "s": "Wajir South",
+      "lat": 0.586,
+      "lng": 40.847
+    },
+    {
+      "w": "Diif",
+      "s": "Wajir South",
+      "lat": 1.195,
+      "lng": 40.821
+    },
+    {
+      "w": "Habasswein",
+      "s": "Wajir South",
+      "lat": 0.838,
+      "lng": 39.77
+    },
+    {
+      "w": "Ibrahim Ure",
+      "s": "Wajir South",
+      "lat": 1.523,
+      "lng": 40.472
+    },
+    {
+      "w": "Lagboghoi South",
+      "s": "Wajir South",
+      "lat": 1.186,
+      "lng": 40.048
+    },
+    {
+      "w": "Ademasajide",
+      "s": "Wajir West",
+      "lat": 1.202,
+      "lng": 39.517
+    },
+    {
+      "w": "Arbajahan",
+      "s": "Wajir West",
+      "lat": 2.064,
+      "lng": 39.319
+    },
+    {
+      "w": "Ganyure Wagalla",
+      "s": "Wajir West",
+      "lat": 1.582,
+      "lng": 39.808
+    },
+    {
+      "w": "Hadado Athibohol",
+      "s": "Wajir West",
+      "lat": 1.579,
+      "lng": 39.506
+    }
+  ],
+  "009": [
+    {
+      "w": "Banissa",
+      "s": "Banissa",
+      "lat": 3.925,
+      "lng": 40.364
+    },
+    {
+      "w": "Derkhale",
+      "s": "Banissa",
+      "lat": 3.846,
+      "lng": 40.185
+    },
+    {
+      "w": "Guba",
+      "s": "Banissa",
+      "lat": 3.886,
+      "lng": 40.511
+    },
+    {
+      "w": "Kiliwaheri",
+      "s": "Banissa",
+      "lat": 3.939,
+      "lng": 40.115
+    },
+    {
+      "w": "Malkamari",
+      "s": "Banissa",
+      "lat": 4.083,
+      "lng": 40.702
+    },
+    {
+      "w": "Alango Gof",
+      "s": "Lafey",
+      "lat": 3.119,
+      "lng": 41.047
+    },
+    {
+      "w": "Fino",
+      "s": "Lafey",
+      "lat": 3.394,
+      "lng": 41.307
+    },
+    {
+      "w": "Lafey",
+      "s": "Lafey",
+      "lat": 3.141,
+      "lng": 41.242
+    },
+    {
+      "w": "Libehia",
+      "s": "Lafey",
+      "lat": 3.733,
+      "lng": 41.313
+    },
+    {
+      "w": "Warankara",
+      "s": "Lafey",
+      "lat": 3.388,
+      "lng": 41.03
+    },
+    {
+      "w": "Arabia",
+      "s": "Mandera East",
+      "lat": 3.622,
+      "lng": 41.541
+    },
+    {
+      "w": "Bulla Mpya",
+      "s": "Mandera East",
+      "lat": 3.819,
+      "lng": 41.771
+    },
+    {
+      "w": "Khalalio",
+      "s": "Mandera East",
+      "lat": 3.892,
+      "lng": 41.665
+    },
+    {
+      "w": "Neboi",
+      "s": "Mandera East",
+      "lat": 3.963,
+      "lng": 41.777
+    },
+    {
+      "w": "Township",
+      "s": "Mandera East",
+      "lat": 3.949,
+      "lng": 41.872
+    },
+    {
+      "w": "Ashabito",
+      "s": "Mandera North",
+      "lat": 3.256,
+      "lng": 40.83
+    },
+    {
+      "w": "Guticha",
+      "s": "Mandera North",
+      "lat": 3.609,
+      "lng": 40.645
+    },
+    {
+      "w": "Marothile",
+      "s": "Mandera North",
+      "lat": 3.691,
+      "lng": 40.966
+    },
+    {
+      "w": "Rhamu",
+      "s": "Mandera North",
+      "lat": 3.811,
+      "lng": 41.179
+    },
+    {
+      "w": "Rhamu Dimtu",
+      "s": "Mandera North",
+      "lat": 3.934,
+      "lng": 40.953
+    },
+    {
+      "w": "Elwak North",
+      "s": "Mandera South",
+      "lat": 2.926,
+      "lng": 41.057
+    },
+    {
+      "w": "Elwak South",
+      "s": "Mandera South",
+      "lat": 2.833,
+      "lng": 40.834
+    },
+    {
+      "w": "Kotulo",
+      "s": "Mandera South",
+      "lat": 2.485,
+      "lng": 40.748
+    },
+    {
+      "w": "Shambir Fatuma",
+      "s": "Mandera South",
+      "lat": 2.958,
+      "lng": 40.515
+    },
+    {
+      "w": "Wargadud",
+      "s": "Mandera South",
+      "lat": 3.057,
+      "lng": 40.78
+    },
+    {
+      "w": "Dandu",
+      "s": "Mandera West",
+      "lat": 3.426,
+      "lng": 39.91
+    },
+    {
+      "w": "Gither",
+      "s": "Mandera West",
+      "lat": 3.718,
+      "lng": 39.944
+    },
+    {
+      "w": "Laghsure",
+      "s": "Mandera West",
+      "lat": 3.558,
+      "lng": 40.214
+    },
+    {
+      "w": "Takaba",
+      "s": "Mandera West",
+      "lat": 3.545,
+      "lng": 40.115
+    },
+    {
+      "w": "Takaba South",
+      "s": "Mandera West",
+      "lat": 3.186,
+      "lng": 40.338
+    }
+  ],
+  "010": [
+    {
+      "w": "Kargi/South Horr",
+      "s": "Laisamis",
+      "lat": 2.478,
+      "lng": 37.298
+    },
+    {
+      "w": "Korr/Ngurunit",
+      "s": "Laisamis",
+      "lat": 1.871,
+      "lng": 37.44
+    },
+    {
+      "w": "Laisamis",
+      "s": "Laisamis",
+      "lat": 1.563,
+      "lng": 37.918
+    },
+    {
+      "w": "Logologo",
+      "s": "Laisamis",
+      "lat": 1.928,
+      "lng": 37.993
+    },
+    {
+      "w": "Loiyangalani",
+      "s": "Laisamis",
+      "lat": 3.002,
+      "lng": 36.69
+    },
+    {
+      "w": "Butiye",
+      "s": "Moyale",
+      "lat": 3.41,
+      "lng": 38.99
+    },
+    {
+      "w": "Golbo",
+      "s": "Moyale",
+      "lat": 3.195,
+      "lng": 39.118
+    },
+    {
+      "w": "Heillu/Manyatta",
+      "s": "Moyale",
+      "lat": 3.497,
+      "lng": 39.113
+    },
+    {
+      "w": "Moyale Township",
+      "s": "Moyale",
+      "lat": 3.52,
+      "lng": 39.052
+    },
+    {
+      "w": "Obbu",
+      "s": "Moyale",
+      "lat": 3.049,
+      "lng": 38.814
+    },
+    {
+      "w": "Sololo",
+      "s": "Moyale",
+      "lat": 3.561,
+      "lng": 38.688
+    },
+    {
+      "w": "Uran",
+      "s": "Moyale",
+      "lat": 2.873,
+      "lng": 38.546
+    },
+    {
+      "w": "Dukana",
+      "s": "North Horr",
+      "lat": 3.967,
+      "lng": 37.265
+    },
+    {
+      "w": "Illeret",
+      "s": "North Horr",
+      "lat": 4.025,
+      "lng": 36.449
+    },
+    {
+      "w": "Maikona",
+      "s": "North Horr",
+      "lat": 3.227,
+      "lng": 37.684
+    },
+    {
+      "w": "North Horr",
+      "s": "North Horr",
+      "lat": 3.405,
+      "lng": 36.756
+    },
+    {
+      "w": "Turbi",
+      "s": "North Horr",
+      "lat": 2.537,
+      "lng": 38.379
+    },
+    {
+      "w": "Karare",
+      "s": "Saku",
+      "lat": 2.31,
+      "lng": 37.942
+    },
+    {
+      "w": "Marsabit Central",
+      "s": "Saku",
+      "lat": 2.428,
+      "lng": 37.914
+    },
+    {
+      "w": "Sagante/Jaldesa",
+      "s": "Saku",
+      "lat": 2.358,
+      "lng": 38.064
+    }
+  ],
+  "011": [
+    {
+      "w": "Bula Pesa",
+      "s": "Isiolo North",
+      "lat": 0.341,
+      "lng": 37.568
+    },
+    {
+      "w": "Burat",
+      "s": "Isiolo North",
+      "lat": 0.426,
+      "lng": 37.474
+    },
+    {
+      "w": "Chari",
+      "s": "Isiolo North",
+      "lat": 1.129,
+      "lng": 38.299
+    },
+    {
+      "w": "Cherab",
+      "s": "Isiolo North",
+      "lat": 1.546,
+      "lng": 38.841
+    },
+    {
+      "w": "Ngare Mara",
+      "s": "Isiolo North",
+      "lat": 0.655,
+      "lng": 37.913
+    },
+    {
+      "w": "Oldonyiro",
+      "s": "Isiolo North",
+      "lat": 0.648,
+      "lng": 37.131
+    },
+    {
+      "w": "Wabera",
+      "s": "Isiolo North",
+      "lat": 0.363,
+      "lng": 37.59
+    },
+    {
+      "w": "Garbatulla",
+      "s": "Isiolo South",
+      "lat": 0.487,
+      "lng": 38.544
+    },
+    {
+      "w": "Kinna",
+      "s": "Isiolo South",
+      "lat": 0.377,
+      "lng": 38.325
+    },
+    {
+      "w": "Sericho",
+      "s": "Isiolo South",
+      "lat": 0.855,
+      "lng": 39.054
+    }
+  ],
+  "012": [
+    {
+      "w": "Kibirichia",
+      "s": "Buuri",
+      "lat": 0.126,
+      "lng": 37.532
+    },
+    {
+      "w": "Kiirua Naari",
+      "s": "Buuri",
+      "lat": 0.173,
+      "lng": 37.565
+    },
+    {
+      "w": "Kisima",
+      "s": "Buuri",
+      "lat": 0.146,
+      "lng": 37.39
+    },
+    {
+      "w": "Ruiru Rwawera",
+      "s": "Buuri",
+      "lat": 0.223,
+      "lng": 37.617
+    },
+    {
+      "w": "Timau",
+      "s": "Buuri",
+      "lat": 0.021,
+      "lng": 37.195
+    },
+    {
+      "w": "Abothuguchi Central",
+      "s": "Cental Imenti",
+      "lat": -0.028,
+      "lng": 37.685
+    },
+    {
+      "w": "Abothuguchi West",
+      "s": "Cental Imenti",
+      "lat": -0.03,
+      "lng": 37.478
+    },
+    {
+      "w": "Kiagu",
+      "s": "Cental Imenti",
+      "lat": -0.062,
+      "lng": 37.8
+    },
+    {
+      "w": "Mwangathia",
+      "s": "Cental Imenti",
+      "lat": -0.028,
+      "lng": 37.766
+    },
+    {
+      "w": "Akirang'ondu",
+      "s": "Igembe Central",
+      "lat": 0.338,
+      "lng": 37.884
+    },
+    {
+      "w": "Athiru Ruujine",
+      "s": "Igembe Central",
+      "lat": 0.119,
+      "lng": 38.185
+    },
+    {
+      "w": "Kangeta",
+      "s": "Igembe Central",
+      "lat": 0.362,
+      "lng": 37.81
+    },
+    {
+      "w": "Kiengu/Igembe East Ward",
+      "s": "Igembe Central",
+      "lat": 0.247,
+      "lng": 38.028
+    },
+    {
+      "w": "Njia",
+      "s": "Igembe Central",
+      "lat": 0.397,
+      "lng": 37.829
+    },
+    {
+      "w": "Amwathi",
+      "s": "Igembe North",
+      "lat": 0.515,
+      "lng": 38.062
+    },
+    {
+      "w": "Antuambui",
+      "s": "Igembe North",
+      "lat": 0.452,
+      "lng": 37.908
+    },
+    {
+      "w": "Antubetwe Kiongo",
+      "s": "Igembe North",
+      "lat": 0.333,
+      "lng": 38.07
+    },
+    {
+      "w": "Naathu",
+      "s": "Igembe North",
+      "lat": 0.492,
+      "lng": 37.956
+    },
+    {
+      "w": "Ntunene",
+      "s": "Igembe North",
+      "lat": 0.434,
+      "lng": 37.873
+    },
+    {
+      "w": "Akachiu",
+      "s": "Igembe South",
+      "lat": 0.147,
+      "lng": 37.94
+    },
+    {
+      "w": "Athiru Gaiti",
+      "s": "Igembe South",
+      "lat": 0.202,
+      "lng": 38.012
+    },
+    {
+      "w": "Kanuni",
+      "s": "Igembe South",
+      "lat": 0.133,
+      "lng": 37.99
+    },
+    {
+      "w": "Kiegoi/Antubochiu",
+      "s": "Igembe South",
+      "lat": 0.223,
+      "lng": 37.922
+    },
+    {
+      "w": "Maua",
+      "s": "Igembe South",
+      "lat": 0.243,
+      "lng": 37.95
+    },
+    {
+      "w": "Municipality",
+      "s": "North Imenti",
+      "lat": 0.058,
+      "lng": 37.64
+    },
+    {
+      "w": "Ntima East",
+      "s": "North Imenti",
+      "lat": 0.035,
+      "lng": 37.678
+    },
+    {
+      "w": "Ntima West",
+      "s": "North Imenti",
+      "lat": 0.071,
+      "lng": 37.67
+    },
+    {
+      "w": "Nyaki East",
+      "s": "North Imenti",
+      "lat": 0.041,
+      "lng": 37.79
+    },
+    {
+      "w": "Nyaki West",
+      "s": "North Imenti",
+      "lat": 0.084,
+      "lng": 37.674
+    },
+    {
+      "w": "Abogeta East",
+      "s": "South Imenti",
+      "lat": -0.124,
+      "lng": 37.717
+    },
+    {
+      "w": "Abogeta West",
+      "s": "South Imenti",
+      "lat": -0.111,
+      "lng": 37.483
+    },
+    {
+      "w": "Igoji East",
+      "s": "South Imenti",
+      "lat": -0.178,
+      "lng": 37.703
+    },
+    {
+      "w": "Igoji West",
+      "s": "South Imenti",
+      "lat": -0.179,
+      "lng": 37.616
+    },
+    {
+      "w": "Mitunguu",
+      "s": "South Imenti",
+      "lat": -0.114,
+      "lng": 37.768
+    },
+    {
+      "w": "Nkuene",
+      "s": "South Imenti",
+      "lat": -0.057,
+      "lng": 37.42
+    },
+    {
+      "w": "Karama",
+      "s": "Tigania East",
+      "lat": 0.359,
+      "lng": 37.776
+    },
+    {
+      "w": "Kiguchwa",
+      "s": "Tigania East",
+      "lat": 0.179,
+      "lng": 37.858
+    },
+    {
+      "w": "Mikinduri",
+      "s": "Tigania East",
+      "lat": 0.079,
+      "lng": 37.858
+    },
+    {
+      "w": "Muthara",
+      "s": "Tigania East",
+      "lat": 0.337,
+      "lng": 37.727
+    },
+    {
+      "w": "Thangatha",
+      "s": "Tigania East",
+      "lat": 0.099,
+      "lng": 37.955
+    },
+    {
+      "w": "Akithii",
+      "s": "Tigania West",
+      "lat": 0.2,
+      "lng": 37.743
+    },
+    {
+      "w": "Athwana",
+      "s": "Tigania West",
+      "lat": 0.34,
+      "lng": 37.683
+    },
+    {
+      "w": "Kianjai",
+      "s": "Tigania West",
+      "lat": 0.22,
+      "lng": 37.697
+    },
+    {
+      "w": "Mbeu",
+      "s": "Tigania West",
+      "lat": 0.049,
+      "lng": 37.861
+    },
+    {
+      "w": "Nkomo",
+      "s": "Tigania West",
+      "lat": 0.12,
+      "lng": 37.745
+    }
+  ],
+  "013": [
+    {
+      "w": "Karingani",
+      "s": "Maara",
+      "lat": -0.324,
+      "lng": 37.661
+    },
+    {
+      "w": "Magumoni",
+      "s": "Maara",
+      "lat": -0.294,
+      "lng": 37.51
+    },
+    {
+      "w": "Mitheru",
+      "s": "Maara",
+      "lat": -0.301,
+      "lng": 37.693
+    },
+    {
+      "w": "Mugwe",
+      "s": "Maara",
+      "lat": -0.369,
+      "lng": 37.672
+    },
+    {
+      "w": "Muthambi",
+      "s": "Maara",
+      "lat": -0.289,
+      "lng": 37.712
+    },
+    {
+      "w": "Chogoria",
+      "s": "Nithi",
+      "lat": -0.23,
+      "lng": 37.502
+    },
+    {
+      "w": "Ganga",
+      "s": "Nithi",
+      "lat": -0.255,
+      "lng": 37.722
+    },
+    {
+      "w": "Igambang`ombe",
+      "s": "Nithi",
+      "lat": -0.34,
+      "lng": 37.794
+    },
+    {
+      "w": "Mariani",
+      "s": "Nithi",
+      "lat": -0.352,
+      "lng": 37.738
+    },
+    {
+      "w": "Mwimbi",
+      "s": "Nithi",
+      "lat": -0.223,
+      "lng": 37.74
+    },
+    {
+      "w": "Chiakagira",
+      "s": "Tharaka",
+      "lat": -0.279,
+      "lng": 37.896
+    },
+    {
+      "w": "Gatunga",
+      "s": "Tharaka",
+      "lat": -0.134,
+      "lng": 38.156
+    },
+    {
+      "w": "Marimanti",
+      "s": "Tharaka",
+      "lat": -0.148,
+      "lng": 37.935
+    },
+    {
+      "w": "Mukothima",
+      "s": "Tharaka",
+      "lat": 0.004,
+      "lng": 38.043
+    },
+    {
+      "w": "Nkondi",
+      "s": "Tharaka",
+      "lat": -0.054,
+      "lng": 37.954
+    }
+  ],
+  "014": [
+    {
+      "w": "Kiambere",
+      "s": "Gachoka",
+      "lat": -0.72,
+      "lng": 37.816
+    },
+    {
+      "w": "Makima",
+      "s": "Gachoka",
+      "lat": -0.823,
+      "lng": 37.551
+    },
+    {
+      "w": "Mavuria",
+      "s": "Gachoka",
+      "lat": -0.727,
+      "lng": 37.718
+    },
+    {
+      "w": "Mbeti South",
+      "s": "Gachoka",
+      "lat": -0.648,
+      "lng": 37.547
+    },
+    {
+      "w": "Mwea",
+      "s": "Gachoka",
+      "lat": -0.803,
+      "lng": 37.366
+    },
+    {
+      "w": "Gaturi North",
+      "s": "Manyatta",
+      "lat": -0.431,
+      "lng": 37.511
+    },
+    {
+      "w": "Gaturi South",
+      "s": "Manyatta",
+      "lat": -0.488,
+      "lng": 37.513
+    },
+    {
+      "w": "Kirimari",
+      "s": "Manyatta",
+      "lat": -0.507,
+      "lng": 37.447
+    },
+    {
+      "w": "Kithimu",
+      "s": "Manyatta",
+      "lat": -0.511,
+      "lng": 37.548
+    },
+    {
+      "w": "Mbeti North",
+      "s": "Manyatta",
+      "lat": -0.536,
+      "lng": 37.503
+    },
+    {
+      "w": "Nginda",
+      "s": "Manyatta",
+      "lat": -0.325,
+      "lng": 37.43
+    },
+    {
+      "w": "Ruguru-Ngandori",
+      "s": "Manyatta",
+      "lat": -0.417,
+      "lng": 37.466
+    },
+    {
+      "w": "Central Ward",
+      "s": "Runyenjes",
+      "lat": -0.425,
+      "lng": 37.574
+    },
+    {
+      "w": "Kaagari North",
+      "s": "Runyenjes",
+      "lat": -0.398,
+      "lng": 37.52
+    },
+    {
+      "w": "Kaagari South",
+      "s": "Runyenjes",
+      "lat": -0.485,
+      "lng": 37.618
+    },
+    {
+      "w": "Kyeni North",
+      "s": "Runyenjes",
+      "lat": -0.388,
+      "lng": 37.576
+    },
+    {
+      "w": "Kyeni South",
+      "s": "Runyenjes",
+      "lat": -0.446,
+      "lng": 37.65
+    },
+    {
+      "w": "Evurore",
+      "s": "Siakago",
+      "lat": -0.477,
+      "lng": 37.808
+    },
+    {
+      "w": "Muminji",
+      "s": "Siakago",
+      "lat": -0.606,
+      "lng": 37.788
+    },
+    {
+      "w": "Nthawa",
+      "s": "Siakago",
+      "lat": -0.579,
+      "lng": 37.623
+    }
+  ],
+  "015": [
+    {
+      "w": "Kyangwithya East",
+      "s": "Kitui Central",
+      "lat": -1.322,
+      "lng": 38.055
+    },
+    {
+      "w": "Kyangwithya West",
+      "s": "Kitui Central",
+      "lat": -1.424,
+      "lng": 37.937
+    },
+    {
+      "w": "Miambani",
+      "s": "Kitui Central",
+      "lat": -1.249,
+      "lng": 38.098
+    },
+    {
+      "w": "Mulango",
+      "s": "Kitui Central",
+      "lat": -1.492,
+      "lng": 37.958
+    },
+    {
+      "w": "Township",
+      "s": "Kitui Central",
+      "lat": -1.354,
+      "lng": 38.003
+    },
+    {
+      "w": "Chuluni",
+      "s": "Kitui East",
+      "lat": -1.454,
+      "lng": 38.13
+    },
+    {
+      "w": "Endau/Malalani",
+      "s": "Kitui East",
+      "lat": -1.296,
+      "lng": 38.693
+    },
+    {
+      "w": "Mutitu/Kaliku",
+      "s": "Kitui East",
+      "lat": -1.28,
+      "lng": 38.295
+    },
+    {
+      "w": "Nzambani",
+      "s": "Kitui East",
+      "lat": -1.429,
+      "lng": 38.039
+    },
+    {
+      "w": "Voo/Kyamatu",
+      "s": "Kitui East",
+      "lat": -1.587,
+      "lng": 38.468
+    },
+    {
+      "w": "Zombe/Mwitika",
+      "s": "Kitui East",
+      "lat": -1.456,
+      "lng": 38.308
+    },
+    {
+      "w": "Kanyangi",
+      "s": "Kitui Rural",
+      "lat": -1.761,
+      "lng": 37.94
+    },
+    {
+      "w": "Kisasi",
+      "s": "Kitui Rural",
+      "lat": -1.593,
+      "lng": 37.982
+    },
+    {
+      "w": "Kwavonza/Yatta",
+      "s": "Kitui Rural",
+      "lat": -1.361,
+      "lng": 37.748
+    },
+    {
+      "w": "Mbitini",
+      "s": "Kitui Rural",
+      "lat": -1.544,
+      "lng": 38.088
+    },
+    {
+      "w": "Athi",
+      "s": "Kitui South",
+      "lat": -2.469,
+      "lng": 38.484
+    },
+    {
+      "w": "Ikanga/Kyatune",
+      "s": "Kitui South",
+      "lat": -1.749,
+      "lng": 38.078
+    },
+    {
+      "w": "Ikutha",
+      "s": "Kitui South",
+      "lat": -2.065,
+      "lng": 38.235
+    },
+    {
+      "w": "Kanziko",
+      "s": "Kitui South",
+      "lat": -2.005,
+      "lng": 38.375
+    },
+    {
+      "w": "Mutha",
+      "s": "Kitui South",
+      "lat": -1.742,
+      "lng": 38.629
+    },
+    {
+      "w": "Mutomo",
+      "s": "Kitui South",
+      "lat": -1.816,
+      "lng": 38.173
+    },
+    {
+      "w": "Kauwi",
+      "s": "Kitui West",
+      "lat": -1.193,
+      "lng": 37.848
+    },
+    {
+      "w": "Kwamutonga/Kithumula",
+      "s": "Kitui West",
+      "lat": -1.298,
+      "lng": 37.882
+    },
+    {
+      "w": "Matinyani",
+      "s": "Kitui West",
+      "lat": -1.292,
+      "lng": 37.975
+    },
+    {
+      "w": "Mutongoni",
+      "s": "Kitui West",
+      "lat": -1.194,
+      "lng": 37.966
+    },
+    {
+      "w": "Central",
+      "s": "Mwingi East",
+      "lat": -0.986,
+      "lng": 38.101
+    },
+    {
+      "w": "Kivou",
+      "s": "Mwingi East",
+      "lat": -0.926,
+      "lng": 38.129
+    },
+    {
+      "w": "Mui",
+      "s": "Mwingi East",
+      "lat": -1.017,
+      "lng": 38.222
+    },
+    {
+      "w": "Nguni",
+      "s": "Mwingi East",
+      "lat": -0.812,
+      "lng": 38.563
+    },
+    {
+      "w": "Nuu",
+      "s": "Mwingi East",
+      "lat": -1.045,
+      "lng": 38.598
+    },
+    {
+      "w": "Waita",
+      "s": "Mwingi East",
+      "lat": -0.816,
+      "lng": 38.126
+    },
+    {
+      "w": "Kyuso",
+      "s": "Mwingi North",
+      "lat": -0.544,
+      "lng": 38.243
+    },
+    {
+      "w": "Mumoni",
+      "s": "Mwingi North",
+      "lat": -0.598,
+      "lng": 38.002
+    },
+    {
+      "w": "Ngomeni",
+      "s": "Mwingi North",
+      "lat": -0.587,
+      "lng": 38.558
+    },
+    {
+      "w": "Tharaka",
+      "s": "Mwingi North",
+      "lat": -0.369,
+      "lng": 38.045
+    },
+    {
+      "w": "Tseikuru",
+      "s": "Mwingi North",
+      "lat": -0.246,
+      "lng": 38.352
+    },
+    {
+      "w": "Kiomo/Kyethani",
+      "s": "Mwingi West",
+      "lat": -0.882,
+      "lng": 37.977
+    },
+    {
+      "w": "Kyome/Thaana",
+      "s": "Mwingi West",
+      "lat": -0.975,
+      "lng": 37.952
+    },
+    {
+      "w": "Migwani",
+      "s": "Mwingi West",
+      "lat": -1.075,
+      "lng": 38.053
+    },
+    {
+      "w": "Nguutani",
+      "s": "Mwingi West",
+      "lat": -1.078,
+      "lng": 37.942
+    }
+  ],
+  "016": [
+    {
+      "w": "Kangundo Central",
+      "s": "Kangundo",
+      "lat": -1.315,
+      "lng": 37.348
+    },
+    {
+      "w": "Kangundo East",
+      "s": "Kangundo",
+      "lat": -1.363,
+      "lng": 37.385
+    },
+    {
+      "w": "Kangundo North",
+      "s": "Kangundo",
+      "lat": -1.295,
+      "lng": 37.373
+    },
+    {
+      "w": "Kangundo West",
+      "s": "Kangundo",
+      "lat": -1.365,
+      "lng": 37.327
+    },
+    {
+      "w": "Kathiani Central",
+      "s": "Kathiani",
+      "lat": -1.413,
+      "lng": 37.307
+    },
+    {
+      "w": "Lower Kaewa-Kaani",
+      "s": "Kathiani",
+      "lat": -1.485,
+      "lng": 37.353
+    },
+    {
+      "w": "Mitamboni",
+      "s": "Kathiani",
+      "lat": -1.369,
+      "lng": 37.264
+    },
+    {
+      "w": "Upper Kaewa-Iveti",
+      "s": "Kathiani",
+      "lat": -1.476,
+      "lng": 37.312
+    },
+    {
+      "w": "Kalama",
+      "s": "Machakos Town",
+      "lat": -1.654,
+      "lng": 37.211
+    },
+    {
+      "w": "Kola",
+      "s": "Machakos Town",
+      "lat": -1.689,
+      "lng": 37.302
+    },
+    {
+      "w": "Mua",
+      "s": "Machakos Town",
+      "lat": -1.494,
+      "lng": 37.199
+    },
+    {
+      "w": "Mumbuni North",
+      "s": "Machakos Town",
+      "lat": -1.488,
+      "lng": 37.26
+    },
+    {
+      "w": "Mutituni",
+      "s": "Machakos Town",
+      "lat": -1.421,
+      "lng": 37.251
+    },
+    {
+      "w": "Muvuti-Kiima-Kimwe",
+      "s": "Machakos Town",
+      "lat": -1.537,
+      "lng": 37.295
+    },
+    {
+      "w": "Township",
+      "s": "Machakos Town",
+      "lat": -1.51,
+      "lng": 37.278
+    },
+    {
+      "w": "Ekalakala",
+      "s": "Masinga",
+      "lat": -0.999,
+      "lng": 37.511
+    },
+    {
+      "w": "Kivaa",
+      "s": "Masinga",
+      "lat": -0.952,
+      "lng": 37.762
+    },
+    {
+      "w": "Mananja",
+      "s": "Masinga",
+      "lat": -0.887,
+      "lng": 37.303
+    },
+    {
+      "w": "Masinga Central",
+      "s": "Masinga",
+      "lat": -0.965,
+      "lng": 37.638
+    },
+    {
+      "w": "Muthesya",
+      "s": "Masinga",
+      "lat": -0.942,
+      "lng": 37.401
+    },
+    {
+      "w": "Kyeleni",
+      "s": "Matungulu",
+      "lat": -1.153,
+      "lng": 37.202
+    },
+    {
+      "w": "Matungulu East",
+      "s": "Matungulu",
+      "lat": -1.211,
+      "lng": 37.345
+    },
+    {
+      "w": "Matungulu North",
+      "s": "Matungulu",
+      "lat": -1.148,
+      "lng": 37.302
+    },
+    {
+      "w": "Matungulu West",
+      "s": "Matungulu",
+      "lat": -1.271,
+      "lng": 37.203
+    },
+    {
+      "w": "Tala",
+      "s": "Matungulu",
+      "lat": -1.264,
+      "lng": 37.32
+    },
+    {
+      "w": "Athi River",
+      "s": "Mavoko",
+      "lat": -1.486,
+      "lng": 36.948
+    },
+    {
+      "w": "Kinanie",
+      "s": "Mavoko",
+      "lat": -1.472,
+      "lng": 37.086
+    },
+    {
+      "w": "Mathatani",
+      "s": "Mavoko",
+      "lat": -1.372,
+      "lng": 37.083
+    },
+    {
+      "w": "Syokimau-Mulolongo",
+      "s": "Mavoko",
+      "lat": -1.365,
+      "lng": 36.937
+    },
+    {
+      "w": "Kibauni",
+      "s": "Mwala",
+      "lat": -1.551,
+      "lng": 37.679
+    },
+    {
+      "w": "Makutano-Mwala",
+      "s": "Mwala",
+      "lat": -1.345,
+      "lng": 37.481
+    },
+    {
+      "w": "Masii",
+      "s": "Mwala",
+      "lat": -1.454,
+      "lng": 37.443
+    },
+    {
+      "w": "Mbiuni",
+      "s": "Mwala",
+      "lat": -1.234,
+      "lng": 37.427
+    },
+    {
+      "w": "Muthetheni",
+      "s": "Mwala",
+      "lat": -1.499,
+      "lng": 37.538
+    },
+    {
+      "w": "Wamunyu",
+      "s": "Mwala",
+      "lat": -1.419,
+      "lng": 37.586
+    },
+    {
+      "w": "Ikombe",
+      "s": "Yatta",
+      "lat": -1.274,
+      "lng": 37.618
+    },
+    {
+      "w": "Katangi",
+      "s": "Yatta",
+      "lat": -1.42,
+      "lng": 37.724
+    },
+    {
+      "w": "Kithimani",
+      "s": "Yatta",
+      "lat": -1.174,
+      "lng": 37.45
+    },
+    {
+      "w": "Matuu",
+      "s": "Yatta",
+      "lat": -1.13,
+      "lng": 37.564
+    },
+    {
+      "w": "Ndalani",
+      "s": "Yatta",
+      "lat": -1.058,
+      "lng": 37.454
+    }
+  ],
+  "017": [
+    {
+      "w": "Ilima Ward",
+      "s": "Kaiti",
+      "lat": -1.814,
+      "lng": 37.426
+    },
+    {
+      "w": "Kee Ward",
+      "s": "Kaiti",
+      "lat": -1.731,
+      "lng": 37.361
+    },
+    {
+      "w": "Kilungu Ward",
+      "s": "Kaiti",
+      "lat": -1.784,
+      "lng": 37.376
+    },
+    {
+      "w": "Ukia Ward",
+      "s": "Kaiti",
+      "lat": -1.769,
+      "lng": 37.52
+    },
+    {
+      "w": "Ivingoni/Nzambani",
+      "s": "Kibwezi East",
+      "lat": -2.662,
+      "lng": 38.049
+    },
+    {
+      "w": "Masongaleni",
+      "s": "Kibwezi East",
+      "lat": -2.442,
+      "lng": 38.176
+    },
+    {
+      "w": "Mtito Andei",
+      "s": "Kibwezi East",
+      "lat": -2.762,
+      "lng": 38.285
+    },
+    {
+      "w": "Thange",
+      "s": "Kibwezi East",
+      "lat": -2.54,
+      "lng": 37.875
+    },
+    {
+      "w": "Emali/Mulala",
+      "s": "Kibwezi West",
+      "lat": -2.03,
+      "lng": 37.504
+    },
+    {
+      "w": "Kikumbulyu North",
+      "s": "Kibwezi West",
+      "lat": -2.255,
+      "lng": 38.035
+    },
+    {
+      "w": "Kikumbulyu South",
+      "s": "Kibwezi West",
+      "lat": -2.368,
+      "lng": 38.021
+    },
+    {
+      "w": "Makindu",
+      "s": "Kibwezi West",
+      "lat": -2.228,
+      "lng": 37.783
+    },
+    {
+      "w": "Nguu/Masumba",
+      "s": "Kibwezi West",
+      "lat": -2.059,
+      "lng": 37.638
+    },
+    {
+      "w": "Nguumo",
+      "s": "Kibwezi West",
+      "lat": -2.332,
+      "lng": 37.888
+    },
+    {
+      "w": "Kasikeu",
+      "s": "Kilome",
+      "lat": -1.972,
+      "lng": 37.357
+    },
+    {
+      "w": "Kiima Kiu/Kalanzoni",
+      "s": "Kilome",
+      "lat": -1.835,
+      "lng": 37.23
+    },
+    {
+      "w": "Mukaa",
+      "s": "Kilome",
+      "lat": -1.85,
+      "lng": 37.333
+    },
+    {
+      "w": "Kathonzweni",
+      "s": "Makueni",
+      "lat": -1.994,
+      "lng": 37.755
+    },
+    {
+      "w": "Kitise/Kithuki",
+      "s": "Makueni",
+      "lat": -2.026,
+      "lng": 37.872
+    },
+    {
+      "w": "Mavindini",
+      "s": "Makueni",
+      "lat": -1.855,
+      "lng": 37.802
+    },
+    {
+      "w": "Mbitini",
+      "s": "Makueni",
+      "lat": -1.968,
+      "lng": 37.454
+    },
+    {
+      "w": "Muvau/Kikumini",
+      "s": "Makueni",
+      "lat": -1.884,
+      "lng": 37.657
+    },
+    {
+      "w": "Nzaui/Kilili/Kalamba",
+      "s": "Makueni",
+      "lat": -1.917,
+      "lng": 37.555
+    },
+    {
+      "w": "Wote",
+      "s": "Makueni",
+      "lat": -1.795,
+      "lng": 37.597
+    },
+    {
+      "w": "Kalawa/ Kathulumbi",
+      "s": "Mbooni",
+      "lat": -1.678,
+      "lng": 37.758
+    },
+    {
+      "w": "Kiteta-Kisau",
+      "s": "Mbooni",
+      "lat": -1.616,
+      "lng": 37.515
+    },
+    {
+      "w": "Kithungo/Kitundu",
+      "s": "Mbooni",
+      "lat": -1.675,
+      "lng": 37.467
+    },
+    {
+      "w": "Mbooni",
+      "s": "Mbooni",
+      "lat": -1.645,
+      "lng": 37.434
+    },
+    {
+      "w": "Tulimani",
+      "s": "Mbooni",
+      "lat": -1.581,
+      "lng": 37.41
+    },
+    {
+      "w": "Waia/Kako",
+      "s": "Mbooni",
+      "lat": -1.661,
+      "lng": 37.632
+    }
+  ],
+  "018": [
+    {
+      "w": "Engineer",
+      "s": "Kinangop",
+      "lat": -0.63,
+      "lng": 36.557
+    },
+    {
+      "w": "Gathara",
+      "s": "Kinangop",
+      "lat": -0.631,
+      "lng": 36.611
+    },
+    {
+      "w": "Githabai",
+      "s": "Kinangop",
+      "lat": -0.762,
+      "lng": 36.573
+    },
+    {
+      "w": "Magumu",
+      "s": "Kinangop",
+      "lat": -0.857,
+      "lng": 36.584
+    },
+    {
+      "w": "Murungaru",
+      "s": "Kinangop",
+      "lat": -0.524,
+      "lng": 36.542
+    },
+    {
+      "w": "Njabani/Kiburu",
+      "s": "Kinangop",
+      "lat": -0.73,
+      "lng": 36.679
+    },
+    {
+      "w": "North Kinangop",
+      "s": "Kinangop",
+      "lat": -0.526,
+      "lng": 36.616
+    },
+    {
+      "w": "Nyakio",
+      "s": "Kinangop",
+      "lat": -0.783,
+      "lng": 36.632
+    },
+    {
+      "w": "Geta",
+      "s": "Kipipiri",
+      "lat": -0.412,
+      "lng": 36.579
+    },
+    {
+      "w": "Githioro",
+      "s": "Kipipiri",
+      "lat": -0.502,
+      "lng": 36.472
+    },
+    {
+      "w": "Kipipiri",
+      "s": "Kipipiri",
+      "lat": -0.425,
+      "lng": 36.462
+    },
+    {
+      "w": "Wanjohi",
+      "s": "Kipipiri",
+      "lat": -0.316,
+      "lng": 36.5
+    },
+    {
+      "w": "Central",
+      "s": "Ndaragwa",
+      "lat": -0.089,
+      "lng": 36.555
+    },
+    {
+      "w": "Kiritta",
+      "s": "Ndaragwa",
+      "lat": -0.105,
+      "lng": 36.438
+    },
+    {
+      "w": "Leshau/Pondo",
+      "s": "Ndaragwa",
+      "lat": 0.06,
+      "lng": 36.49
+    },
+    {
+      "w": "Shamata",
+      "s": "Ndaragwa",
+      "lat": -0.286,
+      "lng": 36.55
+    },
+    {
+      "w": "Charagita",
+      "s": "Ol Jorok",
+      "lat": -0.142,
+      "lng": 36.285
+    },
+    {
+      "w": "Gathanji",
+      "s": "Ol Jorok",
+      "lat": -0.049,
+      "lng": 36.305
+    },
+    {
+      "w": "Gatimu",
+      "s": "Ol Jorok",
+      "lat": -0.023,
+      "lng": 36.376
+    },
+    {
+      "w": "Weru",
+      "s": "Ol Jorok",
+      "lat": -0.126,
+      "lng": 36.381
+    },
+    {
+      "w": "Kaimbaga",
+      "s": "Ol Kalou",
+      "lat": -0.343,
+      "lng": 36.403
+    },
+    {
+      "w": "Kanjuiri Range",
+      "s": "Ol Kalou",
+      "lat": -0.299,
+      "lng": 36.265
+    },
+    {
+      "w": "Karau",
+      "s": "Ol Kalou",
+      "lat": -0.326,
+      "lng": 36.335
+    },
+    {
+      "w": "Mirangine",
+      "s": "Ol Kalou",
+      "lat": -0.194,
+      "lng": 36.245
+    },
+    {
+      "w": "Rurii",
+      "s": "Ol Kalou",
+      "lat": -0.214,
+      "lng": 36.383
+    }
+  ],
+  "019": [
+    {
+      "w": "Gakawa",
+      "s": "Kieni",
+      "lat": -0.074,
+      "lng": 37.108
+    },
+    {
+      "w": "Gatarakwa",
+      "s": "Kieni",
+      "lat": -0.323,
+      "lng": 36.756
+    },
+    {
+      "w": "Kabaru",
+      "s": "Kieni",
+      "lat": -0.277,
+      "lng": 37.147
+    },
+    {
+      "w": "Mugunda",
+      "s": "Kieni",
+      "lat": -0.201,
+      "lng": 36.753
+    },
+    {
+      "w": "Mweiga",
+      "s": "Kieni",
+      "lat": -0.343,
+      "lng": 36.914
+    },
+    {
+      "w": "Mwiyogo/Endarasha",
+      "s": "Kieni",
+      "lat": -0.278,
+      "lng": 36.874
+    },
+    {
+      "w": "Naromoru/Kiamathaga",
+      "s": "Kieni",
+      "lat": -0.17,
+      "lng": 37.117
+    },
+    {
+      "w": "Thegu River",
+      "s": "Kieni",
+      "lat": -0.292,
+      "lng": 37.095
+    },
+    {
+      "w": "Iriaini",
+      "s": "Mathira",
+      "lat": -0.465,
+      "lng": 37.167
+    },
+    {
+      "w": "Karatina Town",
+      "s": "Mathira",
+      "lat": -0.451,
+      "lng": 37.112
+    },
+    {
+      "w": "Kirimukuyu",
+      "s": "Mathira",
+      "lat": -0.473,
+      "lng": 37.075
+    },
+    {
+      "w": "Konyu",
+      "s": "Mathira",
+      "lat": -0.523,
+      "lng": 37.121
+    },
+    {
+      "w": "Magutu",
+      "s": "Mathira",
+      "lat": -0.414,
+      "lng": 37.144
+    },
+    {
+      "w": "Ruguru",
+      "s": "Mathira",
+      "lat": -0.272,
+      "lng": 37.168
+    },
+    {
+      "w": "Gikondi",
+      "s": "Mukurweni",
+      "lat": -0.607,
+      "lng": 37.067
+    },
+    {
+      "w": "Mukurwe-Ini Central",
+      "s": "Mukurweni",
+      "lat": -0.578,
+      "lng": 37.102
+    },
+    {
+      "w": "Mukurwe-Ini West",
+      "s": "Mukurweni",
+      "lat": -0.548,
+      "lng": 37.023
+    },
+    {
+      "w": "Rugi",
+      "s": "Mukurweni",
+      "lat": -0.596,
+      "lng": 37.114
+    },
+    {
+      "w": "Gatitu/Muruguru",
+      "s": "Nyeri Town",
+      "lat": -0.443,
+      "lng": 37
+    },
+    {
+      "w": "Kamakwa/Mukaro",
+      "s": "Nyeri Town",
+      "lat": -0.442,
+      "lng": 36.919
+    },
+    {
+      "w": "Kiganjo/Mathari",
+      "s": "Nyeri Town",
+      "lat": -0.4,
+      "lng": 36.968
+    },
+    {
+      "w": "Ruring'u / Karia",
+      "s": "Nyeri Town",
+      "lat": -0.454,
+      "lng": 36.961
+    },
+    {
+      "w": "Rware",
+      "s": "Nyeri Town",
+      "lat": -0.421,
+      "lng": 36.949
+    },
+    {
+      "w": "Chinga",
+      "s": "Othaya",
+      "lat": -0.588,
+      "lng": 36.894
+    },
+    {
+      "w": "Iria-Ini",
+      "s": "Othaya",
+      "lat": -0.552,
+      "lng": 36.896
+    },
+    {
+      "w": "Karima",
+      "s": "Othaya",
+      "lat": -0.542,
+      "lng": 36.972
+    },
+    {
+      "w": "Mahiga",
+      "s": "Othaya",
+      "lat": -0.52,
+      "lng": 36.809
+    },
+    {
+      "w": "Aguthi-Gaaki",
+      "s": "Tetu",
+      "lat": -0.493,
+      "lng": 37.03
+    },
+    {
+      "w": "Dedan Kimathi",
+      "s": "Tetu",
+      "lat": -0.431,
+      "lng": 36.834
+    },
+    {
+      "w": "Wamagana",
+      "s": "Tetu",
+      "lat": -0.485,
+      "lng": 36.914
+    }
+  ],
+  "020": [
+    {
+      "w": "Baragwi",
+      "s": "Gichugu",
+      "lat": -0.512,
+      "lng": 37.347
+    },
+    {
+      "w": "Kabare",
+      "s": "Gichugu",
+      "lat": -0.489,
+      "lng": 37.32
+    },
+    {
+      "w": "Karumandi",
+      "s": "Gichugu",
+      "lat": -0.449,
+      "lng": 37.347
+    },
+    {
+      "w": "Ngariama",
+      "s": "Gichugu",
+      "lat": -0.447,
+      "lng": 37.4
+    },
+    {
+      "w": "Njukiine",
+      "s": "Gichugu",
+      "lat": -0.507,
+      "lng": 37.404
+    },
+    {
+      "w": "Inoi",
+      "s": "Kirinyaga Central",
+      "lat": -0.342,
+      "lng": 37.314
+    },
+    {
+      "w": "Kanyekini",
+      "s": "Kirinyaga Central",
+      "lat": -0.554,
+      "lng": 37.279
+    },
+    {
+      "w": "Kariti",
+      "s": "Kirinyaga Central",
+      "lat": -0.608,
+      "lng": 37.194
+    },
+    {
+      "w": "Kerugoya",
+      "s": "Kirinyaga Central",
+      "lat": -0.5,
+      "lng": 37.282
+    },
+    {
+      "w": "Kiine",
+      "s": "Kirinyaga Central",
+      "lat": -0.542,
+      "lng": 37.21
+    },
+    {
+      "w": "Mukure",
+      "s": "Kirinyaga Central",
+      "lat": -0.503,
+      "lng": 37.218
+    },
+    {
+      "w": "Mutira",
+      "s": "Kirinyaga Central",
+      "lat": -0.47,
+      "lng": 37.234
+    },
+    {
+      "w": "Kangai",
+      "s": "Mwea",
+      "lat": -0.617,
+      "lng": 37.301
+    },
+    {
+      "w": "Mutithi",
+      "s": "Mwea",
+      "lat": -0.701,
+      "lng": 37.286
+    },
+    {
+      "w": "Thiba",
+      "s": "Mwea",
+      "lat": -0.681,
+      "lng": 37.328
+    },
+    {
+      "w": "Wamumu",
+      "s": "Mwea",
+      "lat": -0.731,
+      "lng": 37.397
+    },
+    {
+      "w": "Gathigiriri",
+      "s": "Ndia",
+      "lat": -0.653,
+      "lng": 37.393
+    },
+    {
+      "w": "Murinduko",
+      "s": "Ndia",
+      "lat": -0.629,
+      "lng": 37.428
+    },
+    {
+      "w": "Nyangati",
+      "s": "Ndia",
+      "lat": -0.593,
+      "lng": 37.351
+    },
+    {
+      "w": "Tebere",
+      "s": "Ndia",
+      "lat": -0.677,
+      "lng": 37.414
+    }
+  ],
+  "021": [
+    {
+      "w": "Gatanga",
+      "s": "Gatanga",
+      "lat": -0.913,
+      "lng": 36.933
+    },
+    {
+      "w": "Ithanga",
+      "s": "Gatanga",
+      "lat": -0.985,
+      "lng": 37.358
+    },
+    {
+      "w": "Kakuzi/Mitubiri",
+      "s": "Gatanga",
+      "lat": -1.026,
+      "lng": 37.236
+    },
+    {
+      "w": "Kariara",
+      "s": "Gatanga",
+      "lat": -0.8,
+      "lng": 36.822
+    },
+    {
+      "w": "Kihumbu-Ini",
+      "s": "Gatanga",
+      "lat": -0.926,
+      "lng": 36.974
+    },
+    {
+      "w": "Mugumo-Ini",
+      "s": "Gatanga",
+      "lat": -0.987,
+      "lng": 37.021
+    },
+    {
+      "w": "Gaichanjiru",
+      "s": "Kandara",
+      "lat": -0.86,
+      "lng": 37.034
+    },
+    {
+      "w": "Ichagaki",
+      "s": "Kandara",
+      "lat": -0.798,
+      "lng": 37.096
+    },
+    {
+      "w": "Ithiru",
+      "s": "Kandara",
+      "lat": -0.881,
+      "lng": 36.991
+    },
+    {
+      "w": "Kagundu-Ini",
+      "s": "Kandara",
+      "lat": -0.904,
+      "lng": 37.06
+    },
+    {
+      "w": "Kamahuhu",
+      "s": "Kandara",
+      "lat": -0.84,
+      "lng": 37.165
+    },
+    {
+      "w": "Kambiti",
+      "s": "Kandara",
+      "lat": -0.82,
+      "lng": 37.214
+    },
+    {
+      "w": "Kimorori/Wempa",
+      "s": "Kandara",
+      "lat": -0.942,
+      "lng": 37.163
+    },
+    {
+      "w": "Makuyu",
+      "s": "Kandara",
+      "lat": -0.908,
+      "lng": 37.248
+    },
+    {
+      "w": "Muruka",
+      "s": "Kandara",
+      "lat": -0.93,
+      "lng": 37.055
+    },
+    {
+      "w": "Ng'araria",
+      "s": "Kandara",
+      "lat": -0.935,
+      "lng": 37.029
+    },
+    {
+      "w": "Nginda",
+      "s": "Kandara",
+      "lat": -0.783,
+      "lng": 37.082
+    },
+    {
+      "w": "Ruchu",
+      "s": "Kandara",
+      "lat": -0.84,
+      "lng": 36.913
+    },
+    {
+      "w": "Kanyenya-Ini",
+      "s": "Kangema",
+      "lat": -0.703,
+      "lng": 36.887
+    },
+    {
+      "w": "Muguru",
+      "s": "Kangema",
+      "lat": -0.685,
+      "lng": 37.026
+    },
+    {
+      "w": "Rwathia",
+      "s": "Kangema",
+      "lat": -0.658,
+      "lng": 36.881
+    },
+    {
+      "w": "Kahumbu",
+      "s": "Kigumo",
+      "lat": -0.86,
+      "lng": 37.081
+    },
+    {
+      "w": "Kangari",
+      "s": "Kigumo",
+      "lat": -0.707,
+      "lng": 36.814
+    },
+    {
+      "w": "Kigumo",
+      "s": "Kigumo",
+      "lat": -0.815,
+      "lng": 36.989
+    },
+    {
+      "w": "Kinyona",
+      "s": "Kigumo",
+      "lat": -0.754,
+      "lng": 36.912
+    },
+    {
+      "w": "Muthithi",
+      "s": "Kigumo",
+      "lat": -0.835,
+      "lng": 37.077
+    },
+    {
+      "w": "Gaturi",
+      "s": "Kiharu",
+      "lat": -0.666,
+      "lng": 37.11
+    },
+    {
+      "w": "Mbiri",
+      "s": "Kiharu",
+      "lat": -0.729,
+      "lng": 37.176
+    },
+    {
+      "w": "Mugoiri",
+      "s": "Kiharu",
+      "lat": -0.76,
+      "lng": 37.033
+    },
+    {
+      "w": "Murarandia",
+      "s": "Kiharu",
+      "lat": -0.736,
+      "lng": 36.936
+    },
+    {
+      "w": "Township",
+      "s": "Kiharu",
+      "lat": -0.729,
+      "lng": 37.146
+    },
+    {
+      "w": "Wangu",
+      "s": "Kiharu",
+      "lat": -0.72,
+      "lng": 37.022
+    },
+    {
+      "w": "Gitugi",
+      "s": "Mathioya",
+      "lat": -0.666,
+      "lng": 37.004
+    },
+    {
+      "w": "Kamacharia",
+      "s": "Mathioya",
+      "lat": -0.602,
+      "lng": 37.008
+    },
+    {
+      "w": "Kiru",
+      "s": "Mathioya",
+      "lat": -0.652,
+      "lng": 36.862
+    }
+  ],
+  "022": [
+    {
+      "w": "Chania",
+      "s": "Gatundu North",
+      "lat": -0.961,
+      "lng": 36.927
+    },
+    {
+      "w": "Githobokoni",
+      "s": "Gatundu North",
+      "lat": -0.892,
+      "lng": 36.777
+    },
+    {
+      "w": "Gituamba",
+      "s": "Gatundu North",
+      "lat": -0.899,
+      "lng": 36.85
+    },
+    {
+      "w": "Mang'u",
+      "s": "Gatundu North",
+      "lat": -0.99,
+      "lng": 36.941
+    },
+    {
+      "w": "Kiamwangi",
+      "s": "Gatundu South",
+      "lat": -1.034,
+      "lng": 36.873
+    },
+    {
+      "w": "Kiganjo",
+      "s": "Gatundu South",
+      "lat": -0.972,
+      "lng": 36.804
+    },
+    {
+      "w": "Ndarugu",
+      "s": "Gatundu South",
+      "lat": -0.947,
+      "lng": 36.818
+    },
+    {
+      "w": "Ngenda",
+      "s": "Gatundu South",
+      "lat": -1.014,
+      "lng": 36.898
+    },
+    {
+      "w": "Githiga",
+      "s": "Githunguri",
+      "lat": -1.078,
+      "lng": 36.72
+    },
+    {
+      "w": "Githunguri",
+      "s": "Githunguri",
+      "lat": -1.067,
+      "lng": 36.784
+    },
+    {
+      "w": "Ikinu",
+      "s": "Githunguri",
+      "lat": -1.107,
+      "lng": 36.809
+    },
+    {
+      "w": "Komothai",
+      "s": "Githunguri",
+      "lat": -1.034,
+      "lng": 36.835
+    },
+    {
+      "w": "Ngewa",
+      "s": "Githunguri",
+      "lat": -1.074,
+      "lng": 36.841
+    },
+    {
+      "w": "Juja",
+      "s": "Juja",
+      "lat": -1.078,
+      "lng": 36.988
+    },
+    {
+      "w": "Kalimoni",
+      "s": "Juja",
+      "lat": -1.147,
+      "lng": 37.092
+    },
+    {
+      "w": "Murera",
+      "s": "Juja",
+      "lat": -1.101,
+      "lng": 36.937
+    },
+    {
+      "w": "Theta",
+      "s": "Juja",
+      "lat": -1.154,
+      "lng": 37.023
+    },
+    {
+      "w": "Witeithie",
+      "s": "Juja",
+      "lat": -1.067,
+      "lng": 37.027
+    },
+    {
+      "w": "Gitaru",
+      "s": "Kabete",
+      "lat": -1.231,
+      "lng": 36.694
+    },
+    {
+      "w": "Kabete",
+      "s": "Kabete",
+      "lat": -1.231,
+      "lng": 36.728
+    },
+    {
+      "w": "Muguga",
+      "s": "Kabete",
+      "lat": -1.199,
+      "lng": 36.679
+    },
+    {
+      "w": "Nyadhuna",
+      "s": "Kabete",
+      "lat": -1.2,
+      "lng": 36.71
+    },
+    {
+      "w": "Uthiru",
+      "s": "Kabete",
+      "lat": -1.255,
+      "lng": 36.714
+    },
+    {
+      "w": "Cianda",
+      "s": "Kiambaa",
+      "lat": -1.14,
+      "lng": 36.764
+    },
+    {
+      "w": "Karuri",
+      "s": "Kiambaa",
+      "lat": -1.173,
+      "lng": 36.752
+    },
+    {
+      "w": "Kihara",
+      "s": "Kiambaa",
+      "lat": -1.217,
+      "lng": 36.767
+    },
+    {
+      "w": "Muchatha",
+      "s": "Kiambaa",
+      "lat": -1.186,
+      "lng": 36.784
+    },
+    {
+      "w": "Ndenderu",
+      "s": "Kiambaa",
+      "lat": -1.196,
+      "lng": 36.752
+    },
+    {
+      "w": "Kiambu Township",
+      "s": "Kiambu",
+      "lat": -1.191,
+      "lng": 36.845
+    },
+    {
+      "w": "Ndumberi",
+      "s": "Kiambu",
+      "lat": -1.161,
+      "lng": 36.8
+    },
+    {
+      "w": "Riabai",
+      "s": "Kiambu",
+      "lat": -1.164,
+      "lng": 36.842
+    },
+    {
+      "w": "Ting'ang'a",
+      "s": "Kiambu",
+      "lat": -1.145,
+      "lng": 36.848
+    },
+    {
+      "w": "Karai",
+      "s": "Kikuyu",
+      "lat": -1.275,
+      "lng": 36.649
+    },
+    {
+      "w": "Kikuyu",
+      "s": "Kikuyu",
+      "lat": -1.259,
+      "lng": 36.661
+    },
+    {
+      "w": "Kinoo",
+      "s": "Kikuyu",
+      "lat": -1.255,
+      "lng": 36.69
+    },
+    {
+      "w": "Nachu",
+      "s": "Kikuyu",
+      "lat": -1.246,
+      "lng": 36.572
+    },
+    {
+      "w": "Sigona",
+      "s": "Kikuyu",
+      "lat": -1.2,
+      "lng": 36.637
+    },
+    {
+      "w": "Kamburu",
+      "s": "Lari",
+      "lat": -1.029,
+      "lng": 36.746
+    },
+    {
+      "w": "Kijabe",
+      "s": "Lari",
+      "lat": -0.967,
+      "lng": 36.65
+    },
+    {
+      "w": "Kinale",
+      "s": "Lari",
+      "lat": -0.863,
+      "lng": 36.651
+    },
+    {
+      "w": "Lari/Kirenga",
+      "s": "Lari",
+      "lat": -1.024,
+      "lng": 36.645
+    },
+    {
+      "w": "Nyanduma",
+      "s": "Lari",
+      "lat": -0.993,
+      "lng": 36.746
+    },
+    {
+      "w": "Bibirioni",
+      "s": "Limuru",
+      "lat": -1.086,
+      "lng": 36.622
+    },
+    {
+      "w": "Limuru Central",
+      "s": "Limuru",
+      "lat": -1.126,
+      "lng": 36.626
+    },
+    {
+      "w": "Limuru East",
+      "s": "Limuru",
+      "lat": -1.107,
+      "lng": 36.69
+    },
+    {
+      "w": "Ndeiya",
+      "s": "Limuru",
+      "lat": -1.146,
+      "lng": 36.57
+    },
+    {
+      "w": "Ngecha Tigoni",
+      "s": "Limuru",
+      "lat": -1.156,
+      "lng": 36.687
+    },
+    {
+      "w": "Biashara",
+      "s": "Ruiru",
+      "lat": -1.157,
+      "lng": 36.948
+    },
+    {
+      "w": "Gatongora",
+      "s": "Ruiru",
+      "lat": -1.203,
+      "lng": 37.046
+    },
+    {
+      "w": "Gitothua",
+      "s": "Ruiru",
+      "lat": -1.134,
+      "lng": 36.912
+    },
+    {
+      "w": "Kahawa Wendani",
+      "s": "Ruiru",
+      "lat": -1.197,
+      "lng": 36.928
+    },
+    {
+      "w": "Kahawa/Sukari",
+      "s": "Ruiru",
+      "lat": -1.195,
+      "lng": 36.948
+    },
+    {
+      "w": "Kiuu",
+      "s": "Ruiru",
+      "lat": -1.211,
+      "lng": 36.932
+    },
+    {
+      "w": "Mwihoko",
+      "s": "Ruiru",
+      "lat": -1.216,
+      "lng": 36.989
+    },
+    {
+      "w": "Mwiki",
+      "s": "Ruiru",
+      "lat": -1.213,
+      "lng": 36.923
+    },
+    {
+      "w": "Gatuanyaga",
+      "s": "Thika Town",
+      "lat": -1.078,
+      "lng": 37.17
+    },
+    {
+      "w": "Hospital",
+      "s": "Thika Town",
+      "lat": -1.047,
+      "lng": 37.124
+    },
+    {
+      "w": "Kamenu",
+      "s": "Thika Town",
+      "lat": -1.08,
+      "lng": 37.13
+    },
+    {
+      "w": "Ngoliba",
+      "s": "Thika Town",
+      "lat": -1.069,
+      "lng": 37.301
+    },
+    {
+      "w": "Thika Township",
+      "s": "Thika Town",
+      "lat": -1.026,
+      "lng": 37.032
+    }
+  ],
+  "023": [
+    {
+      "w": "Kotaruk/Lobei",
+      "s": "Loima",
+      "lat": 2.59,
+      "lng": 35.277
+    },
+    {
+      "w": "Loima",
+      "s": "Loima",
+      "lat": 2.983,
+      "lng": 34.929
+    },
+    {
+      "w": "Lokiriama/Lorengippi",
+      "s": "Loima",
+      "lat": 2.753,
+      "lng": 34.858
+    },
+    {
+      "w": "Turkwel",
+      "s": "Loima",
+      "lat": 3.191,
+      "lng": 35.318
+    },
+    {
+      "w": "Kalokol",
+      "s": "Turkana Central",
+      "lat": 3.492,
+      "lng": 35.691
+    },
+    {
+      "w": "Kanamkemer",
+      "s": "Turkana Central",
+      "lat": 3.055,
+      "lng": 35.664
+    },
+    {
+      "w": "Kang'atotha",
+      "s": "Turkana Central",
+      "lat": 3.282,
+      "lng": 35.922
+    },
+    {
+      "w": "Kerio Delta",
+      "s": "Turkana Central",
+      "lat": 2.841,
+      "lng": 36.07
+    },
+    {
+      "w": "Lodwar Township",
+      "s": "Turkana Central",
+      "lat": 3.211,
+      "lng": 35.669
+    },
+    {
+      "w": "Kapedo/Napeitom",
+      "s": "Turkana East",
+      "lat": 1.495,
+      "lng": 36.178
+    },
+    {
+      "w": "Katilia",
+      "s": "Turkana East",
+      "lat": 2.42,
+      "lng": 36.393
+    },
+    {
+      "w": "Lokori/Kochodin",
+      "s": "Turkana East",
+      "lat": 1.989,
+      "lng": 36.091
+    },
+    {
+      "w": "Kaaleng/Kaikor",
+      "s": "Turkana North",
+      "lat": 4.655,
+      "lng": 35.309
+    },
+    {
+      "w": "Kaeris",
+      "s": "Turkana North",
+      "lat": 3.897,
+      "lng": 35.393
+    },
+    {
+      "w": "Kibish",
+      "s": "Turkana North",
+      "lat": 5.06,
+      "lng": 35.432
+    },
+    {
+      "w": "Lakezone",
+      "s": "Turkana North",
+      "lat": 4.137,
+      "lng": 35.796
+    },
+    {
+      "w": "Lapur",
+      "s": "Turkana North",
+      "lat": 4.519,
+      "lng": 35.706
+    },
+    {
+      "w": "Kalapata",
+      "s": "Turkana South",
+      "lat": 2.436,
+      "lng": 36.026
+    },
+    {
+      "w": "Kaputir",
+      "s": "Turkana South",
+      "lat": 2.141,
+      "lng": 35.388
+    },
+    {
+      "w": "Katilu",
+      "s": "Turkana South",
+      "lat": 2.286,
+      "lng": 35.531
+    },
+    {
+      "w": "Lobokat",
+      "s": "Turkana South",
+      "lat": 1.872,
+      "lng": 35.616
+    },
+    {
+      "w": "Lokichar",
+      "s": "Turkana South",
+      "lat": 2.654,
+      "lng": 35.669
+    },
+    {
+      "w": "Kakuma",
+      "s": "Turkana West",
+      "lat": 3.634,
+      "lng": 34.897
+    },
+    {
+      "w": "Kalobeyei",
+      "s": "Turkana West",
+      "lat": 3.793,
+      "lng": 34.441
+    },
+    {
+      "w": "Letea",
+      "s": "Turkana West",
+      "lat": 3.328,
+      "lng": 34.776
+    },
+    {
+      "w": "Lokichoggio",
+      "s": "Turkana West",
+      "lat": 4.296,
+      "lng": 34.188
+    },
+    {
+      "w": "Lopur",
+      "s": "Turkana West",
+      "lat": 3.862,
+      "lng": 34.976
+    },
+    {
+      "w": "Nakalale",
+      "s": "Turkana West",
+      "lat": 3.655,
+      "lng": 35.18
+    },
+    {
+      "w": "Nanaam",
+      "s": "Turkana West",
+      "lat": 4.608,
+      "lng": 34.661
+    },
+    {
+      "w": "Songot",
+      "s": "Turkana West",
+      "lat": 4.315,
+      "lng": 34.717
+    }
+  ],
+  "024": [
+    {
+      "w": "Alale",
+      "s": "Kacheliba",
+      "lat": 2.403,
+      "lng": 35.075
+    },
+    {
+      "w": "Kapchok",
+      "s": "Kacheliba",
+      "lat": 1.829,
+      "lng": 35.108
+    },
+    {
+      "w": "Kasei",
+      "s": "Kacheliba",
+      "lat": 1.99,
+      "lng": 35.244
+    },
+    {
+      "w": "Kiwawa",
+      "s": "Kacheliba",
+      "lat": 2.128,
+      "lng": 35.147
+    },
+    {
+      "w": "Kodich",
+      "s": "Kacheliba",
+      "lat": 1.616,
+      "lng": 35.042
+    },
+    {
+      "w": "Suam",
+      "s": "Kacheliba",
+      "lat": 1.444,
+      "lng": 34.927
+    },
+    {
+      "w": "Endugh",
+      "s": "Kapenguria",
+      "lat": 1.769,
+      "lng": 35.254
+    },
+    {
+      "w": "Kapenguria",
+      "s": "Kapenguria",
+      "lat": 1.318,
+      "lng": 35.117
+    },
+    {
+      "w": "Mnagei",
+      "s": "Kapenguria",
+      "lat": 1.249,
+      "lng": 35.044
+    },
+    {
+      "w": "Riwo",
+      "s": "Kapenguria",
+      "lat": 1.448,
+      "lng": 35.026
+    },
+    {
+      "w": "Siyoi",
+      "s": "Kapenguria",
+      "lat": 1.222,
+      "lng": 35.166
+    },
+    {
+      "w": "Sook",
+      "s": "Kapenguria",
+      "lat": 1.594,
+      "lng": 35.295
+    },
+    {
+      "w": "Batei",
+      "s": "Pokot South",
+      "lat": 1.396,
+      "lng": 35.331
+    },
+    {
+      "w": "Chepareria",
+      "s": "Pokot South",
+      "lat": 1.399,
+      "lng": 35.247
+    },
+    {
+      "w": "Lelan",
+      "s": "Pokot South",
+      "lat": 1.213,
+      "lng": 35.315
+    },
+    {
+      "w": "Tapach",
+      "s": "Pokot South",
+      "lat": 1.308,
+      "lng": 35.401
+    },
+    {
+      "w": "Lomut",
+      "s": "Sigor",
+      "lat": 1.393,
+      "lng": 35.602
+    },
+    {
+      "w": "Masool",
+      "s": "Sigor",
+      "lat": 1.579,
+      "lng": 35.647
+    },
+    {
+      "w": "Sekerr",
+      "s": "Sigor",
+      "lat": 1.722,
+      "lng": 35.442
+    },
+    {
+      "w": "Wei Wei",
+      "s": "Sigor",
+      "lat": 1.426,
+      "lng": 35.467
+    }
+  ],
+  "025": [
+    {
+      "w": "Wamba East",
+      "s": "Samburu East",
+      "lat": 1.021,
+      "lng": 37.351
+    },
+    {
+      "w": "Wamba North",
+      "s": "Samburu East",
+      "lat": 1.352,
+      "lng": 37.18
+    },
+    {
+      "w": "Wamba West",
+      "s": "Samburu East",
+      "lat": 0.847,
+      "lng": 37.228
+    },
+    {
+      "w": "Waso",
+      "s": "Samburu East",
+      "lat": 1.039,
+      "lng": 37.679
+    },
+    {
+      "w": "El-Barta",
+      "s": "Samburu North",
+      "lat": 1.591,
+      "lng": 36.833
+    },
+    {
+      "w": "Nachola",
+      "s": "Samburu North",
+      "lat": 1.736,
+      "lng": 36.57
+    },
+    {
+      "w": "Ndoto",
+      "s": "Samburu North",
+      "lat": 1.737,
+      "lng": 37.103
+    },
+    {
+      "w": "Nyiro",
+      "s": "Samburu North",
+      "lat": 2.181,
+      "lng": 36.793
+    },
+    {
+      "w": "Angata Nayokie",
+      "s": "Samburu West",
+      "lat": 1.295,
+      "lng": 36.716
+    },
+    {
+      "w": "Baawa",
+      "s": "Samburu West",
+      "lat": 1.077,
+      "lng": 36.902
+    },
+    {
+      "w": "Lodokejek",
+      "s": "Samburu West",
+      "lat": 0.889,
+      "lng": 36.844
+    },
+    {
+      "w": "Loosuk",
+      "s": "Samburu West",
+      "lat": 1.122,
+      "lng": 36.528
+    },
+    {
+      "w": "Maralal",
+      "s": "Samburu West",
+      "lat": 1.106,
+      "lng": 36.702
+    },
+    {
+      "w": "Porro",
+      "s": "Samburu West",
+      "lat": 1.155,
+      "lng": 36.579
+    },
+    {
+      "w": "Suguta Marmar",
+      "s": "Samburu West",
+      "lat": 0.901,
+      "lng": 36.576
+    }
+  ],
+  "026": [
+    {
+      "w": "Chepsiro/Kiptoror",
+      "s": "Cherangany",
+      "lat": 0.962,
+      "lng": 35.299
+    },
+    {
+      "w": "Cherangany/Suwerwa",
+      "s": "Cherangany",
+      "lat": 1.038,
+      "lng": 35.243
+    },
+    {
+      "w": "Kaplamai",
+      "s": "Cherangany",
+      "lat": 0.961,
+      "lng": 35.104
+    },
+    {
+      "w": "Makutano",
+      "s": "Cherangany",
+      "lat": 1.107,
+      "lng": 35.174
+    },
+    {
+      "w": "Motosiet",
+      "s": "Cherangany",
+      "lat": 0.973,
+      "lng": 35.18
+    },
+    {
+      "w": "Sinyerere",
+      "s": "Cherangany",
+      "lat": 1.123,
+      "lng": 35.129
+    },
+    {
+      "w": "Sitatunga",
+      "s": "Cherangany",
+      "lat": 1.078,
+      "lng": 35.108
+    },
+    {
+      "w": "Chepchoina",
+      "s": "Endebess",
+      "lat": 1.196,
+      "lng": 34.744
+    },
+    {
+      "w": "Endebess",
+      "s": "Endebess",
+      "lat": 1.06,
+      "lng": 34.803
+    },
+    {
+      "w": "Matumbei",
+      "s": "Endebess",
+      "lat": 1.103,
+      "lng": 34.753
+    },
+    {
+      "w": "Hospital",
+      "s": "Kiminini",
+      "lat": 1.021,
+      "lng": 35.037
+    },
+    {
+      "w": "Kiminini",
+      "s": "Kiminini",
+      "lat": 0.9,
+      "lng": 34.933
+    },
+    {
+      "w": "Nabiswa",
+      "s": "Kiminini",
+      "lat": 0.915,
+      "lng": 34.902
+    },
+    {
+      "w": "Sikhendu",
+      "s": "Kiminini",
+      "lat": 0.844,
+      "lng": 34.833
+    },
+    {
+      "w": "Sirende",
+      "s": "Kiminini",
+      "lat": 0.949,
+      "lng": 35.078
+    },
+    {
+      "w": "Waitaluk",
+      "s": "Kiminini",
+      "lat": 0.928,
+      "lng": 35.046
+    },
+    {
+      "w": "Bidii",
+      "s": "Kwanza",
+      "lat": 1.049,
+      "lng": 35.018
+    },
+    {
+      "w": "Kapomboi",
+      "s": "Kwanza",
+      "lat": 1.119,
+      "lng": 34.936
+    },
+    {
+      "w": "Keiyo",
+      "s": "Kwanza",
+      "lat": 1.207,
+      "lng": 34.96
+    },
+    {
+      "w": "Kwanza",
+      "s": "Kwanza",
+      "lat": 1.133,
+      "lng": 35.034
+    },
+    {
+      "w": "Kinyoro",
+      "s": "Saboti",
+      "lat": 0.993,
+      "lng": 34.818
+    },
+    {
+      "w": "Machewa",
+      "s": "Saboti",
+      "lat": 0.889,
+      "lng": 34.834
+    },
+    {
+      "w": "Matisi",
+      "s": "Saboti",
+      "lat": 1.003,
+      "lng": 34.975
+    },
+    {
+      "w": "Saboti",
+      "s": "Saboti",
+      "lat": 0.949,
+      "lng": 34.798
+    },
+    {
+      "w": "Tuwani",
+      "s": "Saboti",
+      "lat": 1.028,
+      "lng": 34.992
+    }
+  ],
+  "027": [
+    {
+      "w": "Ainabkoi/Olare",
+      "s": "Ainabkoi",
+      "lat": 0.221,
+      "lng": 35.505
+    },
+    {
+      "w": "Kapsoya",
+      "s": "Ainabkoi",
+      "lat": 0.513,
+      "lng": 35.32
+    },
+    {
+      "w": "Kaptagat",
+      "s": "Ainabkoi",
+      "lat": 0.405,
+      "lng": 35.424
+    },
+    {
+      "w": "Kipkenyo",
+      "s": "Kapseret",
+      "lat": 0.518,
+      "lng": 35.242
+    },
+    {
+      "w": "Langas",
+      "s": "Kapseret",
+      "lat": 0.477,
+      "lng": 35.256
+    },
+    {
+      "w": "Megun",
+      "s": "Kapseret",
+      "lat": 0.333,
+      "lng": 35.287
+    },
+    {
+      "w": "Ngeria",
+      "s": "Kapseret",
+      "lat": 0.391,
+      "lng": 35.263
+    },
+    {
+      "w": "Simat/ Kapseret",
+      "s": "Kapseret",
+      "lat": 0.468,
+      "lng": 35.204
+    },
+    {
+      "w": "Cheptiret/Kipchamo",
+      "s": "Kesses",
+      "lat": 0.376,
+      "lng": 35.369
+    },
+    {
+      "w": "Racecourse",
+      "s": "Kesses",
+      "lat": 0.477,
+      "lng": 35.276
+    },
+    {
+      "w": "Tarakwa",
+      "s": "Kesses",
+      "lat": 0.162,
+      "lng": 35.441
+    },
+    {
+      "w": "Tulwet/Chiyat",
+      "s": "Kesses",
+      "lat": 0.259,
+      "lng": 35.35
+    },
+    {
+      "w": "Karuna/Meibeki",
+      "s": "Moiben",
+      "lat": 0.822,
+      "lng": 35.42
+    },
+    {
+      "w": "Kimumu",
+      "s": "Moiben",
+      "lat": 0.546,
+      "lng": 35.289
+    },
+    {
+      "w": "Moiben",
+      "s": "Moiben",
+      "lat": 0.787,
+      "lng": 35.364
+    },
+    {
+      "w": "Sergoit",
+      "s": "Moiben",
+      "lat": 0.638,
+      "lng": 35.382
+    },
+    {
+      "w": "Tembelio",
+      "s": "Moiben",
+      "lat": 0.565,
+      "lng": 35.404
+    },
+    {
+      "w": "Kapkures",
+      "s": "Soy",
+      "lat": 0.842,
+      "lng": 35.155
+    },
+    {
+      "w": "Kipsomba",
+      "s": "Soy",
+      "lat": 0.768,
+      "lng": 35.189
+    },
+    {
+      "w": "Kuinet/Kapsuswa",
+      "s": "Soy",
+      "lat": 0.626,
+      "lng": 35.296
+    },
+    {
+      "w": "Moi's Bridge",
+      "s": "Soy",
+      "lat": 0.887,
+      "lng": 35.17
+    },
+    {
+      "w": "Segeroi/Barsombe",
+      "s": "Soy",
+      "lat": 0.888,
+      "lng": 35.301
+    },
+    {
+      "w": "Soy",
+      "s": "Soy",
+      "lat": 0.723,
+      "lng": 35.231
+    },
+    {
+      "w": "Ziwa",
+      "s": "Soy",
+      "lat": 0.832,
+      "lng": 35.274
+    },
+    {
+      "w": "Huruma",
+      "s": "Turbo",
+      "lat": 0.527,
+      "lng": 35.25
+    },
+    {
+      "w": "Kamagut",
+      "s": "Turbo",
+      "lat": 0.601,
+      "lng": 35.162
+    },
+    {
+      "w": "Kapsaos",
+      "s": "Turbo",
+      "lat": 0.561,
+      "lng": 35.229
+    },
+    {
+      "w": "Kiplombe",
+      "s": "Turbo",
+      "lat": 0.602,
+      "lng": 35.225
+    },
+    {
+      "w": "Ngenyilel",
+      "s": "Turbo",
+      "lat": 0.591,
+      "lng": 34.94
+    },
+    {
+      "w": "Tapsagoi",
+      "s": "Turbo",
+      "lat": 0.591,
+      "lng": 35.07
+    }
+  ],
+  "028": [
+    {
+      "w": "Emsoo",
+      "s": "Keiyo North",
+      "lat": 0.788,
+      "lng": 35.591
+    },
+    {
+      "w": "Kamariny",
+      "s": "Keiyo North",
+      "lat": 0.611,
+      "lng": 35.464
+    },
+    {
+      "w": "Kapchemutwa",
+      "s": "Keiyo North",
+      "lat": 0.756,
+      "lng": 35.506
+    },
+    {
+      "w": "Tambach",
+      "s": "Keiyo North",
+      "lat": 0.632,
+      "lng": 35.571
+    },
+    {
+      "w": "Chepkorio",
+      "s": "Keiyo South",
+      "lat": 0.359,
+      "lng": 35.53
+    },
+    {
+      "w": "Kabiemit",
+      "s": "Keiyo South",
+      "lat": 0.264,
+      "lng": 35.566
+    },
+    {
+      "w": "Kaptarakwa",
+      "s": "Keiyo South",
+      "lat": 0.462,
+      "lng": 35.526
+    },
+    {
+      "w": "Metkei",
+      "s": "Keiyo South",
+      "lat": 0.207,
+      "lng": 35.605
+    },
+    {
+      "w": "Soy North",
+      "s": "Keiyo South",
+      "lat": 0.466,
+      "lng": 35.585
+    },
+    {
+      "w": "Soy South",
+      "s": "Keiyo South",
+      "lat": 0.287,
+      "lng": 35.645
+    },
+    {
+      "w": "Embobut/Embulot",
+      "s": "Marakwet East",
+      "lat": 1.207,
+      "lng": 35.572
+    },
+    {
+      "w": "Endo",
+      "s": "Marakwet East",
+      "lat": 1.201,
+      "lng": 35.649
+    },
+    {
+      "w": "Kapyego",
+      "s": "Marakwet East",
+      "lat": 1.13,
+      "lng": 35.514
+    },
+    {
+      "w": "Sambirir",
+      "s": "Marakwet East",
+      "lat": 1.077,
+      "lng": 35.619
+    },
+    {
+      "w": "Arror",
+      "s": "Marakwet West",
+      "lat": 0.941,
+      "lng": 35.613
+    },
+    {
+      "w": "Cherangany",
+      "s": "Marakwet West",
+      "lat": 0.98,
+      "lng": 35.387
+    },
+    {
+      "w": "Kapsowar",
+      "s": "Marakwet West",
+      "lat": 0.935,
+      "lng": 35.557
+    },
+    {
+      "w": "Lelan",
+      "s": "Marakwet West",
+      "lat": 1.08,
+      "lng": 35.405
+    },
+    {
+      "w": "Moiben Kuserwo",
+      "s": "Marakwet West",
+      "lat": 0.929,
+      "lng": 35.52
+    },
+    {
+      "w": "Sengwer",
+      "s": "Marakwet West",
+      "lat": 1.116,
+      "lng": 35.258
+    }
+  ],
+  "029": [
+    {
+      "w": "Kabwareng",
+      "s": "Aldai",
+      "lat": 0.11,
+      "lng": 34.894
+    },
+    {
+      "w": "Kaptumo/Kaboi",
+      "s": "Aldai",
+      "lat": 0.09,
+      "lng": 35.066
+    },
+    {
+      "w": "Kemeloi-Maraba",
+      "s": "Aldai",
+      "lat": 0.029,
+      "lng": 34.878
+    },
+    {
+      "w": "Kobujoi",
+      "s": "Aldai",
+      "lat": 0.031,
+      "lng": 34.972
+    },
+    {
+      "w": "Koyo/Ndurio",
+      "s": "Aldai",
+      "lat": 0.028,
+      "lng": 35.041
+    },
+    {
+      "w": "Terik",
+      "s": "Aldai",
+      "lat": 0.011,
+      "lng": 34.814
+    },
+    {
+      "w": "Chemundu/Kapng'etunyi",
+      "s": "Chesumei",
+      "lat": 0.237,
+      "lng": 35.086
+    },
+    {
+      "w": "Chepkunyuk",
+      "s": "Chesumei",
+      "lat": 0.129,
+      "lng": 35.245
+    },
+    {
+      "w": "Kapchorua",
+      "s": "Chesumei",
+      "lat": 0.074,
+      "lng": 35.348
+    },
+    {
+      "w": "Kapsimotwo",
+      "s": "Chesumei",
+      "lat": 0.05,
+      "lng": 35.169
+    },
+    {
+      "w": "Kaptel/Kamoiywo",
+      "s": "Chesumei",
+      "lat": 0.309,
+      "lng": 35.05
+    },
+    {
+      "w": "Kiptuiya",
+      "s": "Chesumei",
+      "lat": 0.189,
+      "lng": 35.013
+    },
+    {
+      "w": "Kosirai",
+      "s": "Chesumei",
+      "lat": 0.27,
+      "lng": 35.137
+    },
+    {
+      "w": "Lelmoko/Ngechek",
+      "s": "Chesumei",
+      "lat": 0.339,
+      "lng": 35.184
+    },
+    {
+      "w": "Nandi Hills",
+      "s": "Chesumei",
+      "lat": 0.11,
+      "lng": 35.159
+    },
+    {
+      "w": "Ol'lessos",
+      "s": "Chesumei",
+      "lat": 0.179,
+      "lng": 35.314
+    },
+    {
+      "w": "Chepkumia",
+      "s": "Emgwen",
+      "lat": 0.129,
+      "lng": 34.963
+    },
+    {
+      "w": "Kapkangani",
+      "s": "Emgwen",
+      "lat": 0.2,
+      "lng": 34.952
+    },
+    {
+      "w": "Kapsabet",
+      "s": "Emgwen",
+      "lat": 0.169,
+      "lng": 35.069
+    },
+    {
+      "w": "Kilibwoni",
+      "s": "Emgwen",
+      "lat": 0.213,
+      "lng": 35.202
+    },
+    {
+      "w": "Chepterwai",
+      "s": "Mosop",
+      "lat": 0.519,
+      "lng": 34.925
+    },
+    {
+      "w": "Kabisaga",
+      "s": "Mosop",
+      "lat": 0.431,
+      "lng": 35.139
+    },
+    {
+      "w": "Kabiyet",
+      "s": "Mosop",
+      "lat": 0.434,
+      "lng": 35.063
+    },
+    {
+      "w": "Kipkaren",
+      "s": "Mosop",
+      "lat": 0.498,
+      "lng": 35.027
+    },
+    {
+      "w": "Kurgung/Surungai",
+      "s": "Mosop",
+      "lat": 0.442,
+      "lng": 34.97
+    },
+    {
+      "w": "Ndalat",
+      "s": "Mosop",
+      "lat": 0.508,
+      "lng": 35.109
+    },
+    {
+      "w": "Sangalo/Kebulonik",
+      "s": "Mosop",
+      "lat": 0.338,
+      "lng": 35.007
+    },
+    {
+      "w": "Chemelil/Chemase",
+      "s": "Tinderet",
+      "lat": -0.016,
+      "lng": 35.069
+    },
+    {
+      "w": "Songhor/Soba",
+      "s": "Tinderet",
+      "lat": -0.017,
+      "lng": 35.256
+    },
+    {
+      "w": "Tinderet",
+      "s": "Tinderet",
+      "lat": -0.034,
+      "lng": 35.365
+    }
+  ],
+  "030": [
+    {
+      "w": "Ewalel/Chapchap",
+      "s": "Baringo Central",
+      "lat": 0.498,
+      "lng": 35.803
+    },
+    {
+      "w": "Kabarnet",
+      "s": "Baringo Central",
+      "lat": 0.503,
+      "lng": 35.689
+    },
+    {
+      "w": "Kapropita",
+      "s": "Baringo Central",
+      "lat": 0.464,
+      "lng": 35.722
+    },
+    {
+      "w": "Sacho",
+      "s": "Baringo Central",
+      "lat": 0.383,
+      "lng": 35.731
+    },
+    {
+      "w": "Tenges",
+      "s": "Baringo Central",
+      "lat": 0.278,
+      "lng": 35.765
+    },
+    {
+      "w": "Bartabwa",
+      "s": "Baringo North",
+      "lat": 0.863,
+      "lng": 35.803
+    },
+    {
+      "w": "Barwessa",
+      "s": "Baringo North",
+      "lat": 0.738,
+      "lng": 35.683
+    },
+    {
+      "w": "Kabartonjo",
+      "s": "Baringo North",
+      "lat": 0.646,
+      "lng": 35.762
+    },
+    {
+      "w": "Saimo/Soi",
+      "s": "Baringo North",
+      "lat": 0.697,
+      "lng": 35.942
+    },
+    {
+      "w": "Saimoi/Kipsaraman",
+      "s": "Baringo North",
+      "lat": 0.671,
+      "lng": 35.804
+    },
+    {
+      "w": "Iichamus",
+      "s": "Baringo South",
+      "lat": 0.524,
+      "lng": 36.04
+    },
+    {
+      "w": "Marigat",
+      "s": "Baringo South",
+      "lat": 0.418,
+      "lng": 35.911
+    },
+    {
+      "w": "Mochongoi",
+      "s": "Baringo South",
+      "lat": 0.277,
+      "lng": 36.159
+    },
+    {
+      "w": "Mukutani",
+      "s": "Baringo South",
+      "lat": 0.557,
+      "lng": 36.182
+    },
+    {
+      "w": "Koibatek",
+      "s": "Eldama Ravine",
+      "lat": -0.089,
+      "lng": 35.797
+    },
+    {
+      "w": "Lembus",
+      "s": "Eldama Ravine",
+      "lat": 0.095,
+      "lng": 35.611
+    },
+    {
+      "w": "Lembus Kwen",
+      "s": "Eldama Ravine",
+      "lat": 0.107,
+      "lng": 35.69
+    },
+    {
+      "w": "Lembus/Perkerra",
+      "s": "Eldama Ravine",
+      "lat": 0.073,
+      "lng": 35.79
+    },
+    {
+      "w": "Mumberes/Maji Mazuri",
+      "s": "Eldama Ravine",
+      "lat": -0.09,
+      "lng": 35.649
+    },
+    {
+      "w": "Ravine",
+      "s": "Eldama Ravine",
+      "lat": 0.018,
+      "lng": 35.725
+    },
+    {
+      "w": "Emining",
+      "s": "Mogotio",
+      "lat": 0.244,
+      "lng": 35.953
+    },
+    {
+      "w": "Kisanana",
+      "s": "Mogotio",
+      "lat": 0.145,
+      "lng": 36.072
+    },
+    {
+      "w": "Mogotio",
+      "s": "Mogotio",
+      "lat": 0.09,
+      "lng": 35.836
+    },
+    {
+      "w": "Churo/Amaya",
+      "s": "Tiaty",
+      "lat": 0.796,
+      "lng": 36.387
+    },
+    {
+      "w": "Kolowa",
+      "s": "Tiaty",
+      "lat": 1.096,
+      "lng": 35.798
+    },
+    {
+      "w": "Loiyamorok",
+      "s": "Tiaty",
+      "lat": 0.844,
+      "lng": 36.131
+    },
+    {
+      "w": "Ribkwo",
+      "s": "Tiaty",
+      "lat": 1.03,
+      "lng": 35.967
+    },
+    {
+      "w": "Silale",
+      "s": "Tiaty",
+      "lat": 1.059,
+      "lng": 36.16
+    },
+    {
+      "w": "Tangulbei/Korossi",
+      "s": "Tiaty",
+      "lat": 0.808,
+      "lng": 36.202
+    },
+    {
+      "w": "Tirioko",
+      "s": "Tiaty",
+      "lat": 1.406,
+      "lng": 35.893
+    }
+  ],
+  "031": [
+    {
+      "w": "Nanyuki",
+      "s": "Laikipia East",
+      "lat": 0.013,
+      "lng": 37.089
+    },
+    {
+      "w": "Ngobit",
+      "s": "Laikipia East",
+      "lat": -0.036,
+      "lng": 36.695
+    },
+    {
+      "w": "Thingithu",
+      "s": "Laikipia East",
+      "lat": 0.016,
+      "lng": 37.026
+    },
+    {
+      "w": "Tigithi",
+      "s": "Laikipia East",
+      "lat": -0.122,
+      "lng": 36.915
+    },
+    {
+      "w": "Umande",
+      "s": "Laikipia East",
+      "lat": 0.194,
+      "lng": 37.14
+    },
+    {
+      "w": "Mugogodo East",
+      "s": "Laikipia North",
+      "lat": 0.295,
+      "lng": 37.237
+    },
+    {
+      "w": "Mugogodo West",
+      "s": "Laikipia North",
+      "lat": 0.403,
+      "lng": 37.028
+    },
+    {
+      "w": "Segera",
+      "s": "Laikipia North",
+      "lat": 0.244,
+      "lng": 36.899
+    },
+    {
+      "w": "Sosian",
+      "s": "Laikipia North",
+      "lat": 0.578,
+      "lng": 36.656
+    },
+    {
+      "w": "Githiga",
+      "s": "Laikipia West",
+      "lat": 0.428,
+      "lng": 36.298
+    },
+    {
+      "w": "Igwamiti",
+      "s": "Laikipia West",
+      "lat": 0.121,
+      "lng": 36.359
+    },
+    {
+      "w": "Marmanet",
+      "s": "Laikipia West",
+      "lat": 0.238,
+      "lng": 36.365
+    },
+    {
+      "w": "Ol-Moran",
+      "s": "Laikipia West",
+      "lat": 0.532,
+      "lng": 36.383
+    },
+    {
+      "w": "Rumuruti Township",
+      "s": "Laikipia West",
+      "lat": 0.283,
+      "lng": 36.478
+    },
+    {
+      "w": "Salama",
+      "s": "Laikipia West",
+      "lat": 0.218,
+      "lng": 36.631
+    }
+  ],
+  "032": [
+    {
+      "w": "Bahati",
+      "s": "Bahati",
+      "lat": -0.165,
+      "lng": 36.15
+    },
+    {
+      "w": "Dundori",
+      "s": "Bahati",
+      "lat": -0.247,
+      "lng": 36.202
+    },
+    {
+      "w": "Kabatini",
+      "s": "Bahati",
+      "lat": -0.212,
+      "lng": 36.154
+    },
+    {
+      "w": "Kiamaina",
+      "s": "Bahati",
+      "lat": -0.233,
+      "lng": 36.095
+    },
+    {
+      "w": "Lanet/Umoja",
+      "s": "Bahati",
+      "lat": -0.288,
+      "lng": 36.174
+    },
+    {
+      "w": "Elementaita",
+      "s": "Gilgil",
+      "lat": -0.568,
+      "lng": 36.099
+    },
+    {
+      "w": "Gilgil",
+      "s": "Gilgil",
+      "lat": -0.487,
+      "lng": 36.308
+    },
+    {
+      "w": "Malewa West",
+      "s": "Gilgil",
+      "lat": -0.667,
+      "lng": 36.374
+    },
+    {
+      "w": "Mbaruk/Eburu",
+      "s": "Gilgil",
+      "lat": -0.49,
+      "lng": 36.249
+    },
+    {
+      "w": "Murindat",
+      "s": "Gilgil",
+      "lat": -0.668,
+      "lng": 36.426
+    },
+    {
+      "w": "Kamara",
+      "s": "Kuresoi North",
+      "lat": -0.149,
+      "lng": 35.664
+    },
+    {
+      "w": "Kiptororo",
+      "s": "Kuresoi North",
+      "lat": -0.359,
+      "lng": 35.506
+    },
+    {
+      "w": "Nyota",
+      "s": "Kuresoi North",
+      "lat": -0.362,
+      "lng": 35.635
+    },
+    {
+      "w": "Sirikwa",
+      "s": "Kuresoi North",
+      "lat": -0.27,
+      "lng": 35.672
+    },
+    {
+      "w": "Amalo",
+      "s": "Kuresoi South",
+      "lat": -0.622,
+      "lng": 35.662
+    },
+    {
+      "w": "Keringet",
+      "s": "Kuresoi South",
+      "lat": -0.47,
+      "lng": 35.68
+    },
+    {
+      "w": "Kiptagich",
+      "s": "Kuresoi South",
+      "lat": -0.596,
+      "lng": 35.608
+    },
+    {
+      "w": "Tinet",
+      "s": "Kuresoi South",
+      "lat": -0.474,
+      "lng": 35.605
+    },
+    {
+      "w": "Elburgon",
+      "s": "Molo",
+      "lat": -0.301,
+      "lng": 35.779
+    },
+    {
+      "w": "Mariashoni",
+      "s": "Molo",
+      "lat": -0.417,
+      "lng": 35.83
+    },
+    {
+      "w": "Molo",
+      "s": "Molo",
+      "lat": -0.221,
+      "lng": 35.764
+    },
+    {
+      "w": "Turi",
+      "s": "Molo",
+      "lat": -0.303,
+      "lng": 35.737
+    },
+    {
+      "w": "Biashara",
+      "s": "Naivasha",
+      "lat": -0.674,
+      "lng": 36.505
+    },
+    {
+      "w": "Hells Gate",
+      "s": "Naivasha",
+      "lat": -0.802,
+      "lng": 36.475
+    },
+    {
+      "w": "Lake View",
+      "s": "Naivasha",
+      "lat": -0.745,
+      "lng": 36.449
+    },
+    {
+      "w": "Maeilla",
+      "s": "Naivasha",
+      "lat": -0.79,
+      "lng": 36.246
+    },
+    {
+      "w": "Mai Mahiu",
+      "s": "Naivasha",
+      "lat": -1.006,
+      "lng": 36.452
+    },
+    {
+      "w": "Naivasha East",
+      "s": "Naivasha",
+      "lat": -0.806,
+      "lng": 36.5
+    },
+    {
+      "w": "Olkaria",
+      "s": "Naivasha",
+      "lat": -0.902,
+      "lng": 36.368
+    },
+    {
+      "w": "Viwandani",
+      "s": "Naivasha",
+      "lat": -0.741,
+      "lng": 36.42
+    },
+    {
+      "w": "Biashara",
+      "s": "Nakuru Town East",
+      "lat": -0.294,
+      "lng": 36.082
+    },
+    {
+      "w": "Flamingo",
+      "s": "Nakuru Town East",
+      "lat": -0.31,
+      "lng": 36.074
+    },
+    {
+      "w": "Kivumbini",
+      "s": "Nakuru Town East",
+      "lat": -0.299,
+      "lng": 36.088
+    },
+    {
+      "w": "Menengai",
+      "s": "Nakuru Town East",
+      "lat": -0.282,
+      "lng": 36.118
+    },
+    {
+      "w": "Nakuru East",
+      "s": "Nakuru Town East",
+      "lat": -0.353,
+      "lng": 36.133
+    },
+    {
+      "w": "Barut",
+      "s": "Nakuru Town West",
+      "lat": -0.393,
+      "lng": 36.088
+    },
+    {
+      "w": "Kapkures",
+      "s": "Nakuru Town West",
+      "lat": -0.321,
+      "lng": 36.022
+    },
+    {
+      "w": "Kaptembwo",
+      "s": "Nakuru Town West",
+      "lat": -0.308,
+      "lng": 36.051
+    },
+    {
+      "w": "London",
+      "s": "Nakuru Town West",
+      "lat": -0.269,
+      "lng": 36.059
+    },
+    {
+      "w": "Rhoda",
+      "s": "Nakuru Town West",
+      "lat": -0.311,
+      "lng": 36.064
+    },
+    {
+      "w": "Shaabab",
+      "s": "Nakuru Town West",
+      "lat": -0.294,
+      "lng": 36.054
+    },
+    {
+      "w": "Kihingo",
+      "s": "Njoro",
+      "lat": -0.471,
+      "lng": 36.014
+    },
+    {
+      "w": "Lare",
+      "s": "Njoro",
+      "lat": -0.432,
+      "lng": 36.008
+    },
+    {
+      "w": "Mau Narok",
+      "s": "Njoro",
+      "lat": -0.604,
+      "lng": 35.977
+    },
+    {
+      "w": "Mauche",
+      "s": "Njoro",
+      "lat": -0.512,
+      "lng": 35.959
+    },
+    {
+      "w": "Nessuit",
+      "s": "Njoro",
+      "lat": -0.399,
+      "lng": 35.901
+    },
+    {
+      "w": "Njoro",
+      "s": "Njoro",
+      "lat": -0.346,
+      "lng": 35.945
+    },
+    {
+      "w": "Menengai West",
+      "s": "Rongai",
+      "lat": -0.201,
+      "lng": 35.987
+    },
+    {
+      "w": "Mosop",
+      "s": "Rongai",
+      "lat": -0.262,
+      "lng": 35.917
+    },
+    {
+      "w": "Soin",
+      "s": "Rongai",
+      "lat": -0.045,
+      "lng": 35.968
+    },
+    {
+      "w": "Solai",
+      "s": "Rongai",
+      "lat": 0.062,
+      "lng": 36.159
+    },
+    {
+      "w": "Visoi",
+      "s": "Rongai",
+      "lat": -0.162,
+      "lng": 35.872
+    },
+    {
+      "w": "Kabazi",
+      "s": "Subukia",
+      "lat": -0.109,
+      "lng": 36.135
+    },
+    {
+      "w": "Subukia",
+      "s": "Subukia",
+      "lat": -0.008,
+      "lng": 36.199
+    },
+    {
+      "w": "Waseges",
+      "s": "Subukia",
+      "lat": 0.109,
+      "lng": 36.233
+    }
+  ],
+  "033": [
+    {
+      "w": "Iikerin",
+      "s": "Emurua Dikirr",
+      "lat": -1.034,
+      "lng": 35.097
+    },
+    {
+      "w": "Kapsasian",
+      "s": "Emurua Dikirr",
+      "lat": -0.994,
+      "lng": 35.156
+    },
+    {
+      "w": "Mogondo",
+      "s": "Emurua Dikirr",
+      "lat": -1.015,
+      "lng": 35.038
+    },
+    {
+      "w": "Ololmasani",
+      "s": "Emurua Dikirr",
+      "lat": -0.941,
+      "lng": 35.054
+    },
+    {
+      "w": "Angata Barikoi",
+      "s": "Kilgoris",
+      "lat": -1.345,
+      "lng": 34.802
+    },
+    {
+      "w": "Keyian",
+      "s": "Kilgoris",
+      "lat": -1.057,
+      "lng": 34.708
+    },
+    {
+      "w": "Kilgoris Central",
+      "s": "Kilgoris",
+      "lat": -1.034,
+      "lng": 34.936
+    },
+    {
+      "w": "Kimintet",
+      "s": "Kilgoris",
+      "lat": -1.285,
+      "lng": 35.052
+    },
+    {
+      "w": "Lolgorian",
+      "s": "Kilgoris",
+      "lat": -1.211,
+      "lng": 34.815
+    },
+    {
+      "w": "Shankoe",
+      "s": "Kilgoris",
+      "lat": -1.052,
+      "lng": 34.817
+    },
+    {
+      "w": "Ildamat",
+      "s": "Narok East",
+      "lat": -1.118,
+      "lng": 36.018
+    },
+    {
+      "w": "Keekonyokie",
+      "s": "Narok East",
+      "lat": -1.179,
+      "lng": 36.24
+    },
+    {
+      "w": "Mosiro",
+      "s": "Narok East",
+      "lat": -1.215,
+      "lng": 36.09
+    },
+    {
+      "w": "Suswa",
+      "s": "Narok East",
+      "lat": -1.005,
+      "lng": 36.238
+    },
+    {
+      "w": "Melili",
+      "s": "Narok North",
+      "lat": -0.905,
+      "lng": 36.049
+    },
+    {
+      "w": "Narok Town",
+      "s": "Narok North",
+      "lat": -1.121,
+      "lng": 35.827
+    },
+    {
+      "w": "Nkareta",
+      "s": "Narok North",
+      "lat": -0.946,
+      "lng": 35.841
+    },
+    {
+      "w": "Olokurto",
+      "s": "Narok North",
+      "lat": -0.666,
+      "lng": 35.825
+    },
+    {
+      "w": "Olorropil",
+      "s": "Narok North",
+      "lat": -0.804,
+      "lng": 36.004
+    },
+    {
+      "w": "Olposimoru",
+      "s": "Narok North",
+      "lat": -0.598,
+      "lng": 35.749
+    },
+    {
+      "w": "Loita",
+      "s": "Narok South",
+      "lat": -1.878,
+      "lng": 35.796
+    },
+    {
+      "w": "Maji Moto/Naroosura",
+      "s": "Narok South",
+      "lat": -1.359,
+      "lng": 35.826
+    },
+    {
+      "w": "Melelo",
+      "s": "Narok South",
+      "lat": -0.86,
+      "lng": 35.605
+    },
+    {
+      "w": "Ololulung'a",
+      "s": "Narok South",
+      "lat": -0.928,
+      "lng": 35.629
+    },
+    {
+      "w": "Sagamian",
+      "s": "Narok South",
+      "lat": -0.72,
+      "lng": 35.521
+    },
+    {
+      "w": "Sogoo",
+      "s": "Narok South",
+      "lat": -0.811,
+      "lng": 35.602
+    },
+    {
+      "w": "Ilmotiook",
+      "s": "Narok West",
+      "lat": -0.981,
+      "lng": 35.501
+    },
+    {
+      "w": "Mara",
+      "s": "Narok West",
+      "lat": -1.188,
+      "lng": 35.274
+    },
+    {
+      "w": "Naikarra",
+      "s": "Narok West",
+      "lat": -1.676,
+      "lng": 35.48
+    },
+    {
+      "w": "Siana",
+      "s": "Narok West",
+      "lat": -1.417,
+      "lng": 35.356
+    }
+  ],
+  "034": [
+    {
+      "w": "Dalalekutuk",
+      "s": "Kajiado Central",
+      "lat": -1.925,
+      "lng": 36.93
+    },
+    {
+      "w": "Ildamat",
+      "s": "Kajiado Central",
+      "lat": -1.866,
+      "lng": 36.744
+    },
+    {
+      "w": "Matapato North",
+      "s": "Kajiado Central",
+      "lat": -2.209,
+      "lng": 36.828
+    },
+    {
+      "w": "Matapato South",
+      "s": "Kajiado Central",
+      "lat": -2.435,
+      "lng": 36.757
+    },
+    {
+      "w": "Purko",
+      "s": "Kajiado Central",
+      "lat": -2.022,
+      "lng": 36.722
+    },
+    {
+      "w": "Imaroro",
+      "s": "Kajiado East",
+      "lat": -1.96,
+      "lng": 37.111
+    },
+    {
+      "w": "Kaputiei North",
+      "s": "Kajiado East",
+      "lat": -1.677,
+      "lng": 36.871
+    },
+    {
+      "w": "Kenyawa-Poka",
+      "s": "Kajiado East",
+      "lat": -2.214,
+      "lng": 37.439
+    },
+    {
+      "w": "Kitengela",
+      "s": "Kajiado East",
+      "lat": -1.536,
+      "lng": 36.883
+    },
+    {
+      "w": "Oloosirkon/Sholinke",
+      "s": "Kajiado East",
+      "lat": -1.469,
+      "lng": 36.84
+    },
+    {
+      "w": "Ngong",
+      "s": "Kajiado North",
+      "lat": -1.35,
+      "lng": 36.661
+    },
+    {
+      "w": "Nkaimurunya",
+      "s": "Kajiado North",
+      "lat": -1.383,
+      "lng": 36.741
+    },
+    {
+      "w": "Olkeri",
+      "s": "Kajiado North",
+      "lat": -1.402,
+      "lng": 36.688
+    },
+    {
+      "w": "Oloolua",
+      "s": "Kajiado North",
+      "lat": -1.339,
+      "lng": 36.684
+    },
+    {
+      "w": "Ongata Rongai",
+      "s": "Kajiado North",
+      "lat": -1.402,
+      "lng": 36.774
+    },
+    {
+      "w": "Entonet/Lenkism",
+      "s": "Kajiado South",
+      "lat": -2.573,
+      "lng": 37.192
+    },
+    {
+      "w": "Imbrikani/Eselelnkei",
+      "s": "Kajiado South",
+      "lat": -2.464,
+      "lng": 37.501
+    },
+    {
+      "w": "Kimana",
+      "s": "Kajiado South",
+      "lat": -2.807,
+      "lng": 37.473
+    },
+    {
+      "w": "Kuku",
+      "s": "Kajiado South",
+      "lat": -2.849,
+      "lng": 37.709
+    },
+    {
+      "w": "Rombo",
+      "s": "Kajiado South",
+      "lat": -3.068,
+      "lng": 37.698
+    },
+    {
+      "w": "Ewuaso Oonkidong'i",
+      "s": "Kajiado West",
+      "lat": -1.296,
+      "lng": 36.43
+    },
+    {
+      "w": "Iloodokilani",
+      "s": "Kajiado West",
+      "lat": -2.031,
+      "lng": 36.48
+    },
+    {
+      "w": "Keekonyokie",
+      "s": "Kajiado West",
+      "lat": -1.562,
+      "lng": 36.526
+    },
+    {
+      "w": "Magadi",
+      "s": "Kajiado West",
+      "lat": -1.914,
+      "lng": 36.252
+    },
+    {
+      "w": "Mosiro",
+      "s": "Kajiado West",
+      "lat": -1.483,
+      "lng": 36.161
+    }
+  ],
+  "035": [
+    {
+      "w": "Ainamoi",
+      "s": "Ainamoi",
+      "lat": -0.268,
+      "lng": 35.281
+    },
+    {
+      "w": "Belgut",
+      "s": "Ainamoi",
+      "lat": -0.364,
+      "lng": 35.223
+    },
+    {
+      "w": "Kapkugerwet",
+      "s": "Ainamoi",
+      "lat": -0.356,
+      "lng": 35.303
+    },
+    {
+      "w": "Kapsaos",
+      "s": "Ainamoi",
+      "lat": -0.291,
+      "lng": 35.358
+    },
+    {
+      "w": "Kapsoit",
+      "s": "Ainamoi",
+      "lat": -0.304,
+      "lng": 35.213
+    },
+    {
+      "w": "Kipchebor",
+      "s": "Ainamoi",
+      "lat": -0.38,
+      "lng": 35.267
+    },
+    {
+      "w": "Kipchimchim",
+      "s": "Ainamoi",
+      "lat": -0.332,
+      "lng": 35.281
+    },
+    {
+      "w": "Chaik",
+      "s": "Belgut",
+      "lat": -0.419,
+      "lng": 35.305
+    },
+    {
+      "w": "Cheptororiet/Seretut",
+      "s": "Belgut",
+      "lat": -0.422,
+      "lng": 35.196
+    },
+    {
+      "w": "Kabianga",
+      "s": "Belgut",
+      "lat": -0.433,
+      "lng": 35.136
+    },
+    {
+      "w": "Waldai",
+      "s": "Belgut",
+      "lat": -0.36,
+      "lng": 35.173
+    },
+    {
+      "w": "Cheboin",
+      "s": "Buret",
+      "lat": -0.568,
+      "lng": 35.129
+    },
+    {
+      "w": "Chemosot",
+      "s": "Buret",
+      "lat": -0.516,
+      "lng": 35.171
+    },
+    {
+      "w": "Cheplanget",
+      "s": "Buret",
+      "lat": -0.634,
+      "lng": 35.118
+    },
+    {
+      "w": "Kapkatet",
+      "s": "Buret",
+      "lat": -0.618,
+      "lng": 35.191
+    },
+    {
+      "w": "Kisiara",
+      "s": "Buret",
+      "lat": -0.492,
+      "lng": 35.101
+    },
+    {
+      "w": "Litein",
+      "s": "Buret",
+      "lat": -0.588,
+      "lng": 35.159
+    },
+    {
+      "w": "Tebesonik",
+      "s": "Buret",
+      "lat": -0.561,
+      "lng": 35.094
+    },
+    {
+      "w": "Chepseon",
+      "s": "Kipkelion East",
+      "lat": -0.295,
+      "lng": 35.401
+    },
+    {
+      "w": "Kedowa/Kimugul",
+      "s": "Kipkelion East",
+      "lat": -0.222,
+      "lng": 35.57
+    },
+    {
+      "w": "Londiani",
+      "s": "Kipkelion East",
+      "lat": -0.119,
+      "lng": 35.567
+    },
+    {
+      "w": "Tendeno/Sorget",
+      "s": "Kipkelion East",
+      "lat": -0.043,
+      "lng": 35.524
+    },
+    {
+      "w": "Chilchila",
+      "s": "Kipkelion West",
+      "lat": -0.168,
+      "lng": 35.367
+    },
+    {
+      "w": "Kamasian",
+      "s": "Kipkelion West",
+      "lat": -0.139,
+      "lng": 35.434
+    },
+    {
+      "w": "Kipkelion",
+      "s": "Kipkelion West",
+      "lat": -0.141,
+      "lng": 35.454
+    },
+    {
+      "w": "Kunyak",
+      "s": "Kipkelion West",
+      "lat": -0.132,
+      "lng": 35.284
+    },
+    {
+      "w": "Kaplelartet",
+      "s": "Sigowet/Soin",
+      "lat": -0.357,
+      "lng": 35.076
+    },
+    {
+      "w": "Sigowet",
+      "s": "Sigowet/Soin",
+      "lat": -0.438,
+      "lng": 35.076
+    },
+    {
+      "w": "Soin",
+      "s": "Sigowet/Soin",
+      "lat": -0.219,
+      "lng": 35.155
+    },
+    {
+      "w": "Soliat",
+      "s": "Sigowet/Soin",
+      "lat": -0.304,
+      "lng": 35.121
+    }
+  ],
+  "036": [
+    {
+      "w": "Chesoen",
+      "s": "Bomet Central",
+      "lat": -0.7,
+      "lng": 35.294
+    },
+    {
+      "w": "Mutarakwa",
+      "s": "Bomet Central",
+      "lat": -0.771,
+      "lng": 35.254
+    },
+    {
+      "w": "Ndaraweta",
+      "s": "Bomet Central",
+      "lat": -0.681,
+      "lng": 35.37
+    },
+    {
+      "w": "Silibwet Township",
+      "s": "Bomet Central",
+      "lat": -0.756,
+      "lng": 35.346
+    },
+    {
+      "w": "Singorwet",
+      "s": "Bomet Central",
+      "lat": -0.725,
+      "lng": 35.355
+    },
+    {
+      "w": "Chemaner",
+      "s": "Bomet East",
+      "lat": -0.819,
+      "lng": 35.497
+    },
+    {
+      "w": "Kembu",
+      "s": "Bomet East",
+      "lat": -0.8,
+      "lng": 35.444
+    },
+    {
+      "w": "Kipreres",
+      "s": "Bomet East",
+      "lat": -0.922,
+      "lng": 35.387
+    },
+    {
+      "w": "Longisa",
+      "s": "Bomet East",
+      "lat": -0.847,
+      "lng": 35.409
+    },
+    {
+      "w": "Merigi",
+      "s": "Bomet East",
+      "lat": -0.765,
+      "lng": 35.401
+    },
+    {
+      "w": "Chebunyo",
+      "s": "Chepalungu",
+      "lat": -0.971,
+      "lng": 35.205
+    },
+    {
+      "w": "Kong'asis",
+      "s": "Chepalungu",
+      "lat": -0.844,
+      "lng": 35.23
+    },
+    {
+      "w": "Nyangores",
+      "s": "Chepalungu",
+      "lat": -0.834,
+      "lng": 35.312
+    },
+    {
+      "w": "Sigor",
+      "s": "Chepalungu",
+      "lat": -0.942,
+      "lng": 35.296
+    },
+    {
+      "w": "Siongiroi",
+      "s": "Chepalungu",
+      "lat": -0.892,
+      "lng": 35.202
+    },
+    {
+      "w": "Boito",
+      "s": "Konoin",
+      "lat": -0.505,
+      "lng": 35.378
+    },
+    {
+      "w": "Chepchabas",
+      "s": "Konoin",
+      "lat": -0.468,
+      "lng": 35.27
+    },
+    {
+      "w": "Embomos",
+      "s": "Konoin",
+      "lat": -0.589,
+      "lng": 35.348
+    },
+    {
+      "w": "Kimulot",
+      "s": "Konoin",
+      "lat": -0.535,
+      "lng": 35.262
+    },
+    {
+      "w": "Mogogosiek",
+      "s": "Konoin",
+      "lat": -0.632,
+      "lng": 35.289
+    },
+    {
+      "w": "Chemagel",
+      "s": "Sotik",
+      "lat": -0.699,
+      "lng": 35.134
+    },
+    {
+      "w": "Kapletundo",
+      "s": "Sotik",
+      "lat": -0.673,
+      "lng": 35.21
+    },
+    {
+      "w": "Kipsonoi",
+      "s": "Sotik",
+      "lat": -0.771,
+      "lng": 35.174
+    },
+    {
+      "w": "Ndanai/Abosi",
+      "s": "Sotik",
+      "lat": -0.869,
+      "lng": 35.085
+    },
+    {
+      "w": "Rongena/Manaret",
+      "s": "Sotik",
+      "lat": -0.703,
+      "lng": 35.09
+    }
+  ],
+  "037": [
+    {
+      "w": "Marama Central",
+      "s": "Butere",
+      "lat": 0.251,
+      "lng": 34.498
+    },
+    {
+      "w": "Marama North",
+      "s": "Butere",
+      "lat": 0.208,
+      "lng": 34.577
+    },
+    {
+      "w": "Marama South",
+      "s": "Butere",
+      "lat": 0.174,
+      "lng": 34.46
+    },
+    {
+      "w": "Marama West",
+      "s": "Butere",
+      "lat": 0.244,
+      "lng": 34.565
+    },
+    {
+      "w": "Marenyo-Shianda",
+      "s": "Butere",
+      "lat": 0.18,
+      "lng": 34.516
+    },
+    {
+      "w": "Idakho Central",
+      "s": "Ikolomani",
+      "lat": 0.189,
+      "lng": 34.69
+    },
+    {
+      "w": "Idakho East",
+      "s": "Ikolomani",
+      "lat": 0.167,
+      "lng": 34.764
+    },
+    {
+      "w": "Idakho North",
+      "s": "Ikolomani",
+      "lat": 0.23,
+      "lng": 34.676
+    },
+    {
+      "w": "Idakho South",
+      "s": "Ikolomani",
+      "lat": 0.146,
+      "lng": 34.706
+    },
+    {
+      "w": "Kisa Central",
+      "s": "Khwisero",
+      "lat": 0.139,
+      "lng": 34.553
+    },
+    {
+      "w": "Kisa East",
+      "s": "Khwisero",
+      "lat": 0.139,
+      "lng": 34.629
+    },
+    {
+      "w": "Kisa North",
+      "s": "Khwisero",
+      "lat": 0.171,
+      "lng": 34.631
+    },
+    {
+      "w": "Kisa West",
+      "s": "Khwisero",
+      "lat": 0.132,
+      "lng": 34.495
+    },
+    {
+      "w": "Kongoni",
+      "s": "Likuyani",
+      "lat": 0.778,
+      "lng": 35.124
+    },
+    {
+      "w": "Likuyani",
+      "s": "Likuyani",
+      "lat": 0.683,
+      "lng": 35.098
+    },
+    {
+      "w": "Nzoia",
+      "s": "Likuyani",
+      "lat": 0.824,
+      "lng": 35.076
+    },
+    {
+      "w": "Sango",
+      "s": "Likuyani",
+      "lat": 0.729,
+      "lng": 35.076
+    },
+    {
+      "w": "Sinoko",
+      "s": "Likuyani",
+      "lat": 0.866,
+      "lng": 35.067
+    },
+    {
+      "w": "Chekalini",
+      "s": "Lugari",
+      "lat": 0.622,
+      "lng": 34.904
+    },
+    {
+      "w": "Chevaywa",
+      "s": "Lugari",
+      "lat": 0.53,
+      "lng": 34.755
+    },
+    {
+      "w": "Lugari",
+      "s": "Lugari",
+      "lat": 0.681,
+      "lng": 34.919
+    },
+    {
+      "w": "Lumakanda",
+      "s": "Lugari",
+      "lat": 0.645,
+      "lng": 34.986
+    },
+    {
+      "w": "Lwandeti",
+      "s": "Lugari",
+      "lat": 0.614,
+      "lng": 34.847
+    },
+    {
+      "w": "Mautuma",
+      "s": "Lugari",
+      "lat": 0.705,
+      "lng": 34.993
+    },
+    {
+      "w": "Butsotso Central",
+      "s": "Lurambi",
+      "lat": 0.272,
+      "lng": 34.676
+    },
+    {
+      "w": "Butsotso East",
+      "s": "Lurambi",
+      "lat": 0.321,
+      "lng": 34.749
+    },
+    {
+      "w": "Butsotso South",
+      "s": "Lurambi",
+      "lat": 0.23,
+      "lng": 34.628
+    },
+    {
+      "w": "Mahiakalo",
+      "s": "Lurambi",
+      "lat": 0.296,
+      "lng": 34.775
+    },
+    {
+      "w": "Sheywe",
+      "s": "Lurambi",
+      "lat": 0.296,
+      "lng": 34.75
+    },
+    {
+      "w": "Shirere",
+      "s": "Lurambi",
+      "lat": 0.264,
+      "lng": 34.742
+    },
+    {
+      "w": "Butali Chegulo",
+      "s": "Malava",
+      "lat": 0.5,
+      "lng": 34.811
+    },
+    {
+      "w": "Chemuche",
+      "s": "Malava",
+      "lat": 0.437,
+      "lng": 34.882
+    },
+    {
+      "w": "East Kabras",
+      "s": "Malava",
+      "lat": 0.393,
+      "lng": 34.905
+    },
+    {
+      "w": "Manda-Shivanga",
+      "s": "Malava",
+      "lat": 0.534,
+      "lng": 34.862
+    },
+    {
+      "w": "Shirungu-Mugai",
+      "s": "Malava",
+      "lat": 0.458,
+      "lng": 34.797
+    },
+    {
+      "w": "South Kabras",
+      "s": "Malava",
+      "lat": 0.38,
+      "lng": 34.805
+    },
+    {
+      "w": "West Kabras",
+      "s": "Malava",
+      "lat": 0.418,
+      "lng": 34.757
+    },
+    {
+      "w": "Khalaba",
+      "s": "Matungu",
+      "lat": 0.425,
+      "lng": 34.561
+    },
+    {
+      "w": "Kholera",
+      "s": "Matungu",
+      "lat": 0.425,
+      "lng": 34.502
+    },
+    {
+      "w": "Koyonzo",
+      "s": "Matungu",
+      "lat": 0.358,
+      "lng": 34.419
+    },
+    {
+      "w": "Mayoni",
+      "s": "Matungu",
+      "lat": 0.381,
+      "lng": 34.456
+    },
+    {
+      "w": "Namamali",
+      "s": "Matungu",
+      "lat": 0.438,
+      "lng": 34.404
+    },
+    {
+      "w": "East Wanga",
+      "s": "Mumias East",
+      "lat": 0.347,
+      "lng": 34.568
+    },
+    {
+      "w": "Lusheya Lubinu",
+      "s": "Mumias East",
+      "lat": 0.298,
+      "lng": 34.538
+    },
+    {
+      "w": "Malaha Isongo Makunga",
+      "s": "Mumias East",
+      "lat": 0.317,
+      "lng": 34.605
+    },
+    {
+      "w": "Etenje",
+      "s": "Mumias West",
+      "lat": 0.27,
+      "lng": 34.435
+    },
+    {
+      "w": "Mumias Central",
+      "s": "Mumias West",
+      "lat": 0.334,
+      "lng": 34.457
+    },
+    {
+      "w": "Mumias North",
+      "s": "Mumias West",
+      "lat": 0.355,
+      "lng": 34.528
+    },
+    {
+      "w": "Musanda",
+      "s": "Mumias West",
+      "lat": 0.222,
+      "lng": 34.435
+    },
+    {
+      "w": "Bunyala Central",
+      "s": "Navakholo",
+      "lat": 0.408,
+      "lng": 34.692
+    },
+    {
+      "w": "Bunyala East",
+      "s": "Navakholo",
+      "lat": 0.444,
+      "lng": 34.707
+    },
+    {
+      "w": "Bunyala West",
+      "s": "Navakholo",
+      "lat": 0.405,
+      "lng": 34.623
+    },
+    {
+      "w": "Ingoste-Matiha",
+      "s": "Navakholo",
+      "lat": 0.357,
+      "lng": 34.729
+    },
+    {
+      "w": "Shinoyi-Shikomari-Esumeiya",
+      "s": "Navakholo",
+      "lat": 0.33,
+      "lng": 34.67
+    },
+    {
+      "w": "Isukha Central",
+      "s": "Shinyalu",
+      "lat": 0.227,
+      "lng": 34.82
+    },
+    {
+      "w": "Isukha East",
+      "s": "Shinyalu",
+      "lat": 0.275,
+      "lng": 34.885
+    },
+    {
+      "w": "Isukha North",
+      "s": "Shinyalu",
+      "lat": 0.352,
+      "lng": 34.87
+    },
+    {
+      "w": "Isukha South",
+      "s": "Shinyalu",
+      "lat": 0.215,
+      "lng": 34.793
+    },
+    {
+      "w": "Isukha West",
+      "s": "Shinyalu",
+      "lat": 0.226,
+      "lng": 34.737
+    },
+    {
+      "w": "Murhanda",
+      "s": "Shinyalu",
+      "lat": 0.265,
+      "lng": 34.811
+    }
+  ],
+  "038": [
+    {
+      "w": "Central Bunyore",
+      "s": "Emuhaya",
+      "lat": 0.084,
+      "lng": 34.609
+    },
+    {
+      "w": "North East Bunyore",
+      "s": "Emuhaya",
+      "lat": 0.097,
+      "lng": 34.652
+    },
+    {
+      "w": "West Bunyore",
+      "s": "Emuhaya",
+      "lat": 0.073,
+      "lng": 34.579
+    },
+    {
+      "w": "Banja",
+      "s": "Hamisi",
+      "lat": 0.055,
+      "lng": 34.821
+    },
+    {
+      "w": "Gisambai",
+      "s": "Hamisi",
+      "lat": 0.053,
+      "lng": 34.769
+    },
+    {
+      "w": "Jepkoyai",
+      "s": "Hamisi",
+      "lat": 0.021,
+      "lng": 34.738
+    },
+    {
+      "w": "Muhudu",
+      "s": "Hamisi",
+      "lat": 0.153,
+      "lng": 34.835
+    },
+    {
+      "w": "Shamakhokho",
+      "s": "Hamisi",
+      "lat": 0.102,
+      "lng": 34.831
+    },
+    {
+      "w": "Shiru",
+      "s": "Hamisi",
+      "lat": 0.16,
+      "lng": 34.88
+    },
+    {
+      "w": "Tambua",
+      "s": "Hamisi",
+      "lat": 0.012,
+      "lng": 34.778
+    },
+    {
+      "w": "Emabungo",
+      "s": "Luanda",
+      "lat": 0.02,
+      "lng": 34.624
+    },
+    {
+      "w": "Luanda South",
+      "s": "Luanda",
+      "lat": -0.012,
+      "lng": 34.566
+    },
+    {
+      "w": "Luanda Township",
+      "s": "Luanda",
+      "lat": 0.034,
+      "lng": 34.597
+    },
+    {
+      "w": "Mwibona",
+      "s": "Luanda",
+      "lat": 0.019,
+      "lng": 34.562
+    },
+    {
+      "w": "Wemilabi",
+      "s": "Luanda",
+      "lat": 0.053,
+      "lng": 34.64
+    },
+    {
+      "w": "Busali",
+      "s": "Sabatia",
+      "lat": 0.139,
+      "lng": 34.795
+    },
+    {
+      "w": "Chavakali",
+      "s": "Sabatia",
+      "lat": 0.11,
+      "lng": 34.719
+    },
+    {
+      "w": "Lyaduywa/Izava",
+      "s": "Sabatia",
+      "lat": 0.097,
+      "lng": 34.718
+    },
+    {
+      "w": "North Maragoli",
+      "s": "Sabatia",
+      "lat": 0.098,
+      "lng": 34.761
+    },
+    {
+      "w": "West Sabatia",
+      "s": "Sabatia",
+      "lat": 0.13,
+      "lng": 34.724
+    },
+    {
+      "w": "Wodanga",
+      "s": "Sabatia",
+      "lat": 0.101,
+      "lng": 34.794
+    },
+    {
+      "w": "Central Maragoli",
+      "s": "Vihiga",
+      "lat": 0.045,
+      "lng": 34.72
+    },
+    {
+      "w": "Lugaga-Wamuluma",
+      "s": "Vihiga",
+      "lat": 0.064,
+      "lng": 34.703
+    },
+    {
+      "w": "Mungoma",
+      "s": "Vihiga",
+      "lat": 0.023,
+      "lng": 34.66
+    },
+    {
+      "w": "South Maragoli",
+      "s": "Vihiga",
+      "lat": 0.001,
+      "lng": 34.688
+    }
+  ],
+  "039": [
+    {
+      "w": "Bumula",
+      "s": "Bumula",
+      "lat": 0.521,
+      "lng": 34.434
+    },
+    {
+      "w": "Kabula",
+      "s": "Bumula",
+      "lat": 0.478,
+      "lng": 34.526
+    },
+    {
+      "w": "Khasoko",
+      "s": "Bumula",
+      "lat": 0.481,
+      "lng": 34.421
+    },
+    {
+      "w": "Kimaeti",
+      "s": "Bumula",
+      "lat": 0.605,
+      "lng": 34.405
+    },
+    {
+      "w": "Siboti",
+      "s": "Bumula",
+      "lat": 0.644,
+      "lng": 34.469
+    },
+    {
+      "w": "South Bukusu",
+      "s": "Bumula",
+      "lat": 0.527,
+      "lng": 34.492
+    },
+    {
+      "w": "West Bukusu",
+      "s": "Bumula",
+      "lat": 0.606,
+      "lng": 34.471
+    },
+    {
+      "w": "Bwake/Luuya",
+      "s": "Kabuchai",
+      "lat": 0.658,
+      "lng": 34.63
+    },
+    {
+      "w": "Kabuchai/Chwele",
+      "s": "Kabuchai",
+      "lat": 0.709,
+      "lng": 34.575
+    },
+    {
+      "w": "Mukuyuni",
+      "s": "Kabuchai",
+      "lat": 0.754,
+      "lng": 34.616
+    },
+    {
+      "w": "West Nalondo",
+      "s": "Kabuchai",
+      "lat": 0.626,
+      "lng": 34.576
+    },
+    {
+      "w": "Bukembe East",
+      "s": "Kanduyi",
+      "lat": 0.585,
+      "lng": 34.655
+    },
+    {
+      "w": "Bukembe West",
+      "s": "Kanduyi",
+      "lat": 0.577,
+      "lng": 34.605
+    },
+    {
+      "w": "East Sang'alo",
+      "s": "Kanduyi",
+      "lat": 0.483,
+      "lng": 34.63
+    },
+    {
+      "w": "Khalaba",
+      "s": "Kanduyi",
+      "lat": 0.57,
+      "lng": 34.56
+    },
+    {
+      "w": "Marakaru/Tuuti",
+      "s": "Kanduyi",
+      "lat": 0.647,
+      "lng": 34.529
+    },
+    {
+      "w": "Musikoma",
+      "s": "Kanduyi",
+      "lat": 0.546,
+      "lng": 34.535
+    },
+    {
+      "w": "Township",
+      "s": "Kanduyi",
+      "lat": 0.579,
+      "lng": 34.554
+    },
+    {
+      "w": "West Sang'alo",
+      "s": "Kanduyi",
+      "lat": 0.508,
+      "lng": 34.588
+    },
+    {
+      "w": "Kamukuywa",
+      "s": "Kimilili",
+      "lat": 0.8,
+      "lng": 34.793
+    },
+    {
+      "w": "Kibingei",
+      "s": "Kimilili",
+      "lat": 0.769,
+      "lng": 34.683
+    },
+    {
+      "w": "Kimilili",
+      "s": "Kimilili",
+      "lat": 0.753,
+      "lng": 34.73
+    },
+    {
+      "w": "Maeni",
+      "s": "Kimilili",
+      "lat": 0.798,
+      "lng": 34.744
+    },
+    {
+      "w": "Cheptais",
+      "s": "Mt. Elgon",
+      "lat": 0.832,
+      "lng": 34.442
+    },
+    {
+      "w": "Chepyuk",
+      "s": "Mt. Elgon",
+      "lat": 0.858,
+      "lng": 34.567
+    },
+    {
+      "w": "Chesikaki",
+      "s": "Mt. Elgon",
+      "lat": 0.805,
+      "lng": 34.504
+    },
+    {
+      "w": "Elgon",
+      "s": "Mt. Elgon",
+      "lat": 0.841,
+      "lng": 34.699
+    },
+    {
+      "w": "Kakateny",
+      "s": "Mt. Elgon",
+      "lat": 0.809,
+      "lng": 34.585
+    },
+    {
+      "w": "Kaptama",
+      "s": "Mt. Elgon",
+      "lat": 0.988,
+      "lng": 34.624
+    },
+    {
+      "w": "Lwandanyi",
+      "s": "Sirisia",
+      "lat": 0.743,
+      "lng": 34.427
+    },
+    {
+      "w": "Malakisi/South Kulisiru",
+      "s": "Sirisia",
+      "lat": 0.719,
+      "lng": 34.47
+    },
+    {
+      "w": "Namwela",
+      "s": "Sirisia",
+      "lat": 0.747,
+      "lng": 34.548
+    },
+    {
+      "w": "Mbakalo",
+      "s": "Tongaren",
+      "lat": 0.71,
+      "lng": 34.859
+    },
+    {
+      "w": "Milima",
+      "s": "Tongaren",
+      "lat": 0.774,
+      "lng": 34.847
+    },
+    {
+      "w": "Naitiri/Kabuyefwe",
+      "s": "Tongaren",
+      "lat": 0.764,
+      "lng": 34.904
+    },
+    {
+      "w": "Ndalu/ Tabani",
+      "s": "Tongaren",
+      "lat": 0.848,
+      "lng": 34.971
+    },
+    {
+      "w": "Soysambu/ Mitua",
+      "s": "Tongaren",
+      "lat": 0.784,
+      "lng": 35.028
+    },
+    {
+      "w": "Tongaren",
+      "s": "Tongaren",
+      "lat": 0.789,
+      "lng": 34.964
+    },
+    {
+      "w": "Maraka",
+      "s": "Webuye East",
+      "lat": 0.572,
+      "lng": 34.764
+    },
+    {
+      "w": "Mihuu",
+      "s": "Webuye East",
+      "lat": 0.642,
+      "lng": 34.797
+    },
+    {
+      "w": "Ndivisi",
+      "s": "Webuye East",
+      "lat": 0.701,
+      "lng": 34.792
+    },
+    {
+      "w": "Bokoli",
+      "s": "Webuye West",
+      "lat": 0.665,
+      "lng": 34.669
+    },
+    {
+      "w": "Matulo",
+      "s": "Webuye West",
+      "lat": 0.619,
+      "lng": 34.742
+    },
+    {
+      "w": "Misikhu",
+      "s": "Webuye West",
+      "lat": 0.687,
+      "lng": 34.715
+    },
+    {
+      "w": "Sitikho",
+      "s": "Webuye West",
+      "lat": 0.527,
+      "lng": 34.691
+    }
+  ],
+  "040": [
+    {
+      "w": "Bunyala Central",
+      "s": "Budalangi",
+      "lat": 0.066,
+      "lng": 34.043
+    },
+    {
+      "w": "Bunyala North",
+      "s": "Budalangi",
+      "lat": 0.126,
+      "lng": 34.04
+    },
+    {
+      "w": "Bunyala South",
+      "s": "Budalangi",
+      "lat": 0.033,
+      "lng": 34
+    },
+    {
+      "w": "Bunyala West",
+      "s": "Budalangi",
+      "lat": 0.098,
+      "lng": 33.965
+    },
+    {
+      "w": "Elugulu",
+      "s": "Butula",
+      "lat": 0.362,
+      "lng": 34.308
+    },
+    {
+      "w": "Kingandole",
+      "s": "Butula",
+      "lat": 0.35,
+      "lng": 34.233
+    },
+    {
+      "w": "Marachi Central",
+      "s": "Butula",
+      "lat": 0.352,
+      "lng": 34.267
+    },
+    {
+      "w": "Marachi East",
+      "s": "Butula",
+      "lat": 0.378,
+      "lng": 34.372
+    },
+    {
+      "w": "Marachi North",
+      "s": "Butula",
+      "lat": 0.348,
+      "lng": 34.347
+    },
+    {
+      "w": "Marachi West",
+      "s": "Butula",
+      "lat": 0.303,
+      "lng": 34.205
+    },
+    {
+      "w": "Ageng'a Nanguba",
+      "s": "Funyula",
+      "lat": 0.231,
+      "lng": 34.06
+    },
+    {
+      "w": "Bwiri",
+      "s": "Funyula",
+      "lat": 0.168,
+      "lng": 34.053
+    },
+    {
+      "w": "Namboboto Nambuku",
+      "s": "Funyula",
+      "lat": 0.319,
+      "lng": 34.103
+    },
+    {
+      "w": "Nangina",
+      "s": "Funyula",
+      "lat": 0.279,
+      "lng": 34.119
+    },
+    {
+      "w": "Bukhayo West",
+      "s": "Matayos",
+      "lat": 0.414,
+      "lng": 34.152
+    },
+    {
+      "w": "Burumba",
+      "s": "Matayos",
+      "lat": 0.45,
+      "lng": 34.115
+    },
+    {
+      "w": "Busibwabo",
+      "s": "Matayos",
+      "lat": 0.418,
+      "lng": 34.196
+    },
+    {
+      "w": "Matayos South",
+      "s": "Matayos",
+      "lat": 0.357,
+      "lng": 34.197
+    },
+    {
+      "w": "Mayenje",
+      "s": "Matayos",
+      "lat": 0.424,
+      "lng": 34.106
+    },
+    {
+      "w": "Bukhayo Central",
+      "s": "Nambale",
+      "lat": 0.427,
+      "lng": 34.306
+    },
+    {
+      "w": "Bukhayo East",
+      "s": "Nambale",
+      "lat": 0.491,
+      "lng": 34.352
+    },
+    {
+      "w": "Bukhayo North Walatsi",
+      "s": "Nambale",
+      "lat": 0.547,
+      "lng": 34.341
+    },
+    {
+      "w": "Nambale Township",
+      "s": "Nambale",
+      "lat": 0.463,
+      "lng": 34.249
+    },
+    {
+      "w": "Ang'urai East",
+      "s": "Teso North",
+      "lat": 0.733,
+      "lng": 34.4
+    },
+    {
+      "w": "Ang'urai North",
+      "s": "Teso North",
+      "lat": 0.729,
+      "lng": 34.343
+    },
+    {
+      "w": "Ang'urai South",
+      "s": "Teso North",
+      "lat": 0.673,
+      "lng": 34.361
+    },
+    {
+      "w": "Malaba Central",
+      "s": "Teso North",
+      "lat": 0.629,
+      "lng": 34.281
+    },
+    {
+      "w": "Malaba North",
+      "s": "Teso North",
+      "lat": 0.661,
+      "lng": 34.326
+    },
+    {
+      "w": "Malaba South",
+      "s": "Teso North",
+      "lat": 0.608,
+      "lng": 34.314
+    },
+    {
+      "w": "Amukura Central",
+      "s": "Teso South",
+      "lat": 0.533,
+      "lng": 34.249
+    },
+    {
+      "w": "Amukura East",
+      "s": "Teso South",
+      "lat": 0.538,
+      "lng": 34.295
+    },
+    {
+      "w": "Amukura West",
+      "s": "Teso South",
+      "lat": 0.586,
+      "lng": 34.217
+    },
+    {
+      "w": "Ang'orom",
+      "s": "Teso South",
+      "lat": 0.48,
+      "lng": 34.125
+    },
+    {
+      "w": "Chakol North",
+      "s": "Teso South",
+      "lat": 0.559,
+      "lng": 34.182
+    },
+    {
+      "w": "Chakol South",
+      "s": "Teso South",
+      "lat": 0.522,
+      "lng": 34.164
+    }
+  ],
+  "041": [
+    {
+      "w": "Central Alego",
+      "s": "Alego Usonga",
+      "lat": 0.079,
+      "lng": 34.226
+    },
+    {
+      "w": "North Alego",
+      "s": "Alego Usonga",
+      "lat": 0.096,
+      "lng": 34.324
+    },
+    {
+      "w": "Siaya Township",
+      "s": "Alego Usonga",
+      "lat": 0.047,
+      "lng": 34.285
+    },
+    {
+      "w": "South East Alego",
+      "s": "Alego Usonga",
+      "lat": 0.002,
+      "lng": 34.266
+    },
+    {
+      "w": "Usonga",
+      "s": "Alego Usonga",
+      "lat": 0.068,
+      "lng": 34.098
+    },
+    {
+      "w": "West Alego",
+      "s": "Alego Usonga",
+      "lat": 0.113,
+      "lng": 34.167
+    },
+    {
+      "w": "Central Sakwa",
+      "s": "Bondo",
+      "lat": -0.177,
+      "lng": 34.154
+    },
+    {
+      "w": "North Sakwa",
+      "s": "Bondo",
+      "lat": -0.095,
+      "lng": 34.307
+    },
+    {
+      "w": "South Sakwa",
+      "s": "Bondo",
+      "lat": -0.18,
+      "lng": 34.213
+    },
+    {
+      "w": "West Sakwa",
+      "s": "Bondo",
+      "lat": -0.081,
+      "lng": 34.212
+    },
+    {
+      "w": "West Yimbo",
+      "s": "Bondo",
+      "lat": -0.077,
+      "lng": 34.041
+    },
+    {
+      "w": "Yimbo East",
+      "s": "Bondo",
+      "lat": -0.018,
+      "lng": 34.132
+    },
+    {
+      "w": "Central Gem",
+      "s": "Gem",
+      "lat": 0.069,
+      "lng": 34.467
+    },
+    {
+      "w": "East Gem",
+      "s": "Gem",
+      "lat": 0.028,
+      "lng": 34.516
+    },
+    {
+      "w": "North Gem",
+      "s": "Gem",
+      "lat": 0.113,
+      "lng": 34.417
+    },
+    {
+      "w": "South Gem",
+      "s": "Gem",
+      "lat": -0.026,
+      "lng": 34.437
+    },
+    {
+      "w": "West Gem",
+      "s": "Gem",
+      "lat": 0.034,
+      "lng": 34.419
+    },
+    {
+      "w": "Yala Township",
+      "s": "Gem",
+      "lat": 0.099,
+      "lng": 34.527
+    },
+    {
+      "w": "East Asembo",
+      "s": "Rarieda",
+      "lat": -0.129,
+      "lng": 34.398
+    },
+    {
+      "w": "North Uyoma",
+      "s": "Rarieda",
+      "lat": -0.255,
+      "lng": 34.339
+    },
+    {
+      "w": "South Uyoma",
+      "s": "Rarieda",
+      "lat": -0.344,
+      "lng": 34.327
+    },
+    {
+      "w": "West Asembo",
+      "s": "Rarieda",
+      "lat": -0.149,
+      "lng": 34.345
+    },
+    {
+      "w": "West Uyoma",
+      "s": "Rarieda",
+      "lat": -0.283,
+      "lng": 34.294
+    },
+    {
+      "w": "East Ugenya",
+      "s": "Ugenya",
+      "lat": 0.255,
+      "lng": 34.327
+    },
+    {
+      "w": "North Ugenya",
+      "s": "Ugenya",
+      "lat": 0.264,
+      "lng": 34.226
+    },
+    {
+      "w": "Ukwala",
+      "s": "Ugenya",
+      "lat": 0.198,
+      "lng": 34.202
+    },
+    {
+      "w": "West Ugenya",
+      "s": "Ugenya",
+      "lat": 0.208,
+      "lng": 34.15
+    },
+    {
+      "w": "Sidindi",
+      "s": "Ugunja",
+      "lat": 0.174,
+      "lng": 34.378
+    },
+    {
+      "w": "Sigomere",
+      "s": "Ugunja",
+      "lat": 0.217,
+      "lng": 34.357
+    },
+    {
+      "w": "Ugunja",
+      "s": "Ugunja",
+      "lat": 0.197,
+      "lng": 34.281
+    }
+  ],
+  "042": [
+    {
+      "w": "Kondele",
+      "s": "Kisumu Central",
+      "lat": -0.09,
+      "lng": 34.777
+    },
+    {
+      "w": "Market Milimani",
+      "s": "Kisumu Central",
+      "lat": -0.11,
+      "lng": 34.756
+    },
+    {
+      "w": "Migosi",
+      "s": "Kisumu Central",
+      "lat": -0.077,
+      "lng": 34.782
+    },
+    {
+      "w": "Nyalenda B",
+      "s": "Kisumu Central",
+      "lat": -0.133,
+      "lng": 34.749
+    },
+    {
+      "w": "Railways",
+      "s": "Kisumu Central",
+      "lat": -0.075,
+      "lng": 34.748
+    },
+    {
+      "w": "Shauri Moyo Kaloleni",
+      "s": "Kisumu Central",
+      "lat": -0.099,
+      "lng": 34.768
+    },
+    {
+      "w": "Kajulu",
+      "s": "Kisumu East",
+      "lat": -0.024,
+      "lng": 34.793
+    },
+    {
+      "w": "Kolwa Central",
+      "s": "Kisumu East",
+      "lat": -0.114,
+      "lng": 34.783
+    },
+    {
+      "w": "Kolwa East",
+      "s": "Kisumu East",
+      "lat": -0.123,
+      "lng": 34.819
+    },
+    {
+      "w": "Manyatta B",
+      "s": "Kisumu East",
+      "lat": -0.097,
+      "lng": 34.783
+    },
+    {
+      "w": "Nyalenda A",
+      "s": "Kisumu East",
+      "lat": -0.116,
+      "lng": 34.773
+    },
+    {
+      "w": "Central Kisumu",
+      "s": "Kisumu West",
+      "lat": -0.08,
+      "lng": 34.711
+    },
+    {
+      "w": "North Kisumu",
+      "s": "Kisumu West",
+      "lat": -0.037,
+      "lng": 34.717
+    },
+    {
+      "w": "North West Kisumu",
+      "s": "Kisumu West",
+      "lat": -0.023,
+      "lng": 34.614
+    },
+    {
+      "w": "South West Kisumu",
+      "s": "Kisumu West",
+      "lat": -0.115,
+      "lng": 34.632
+    },
+    {
+      "w": "West Kisumu",
+      "s": "Kisumu West",
+      "lat": -0.061,
+      "lng": 34.631
+    },
+    {
+      "w": "Chemelil",
+      "s": "Muhoroni",
+      "lat": -0.083,
+      "lng": 35.114
+    },
+    {
+      "w": "Masogo/Nyang'oma",
+      "s": "Muhoroni",
+      "lat": -0.12,
+      "lng": 35.053
+    },
+    {
+      "w": "Miwani",
+      "s": "Muhoroni",
+      "lat": -0.065,
+      "lng": 34.935
+    },
+    {
+      "w": "Muhoroni Koru",
+      "s": "Muhoroni",
+      "lat": -0.179,
+      "lng": 35.241
+    },
+    {
+      "w": "Ombeyi",
+      "s": "Muhoroni",
+      "lat": -0.122,
+      "lng": 34.922
+    },
+    {
+      "w": "Central Nyakach",
+      "s": "Nyakach",
+      "lat": -0.311,
+      "lng": 34.927
+    },
+    {
+      "w": "North Nyakach",
+      "s": "Nyakach",
+      "lat": -0.279,
+      "lng": 34.968
+    },
+    {
+      "w": "South East Nyakach",
+      "s": "Nyakach",
+      "lat": -0.377,
+      "lng": 34.97
+    },
+    {
+      "w": "South West Nyakach",
+      "s": "Nyakach",
+      "lat": -0.383,
+      "lng": 34.903
+    },
+    {
+      "w": "West Nyakach",
+      "s": "Nyakach",
+      "lat": -0.337,
+      "lng": 34.838
+    },
+    {
+      "w": "Ahero",
+      "s": "Nyando",
+      "lat": -0.211,
+      "lng": 34.938
+    },
+    {
+      "w": "Awasi/Onjiko",
+      "s": "Nyando",
+      "lat": -0.183,
+      "lng": 35.061
+    },
+    {
+      "w": "East Kano/Wawidhi",
+      "s": "Nyando",
+      "lat": -0.221,
+      "lng": 34.986
+    },
+    {
+      "w": "Kabonyo Kanyagwal",
+      "s": "Nyando",
+      "lat": -0.235,
+      "lng": 34.839
+    },
+    {
+      "w": "Kobura",
+      "s": "Nyando",
+      "lat": -0.165,
+      "lng": 34.842
+    },
+    {
+      "w": "Central Seme",
+      "s": "Seme",
+      "lat": -0.124,
+      "lng": 34.493
+    },
+    {
+      "w": "East Seme",
+      "s": "Seme",
+      "lat": -0.097,
+      "lng": 34.566
+    },
+    {
+      "w": "North Seme",
+      "s": "Seme",
+      "lat": -0.056,
+      "lng": 34.507
+    },
+    {
+      "w": "West Seme",
+      "s": "Seme",
+      "lat": -0.132,
+      "lng": 34.464
+    }
+  ],
+  "043": [
+    {
+      "w": "Homa Bay Arujo",
+      "s": "Homa Bay",
+      "lat": -0.597,
+      "lng": 34.453
+    },
+    {
+      "w": "Homa Bay Central",
+      "s": "Homa Bay",
+      "lat": -0.591,
+      "lng": 34.485
+    },
+    {
+      "w": "Homa Bay East",
+      "s": "Homa Bay",
+      "lat": -0.579,
+      "lng": 34.524
+    },
+    {
+      "w": "Homa Bay West",
+      "s": "Homa Bay",
+      "lat": -0.597,
+      "lng": 34.44
+    },
+    {
+      "w": "Kabondo East",
+      "s": "Kabondo Kasipul",
+      "lat": -0.425,
+      "lng": 34.954
+    },
+    {
+      "w": "Kabondo West",
+      "s": "Kabondo Kasipul",
+      "lat": -0.429,
+      "lng": 34.87
+    },
+    {
+      "w": "Kojwach",
+      "s": "Kabondo Kasipul",
+      "lat": -0.486,
+      "lng": 34.843
+    },
+    {
+      "w": "Kokwanyo/Kakelo",
+      "s": "Kabondo Kasipul",
+      "lat": -0.46,
+      "lng": 34.801
+    },
+    {
+      "w": "Central",
+      "s": "Karachuonyo",
+      "lat": -0.388,
+      "lng": 34.622
+    },
+    {
+      "w": "Kanyaluo",
+      "s": "Karachuonyo",
+      "lat": -0.449,
+      "lng": 34.629
+    },
+    {
+      "w": "Kendu Bay Town",
+      "s": "Karachuonyo",
+      "lat": -0.395,
+      "lng": 34.666
+    },
+    {
+      "w": "Kibiri",
+      "s": "Karachuonyo",
+      "lat": -0.43,
+      "lng": 34.554
+    },
+    {
+      "w": "North Karachuonyo",
+      "s": "Karachuonyo",
+      "lat": -0.374,
+      "lng": 34.545
+    },
+    {
+      "w": "Wang'chieng",
+      "s": "Karachuonyo",
+      "lat": -0.355,
+      "lng": 34.747
+    },
+    {
+      "w": "West Karachuonyo",
+      "s": "Karachuonyo",
+      "lat": -0.402,
+      "lng": 34.488
+    },
+    {
+      "w": "Central Kasipul",
+      "s": "Kasipul",
+      "lat": -0.455,
+      "lng": 34.705
+    },
+    {
+      "w": "East Kamagak",
+      "s": "Kasipul",
+      "lat": -0.479,
+      "lng": 34.768
+    },
+    {
+      "w": "South Kasipul",
+      "s": "Kasipul",
+      "lat": -0.515,
+      "lng": 34.709
+    },
+    {
+      "w": "West Kamagak",
+      "s": "Kasipul",
+      "lat": -0.507,
+      "lng": 34.742
+    },
+    {
+      "w": "West Kasipul",
+      "s": "Kasipul",
+      "lat": -0.542,
+      "lng": 34.678
+    },
+    {
+      "w": "Kabouch North",
+      "s": "Ndhiwa",
+      "lat": -0.716,
+      "lng": 34.482
+    },
+    {
+      "w": "Kabuoch South/Pala",
+      "s": "Ndhiwa",
+      "lat": -0.8,
+      "lng": 34.443
+    },
+    {
+      "w": "Kanyadoto",
+      "s": "Ndhiwa",
+      "lat": -0.793,
+      "lng": 34.338
+    },
+    {
+      "w": "Kanyamwa Kologi",
+      "s": "Ndhiwa",
+      "lat": -0.642,
+      "lng": 34.405
+    },
+    {
+      "w": "Kanyamwa Kosewe",
+      "s": "Ndhiwa",
+      "lat": -0.709,
+      "lng": 34.345
+    },
+    {
+      "w": "Kanyikela",
+      "s": "Ndhiwa",
+      "lat": -0.796,
+      "lng": 34.376
+    },
+    {
+      "w": "Kwabwai",
+      "s": "Ndhiwa",
+      "lat": -0.78,
+      "lng": 34.266
+    },
+    {
+      "w": "East Gem",
+      "s": "Rangwe",
+      "lat": -0.59,
+      "lng": 34.611
+    },
+    {
+      "w": "Kagan",
+      "s": "Rangwe",
+      "lat": -0.524,
+      "lng": 34.603
+    },
+    {
+      "w": "Kochia",
+      "s": "Rangwe",
+      "lat": -0.518,
+      "lng": 34.544
+    },
+    {
+      "w": "West Gem",
+      "s": "Rangwe",
+      "lat": -0.614,
+      "lng": 34.591
+    },
+    {
+      "w": "Gembe",
+      "s": "Suba North",
+      "lat": -0.494,
+      "lng": 34.307
+    },
+    {
+      "w": "Kasgunga",
+      "s": "Suba North",
+      "lat": -0.468,
+      "lng": 34.23
+    },
+    {
+      "w": "Lambwe",
+      "s": "Suba North",
+      "lat": -0.557,
+      "lng": 34.366
+    },
+    {
+      "w": "Mfangano Island",
+      "s": "Suba North",
+      "lat": -0.46,
+      "lng": 34.015
+    },
+    {
+      "w": "Rusinga Island",
+      "s": "Suba North",
+      "lat": -0.394,
+      "lng": 34.174
+    },
+    {
+      "w": "Gwassi North",
+      "s": "Suba South",
+      "lat": -0.671,
+      "lng": 34.097
+    },
+    {
+      "w": "Gwassi South",
+      "s": "Suba South",
+      "lat": -0.707,
+      "lng": 34.157
+    },
+    {
+      "w": "Kaksingiri West",
+      "s": "Suba South",
+      "lat": -0.549,
+      "lng": 34.142
+    },
+    {
+      "w": "Ruma-Kaksingiri East",
+      "s": "Suba South",
+      "lat": -0.622,
+      "lng": 34.258
+    }
+  ],
+  "044": [
+    {
+      "w": "Central Sakwa",
+      "s": "Awendo",
+      "lat": -0.861,
+      "lng": 34.531
+    },
+    {
+      "w": "North Sakwa",
+      "s": "Awendo",
+      "lat": -0.803,
+      "lng": 34.534
+    },
+    {
+      "w": "South Sakwa",
+      "s": "Awendo",
+      "lat": -0.931,
+      "lng": 34.573
+    },
+    {
+      "w": "West Sakwa",
+      "s": "Awendo",
+      "lat": -0.841,
+      "lng": 34.505
+    },
+    {
+      "w": "Gokeharaka/Getambwega",
+      "s": "Kuria East",
+      "lat": -1.263,
+      "lng": 34.562
+    },
+    {
+      "w": "Ntimaru East",
+      "s": "Kuria East",
+      "lat": -1.311,
+      "lng": 34.694
+    },
+    {
+      "w": "Ntimaru West",
+      "s": "Kuria East",
+      "lat": -1.348,
+      "lng": 34.685
+    },
+    {
+      "w": "Nyabasi East",
+      "s": "Kuria East",
+      "lat": -1.259,
+      "lng": 34.665
+    },
+    {
+      "w": "Nyabasi West",
+      "s": "Kuria East",
+      "lat": -1.251,
+      "lng": 34.625
+    },
+    {
+      "w": "Bukira Central/Ikerege",
+      "s": "Kuria West",
+      "lat": -1.192,
+      "lng": 34.563
+    },
+    {
+      "w": "Bukira East",
+      "s": "Kuria West",
+      "lat": -1.204,
+      "lng": 34.616
+    },
+    {
+      "w": "Isibania",
+      "s": "Kuria West",
+      "lat": -1.24,
+      "lng": 34.475
+    },
+    {
+      "w": "Masaba",
+      "s": "Kuria West",
+      "lat": -1.148,
+      "lng": 34.54
+    },
+    {
+      "w": "Mokerero",
+      "s": "Kuria West",
+      "lat": -1.231,
+      "lng": 34.504
+    },
+    {
+      "w": "Nyamosense/Komosoko",
+      "s": "Kuria West",
+      "lat": -1.178,
+      "lng": 34.428
+    },
+    {
+      "w": "Tagare",
+      "s": "Kuria West",
+      "lat": -1.171,
+      "lng": 34.472
+    },
+    {
+      "w": "Got Kachola",
+      "s": "Nyatike",
+      "lat": -1.001,
+      "lng": 34.206
+    },
+    {
+      "w": "Kachieng'",
+      "s": "Nyatike",
+      "lat": -0.81,
+      "lng": 34.14
+    },
+    {
+      "w": "Kaler",
+      "s": "Nyatike",
+      "lat": -1.079,
+      "lng": 34.235
+    },
+    {
+      "w": "Kanyasa",
+      "s": "Nyatike",
+      "lat": -0.811,
+      "lng": 34.224
+    },
+    {
+      "w": "Macalder/Kanyarwanda",
+      "s": "Nyatike",
+      "lat": -0.978,
+      "lng": 34.266
+    },
+    {
+      "w": "Muhuru",
+      "s": "Nyatike",
+      "lat": -0.982,
+      "lng": 34.06
+    },
+    {
+      "w": "North Kadem",
+      "s": "Nyatike",
+      "lat": -0.907,
+      "lng": 34.246
+    },
+    {
+      "w": "Central Kamagambo",
+      "s": "Rongo",
+      "lat": -0.762,
+      "lng": 34.603
+    },
+    {
+      "w": "East Kamagambo",
+      "s": "Rongo",
+      "lat": -0.747,
+      "lng": 34.584
+    },
+    {
+      "w": "North Kamagambo",
+      "s": "Rongo",
+      "lat": -0.69,
+      "lng": 34.608
+    },
+    {
+      "w": "South Kamagambo",
+      "s": "Rongo",
+      "lat": -0.888,
+      "lng": 34.611
+    },
+    {
+      "w": "God Jope",
+      "s": "Suna East",
+      "lat": -1.06,
+      "lng": 34.527
+    },
+    {
+      "w": "Kakrao",
+      "s": "Suna East",
+      "lat": -1.027,
+      "lng": 34.421
+    },
+    {
+      "w": "Kwa",
+      "s": "Suna East",
+      "lat": -1.106,
+      "lng": 34.591
+    },
+    {
+      "w": "Suna Central",
+      "s": "Suna East",
+      "lat": -1.076,
+      "lng": 34.507
+    },
+    {
+      "w": "Ragana-Oruba",
+      "s": "Suna West",
+      "lat": -1.091,
+      "lng": 34.471
+    },
+    {
+      "w": "Waseweta Ii",
+      "s": "Suna West",
+      "lat": -1.092,
+      "lng": 34.414
+    },
+    {
+      "w": "Wasimbete",
+      "s": "Suna West",
+      "lat": -1.133,
+      "lng": 34.331
+    },
+    {
+      "w": "Wiga",
+      "s": "Suna West",
+      "lat": -1.053,
+      "lng": 34.328
+    },
+    {
+      "w": "Central Kanyamkago",
+      "s": "Uriri",
+      "lat": -0.942,
+      "lng": 34.445
+    },
+    {
+      "w": "East Kanyamkago",
+      "s": "Uriri",
+      "lat": -1.026,
+      "lng": 34.572
+    },
+    {
+      "w": "North Kanyamkago",
+      "s": "Uriri",
+      "lat": -0.869,
+      "lng": 34.417
+    },
+    {
+      "w": "South Kanyamkago",
+      "s": "Uriri",
+      "lat": -0.979,
+      "lng": 34.508
+    },
+    {
+      "w": "West Kanyamkago",
+      "s": "Uriri",
+      "lat": -0.945,
+      "lng": 34.405
+    }
+  ],
+  "045": [
+    {
+      "w": "Basi Central",
+      "s": "Bobasi",
+      "lat": -0.836,
+      "lng": 34.842
+    },
+    {
+      "w": "Bassi Bogetaorio",
+      "s": "Bobasi",
+      "lat": -0.891,
+      "lng": 34.821
+    },
+    {
+      "w": "Bobasi Boitangare",
+      "s": "Bobasi",
+      "lat": -0.79,
+      "lng": 34.8
+    },
+    {
+      "w": "Bobasi Chache",
+      "s": "Bobasi",
+      "lat": -0.736,
+      "lng": 34.747
+    },
+    {
+      "w": "Masige East",
+      "s": "Bobasi",
+      "lat": -0.831,
+      "lng": 34.791
+    },
+    {
+      "w": "Masige West",
+      "s": "Bobasi",
+      "lat": -0.835,
+      "lng": 34.774
+    },
+    {
+      "w": "Nyacheki",
+      "s": "Bobasi",
+      "lat": -0.881,
+      "lng": 34.878
+    },
+    {
+      "w": "Sameta Mokwerero",
+      "s": "Bobasi",
+      "lat": -0.776,
+      "lng": 34.764
+    },
+    {
+      "w": "Bokimonge",
+      "s": "Bomachoge Borabu",
+      "lat": -0.905,
+      "lng": 34.759
+    },
+    {
+      "w": "Bombaba Borabu",
+      "s": "Bomachoge Borabu",
+      "lat": -0.901,
+      "lng": 34.777
+    },
+    {
+      "w": "Boochi Borabu",
+      "s": "Bomachoge Borabu",
+      "lat": -0.909,
+      "lng": 34.805
+    },
+    {
+      "w": "Magenche",
+      "s": "Bomachoge Borabu",
+      "lat": -0.931,
+      "lng": 34.718
+    },
+    {
+      "w": "Boochi Tendere",
+      "s": "Bomachoge Chache",
+      "lat": -0.817,
+      "lng": 34.722
+    },
+    {
+      "w": "Bosoti Sengera",
+      "s": "Bomachoge Chache",
+      "lat": -0.856,
+      "lng": 34.71
+    },
+    {
+      "w": "Majoge Basi",
+      "s": "Bomachoge Chache",
+      "lat": -0.746,
+      "lng": 34.703
+    },
+    {
+      "w": "Bogiakumu",
+      "s": "Bonchari",
+      "lat": -0.673,
+      "lng": 34.724
+    },
+    {
+      "w": "Bomariba",
+      "s": "Bonchari",
+      "lat": -0.627,
+      "lng": 34.695
+    },
+    {
+      "w": "Bomorenda",
+      "s": "Bonchari",
+      "lat": -0.694,
+      "lng": 34.711
+    },
+    {
+      "w": "Riana",
+      "s": "Bonchari",
+      "lat": -0.664,
+      "lng": 34.665
+    },
+    {
+      "w": "Kegogi",
+      "s": "Kitutu Chache North",
+      "lat": -0.535,
+      "lng": 34.842
+    },
+    {
+      "w": "Marani",
+      "s": "Kitutu Chache North",
+      "lat": -0.575,
+      "lng": 34.78
+    },
+    {
+      "w": "Monyerero",
+      "s": "Kitutu Chache North",
+      "lat": -0.568,
+      "lng": 34.854
+    },
+    {
+      "w": "Sensi",
+      "s": "Kitutu Chache North",
+      "lat": -0.576,
+      "lng": 34.813
+    },
+    {
+      "w": "Bogeka",
+      "s": "Kitutu Chache South",
+      "lat": -0.614,
+      "lng": 34.75
+    },
+    {
+      "w": "Bogusero",
+      "s": "Kitutu Chache South",
+      "lat": -0.592,
+      "lng": 34.727
+    },
+    {
+      "w": "Kisii Central",
+      "s": "Kitutu Chache South",
+      "lat": -0.664,
+      "lng": 34.767
+    },
+    {
+      "w": "Nyakoe",
+      "s": "Kitutu Chache South",
+      "lat": -0.63,
+      "lng": 34.765
+    },
+    {
+      "w": "Nyatieko",
+      "s": "Kitutu Chache South",
+      "lat": -0.645,
+      "lng": 34.791
+    },
+    {
+      "w": "Birongo",
+      "s": "Nyaribari Chache",
+      "lat": -0.762,
+      "lng": 34.879
+    },
+    {
+      "w": "Bobaracho",
+      "s": "Nyaribari Chache",
+      "lat": -0.709,
+      "lng": 34.811
+    },
+    {
+      "w": "Ibeno",
+      "s": "Nyaribari Chache",
+      "lat": -0.777,
+      "lng": 34.844
+    },
+    {
+      "w": "Keumbu",
+      "s": "Nyaribari Chache",
+      "lat": -0.737,
+      "lng": 34.843
+    },
+    {
+      "w": "Kiogoro",
+      "s": "Nyaribari Chache",
+      "lat": -0.747,
+      "lng": 34.788
+    },
+    {
+      "w": "Kisii Central",
+      "s": "Nyaribari Chache",
+      "lat": -0.705,
+      "lng": 34.765
+    },
+    {
+      "w": "Gesusu",
+      "s": "Nyaribari Masaba",
+      "lat": -0.861,
+      "lng": 34.904
+    },
+    {
+      "w": "Ichuni",
+      "s": "Nyaribari Masaba",
+      "lat": -0.79,
+      "lng": 34.918
+    },
+    {
+      "w": "Kiamokama",
+      "s": "Nyaribari Masaba",
+      "lat": -0.822,
+      "lng": 34.904
+    },
+    {
+      "w": "Masimba",
+      "s": "Nyaribari Masaba",
+      "lat": -0.868,
+      "lng": 34.953
+    },
+    {
+      "w": "Nyamasibi",
+      "s": "Nyaribari Masaba",
+      "lat": -0.844,
+      "lng": 34.975
+    },
+    {
+      "w": "Bogetenga",
+      "s": "South Mugirango",
+      "lat": -0.803,
+      "lng": 34.656
+    },
+    {
+      "w": "Boikanga",
+      "s": "South Mugirango",
+      "lat": -0.824,
+      "lng": 34.664
+    },
+    {
+      "w": "Borabu Chitago",
+      "s": "South Mugirango",
+      "lat": -0.905,
+      "lng": 34.68
+    },
+    {
+      "w": "Getenga",
+      "s": "South Mugirango",
+      "lat": -0.932,
+      "lng": 34.661
+    },
+    {
+      "w": "Moticho",
+      "s": "South Mugirango",
+      "lat": -0.906,
+      "lng": 34.637
+    },
+    {
+      "w": "Tabaka",
+      "s": "South Mugirango",
+      "lat": -0.747,
+      "lng": 34.656
+    }
+  ],
+  "046": [
+    {
+      "w": "Bogichora",
+      "s": "Borabu",
+      "lat": -0.588,
+      "lng": 34.944
+    },
+    {
+      "w": "Bonyamatuta",
+      "s": "Borabu",
+      "lat": -0.609,
+      "lng": 34.964
+    },
+    {
+      "w": "Bosamaro",
+      "s": "Borabu",
+      "lat": -0.632,
+      "lng": 34.95
+    },
+    {
+      "w": "Esise",
+      "s": "Borabu",
+      "lat": -0.812,
+      "lng": 35.031
+    },
+    {
+      "w": "Kiabonyoru",
+      "s": "Borabu",
+      "lat": -0.59,
+      "lng": 34.988
+    },
+    {
+      "w": "Mekenene",
+      "s": "Borabu",
+      "lat": -0.608,
+      "lng": 35.039
+    },
+    {
+      "w": "Nyamaiya",
+      "s": "Borabu",
+      "lat": -0.516,
+      "lng": 34.9
+    },
+    {
+      "w": "Nyansiongo",
+      "s": "Borabu",
+      "lat": -0.762,
+      "lng": 35.006
+    },
+    {
+      "w": "Township",
+      "s": "Borabu",
+      "lat": -0.57,
+      "lng": 34.935
+    },
+    {
+      "w": "Kamera",
+      "s": "Kitutu Masaba",
+      "lat": -0.672,
+      "lng": 34.827
+    },
+    {
+      "w": "Magombo",
+      "s": "Kitutu Masaba",
+      "lat": -0.655,
+      "lng": 34.901
+    },
+    {
+      "w": "Manga",
+      "s": "Kitutu Masaba",
+      "lat": -0.635,
+      "lng": 34.859
+    },
+    {
+      "w": "Gachuba",
+      "s": "North Mugirango",
+      "lat": -0.707,
+      "lng": 34.882
+    },
+    {
+      "w": "Gesima",
+      "s": "North Mugirango",
+      "lat": -0.708,
+      "lng": 34.968
+    },
+    {
+      "w": "Rigoma",
+      "s": "North Mugirango",
+      "lat": -0.742,
+      "lng": 34.936
+    },
+    {
+      "w": "Bokeira",
+      "s": "West Mugirango",
+      "lat": -0.453,
+      "lng": 34.983
+    },
+    {
+      "w": "Bomwagamo",
+      "s": "West Mugirango",
+      "lat": -0.514,
+      "lng": 34.949
+    },
+    {
+      "w": "Ekerenyo",
+      "s": "West Mugirango",
+      "lat": -0.524,
+      "lng": 34.998
+    },
+    {
+      "w": "Itibo",
+      "s": "West Mugirango",
+      "lat": -0.564,
+      "lng": 35.004
+    },
+    {
+      "w": "Magwagwa",
+      "s": "West Mugirango",
+      "lat": -0.473,
+      "lng": 35.02
+    }
+  ],
+  "047": [
+    {
+      "w": "Gatina",
+      "s": "Dagoretti",
+      "lat": -1.282,
+      "lng": 36.755
+    },
+    {
+      "w": "Kabiro",
+      "s": "Dagoretti",
+      "lat": -1.287,
+      "lng": 36.747
+    },
+    {
+      "w": "Kawangware",
+      "s": "Dagoretti",
+      "lat": -1.281,
+      "lng": 36.744
+    },
+    {
+      "w": "Kileleshwa",
+      "s": "Dagoretti",
+      "lat": -1.277,
+      "lng": 36.783
+    },
+    {
+      "w": "Kilimani",
+      "s": "Dagoretti",
+      "lat": -1.283,
+      "lng": 36.787
+    },
+    {
+      "w": "Mutu-Ini",
+      "s": "Dagoretti",
+      "lat": -1.294,
+      "lng": 36.703
+    },
+    {
+      "w": "Ngando",
+      "s": "Dagoretti",
+      "lat": -1.301,
+      "lng": 36.743
+    },
+    {
+      "w": "Riruta",
+      "s": "Dagoretti",
+      "lat": -1.287,
+      "lng": 36.74
+    },
+    {
+      "w": "Uthiru/Ruthimitu",
+      "s": "Dagoretti",
+      "lat": -1.272,
+      "lng": 36.711
+    },
+    {
+      "w": "Waithaka",
+      "s": "Dagoretti",
+      "lat": -1.288,
+      "lng": 36.715
+    },
+    {
+      "w": "Kayole Central",
+      "s": "Embakasi Central",
+      "lat": -1.272,
+      "lng": 36.917
+    },
+    {
+      "w": "Kayole North",
+      "s": "Embakasi Central",
+      "lat": -1.265,
+      "lng": 36.921
+    },
+    {
+      "w": "Kayole South",
+      "s": "Embakasi Central",
+      "lat": -1.278,
+      "lng": 36.914
+    },
+    {
+      "w": "Komarock",
+      "s": "Embakasi Central",
+      "lat": -1.27,
+      "lng": 36.91
+    },
+    {
+      "w": "Matopeni/Spring Valley",
+      "s": "Embakasi Central",
+      "lat": -1.261,
+      "lng": 36.928
+    },
+    {
+      "w": "Embakasi",
+      "s": "Embakasi East",
+      "lat": -1.309,
+      "lng": 36.941
+    },
+    {
+      "w": "Lower Savanna",
+      "s": "Embakasi East",
+      "lat": -1.295,
+      "lng": 36.898
+    },
+    {
+      "w": "Mihango",
+      "s": "Embakasi East",
+      "lat": -1.275,
+      "lng": 36.955
+    },
+    {
+      "w": "Upper Savanna",
+      "s": "Embakasi East",
+      "lat": -1.285,
+      "lng": 36.911
+    },
+    {
+      "w": "Utawala",
+      "s": "Embakasi East",
+      "lat": -1.312,
+      "lng": 36.9
+    },
+    {
+      "w": "Dandora Area I",
+      "s": "Embakasi North",
+      "lat": -1.257,
+      "lng": 36.888
+    },
+    {
+      "w": "Dandora Area Ii",
+      "s": "Embakasi North",
+      "lat": -1.25,
+      "lng": 36.899
+    },
+    {
+      "w": "Dandora Area Iii",
+      "s": "Embakasi North",
+      "lat": -1.246,
+      "lng": 36.911
+    },
+    {
+      "w": "Dandora Area Iv",
+      "s": "Embakasi North",
+      "lat": -1.243,
+      "lng": 36.907
+    },
+    {
+      "w": "Kariobangi North",
+      "s": "Embakasi North",
+      "lat": -1.257,
+      "lng": 36.883
+    },
+    {
+      "w": "Imara Daima",
+      "s": "Embakasi South",
+      "lat": -1.321,
+      "lng": 36.877
+    },
+    {
+      "w": "Kwa Njenga",
+      "s": "Embakasi South",
+      "lat": -1.322,
+      "lng": 36.89
+    },
+    {
+      "w": "Kwa Reuben",
+      "s": "Embakasi South",
+      "lat": -1.315,
+      "lng": 36.882
+    },
+    {
+      "w": "Kware",
+      "s": "Embakasi South",
+      "lat": -1.317,
+      "lng": 36.888
+    },
+    {
+      "w": "Pipeline",
+      "s": "Embakasi South",
+      "lat": -1.333,
+      "lng": 36.905
+    },
+    {
+      "w": "Kariobangi South",
+      "s": "Embakasi West",
+      "lat": -1.265,
+      "lng": 36.891
+    },
+    {
+      "w": "Mowlem",
+      "s": "Embakasi West",
+      "lat": -1.267,
+      "lng": 36.897
+    },
+    {
+      "w": "Umoja I",
+      "s": "Embakasi West",
+      "lat": -1.28,
+      "lng": 36.891
+    },
+    {
+      "w": "Umoja Ii",
+      "s": "Embakasi West",
+      "lat": -1.286,
+      "lng": 36.893
+    },
+    {
+      "w": "Airbase",
+      "s": "Kamukunji",
+      "lat": -1.273,
+      "lng": 36.864
+    },
+    {
+      "w": "California",
+      "s": "Kamukunji",
+      "lat": -1.284,
+      "lng": 36.849
+    },
+    {
+      "w": "Eastleigh North",
+      "s": "Kamukunji",
+      "lat": -1.273,
+      "lng": 36.848
+    },
+    {
+      "w": "Eastleigh South",
+      "s": "Kamukunji",
+      "lat": -1.279,
+      "lng": 36.863
+    },
+    {
+      "w": "Pumwani",
+      "s": "Kamukunji",
+      "lat": -1.287,
+      "lng": 36.842
+    },
+    {
+      "w": "Clay City",
+      "s": "Kasarani",
+      "lat": -1.221,
+      "lng": 36.918
+    },
+    {
+      "w": "Kasarani",
+      "s": "Kasarani",
+      "lat": -1.227,
+      "lng": 36.888
+    },
+    {
+      "w": "Mwiki",
+      "s": "Kasarani",
+      "lat": -1.236,
+      "lng": 36.957
+    },
+    {
+      "w": "Njiru",
+      "s": "Kasarani",
+      "lat": -1.253,
+      "lng": 36.928
+    },
+    {
+      "w": "Ruai",
+      "s": "Kasarani",
+      "lat": -1.254,
+      "lng": 37.025
+    },
+    {
+      "w": "Laini Saba",
+      "s": "Kibra",
+      "lat": -1.313,
+      "lng": 36.794
+    },
+    {
+      "w": "Lindi",
+      "s": "Kibra",
+      "lat": -1.315,
+      "lng": 36.792
+    },
+    {
+      "w": "Makina",
+      "s": "Kibra",
+      "lat": -1.309,
+      "lng": 36.785
+    },
+    {
+      "w": "Sarang'ombe",
+      "s": "Kibra",
+      "lat": -1.312,
+      "lng": 36.78
+    },
+    {
+      "w": "Woodley/Kenyatta Golf Course",
+      "s": "Kibra",
+      "lat": -1.304,
+      "lng": 36.786
+    },
+    {
+      "w": "Karen",
+      "s": "Langata",
+      "lat": -1.343,
+      "lng": 36.719
+    },
+    {
+      "w": "Mugumo-Ini",
+      "s": "Langata",
+      "lat": -1.378,
+      "lng": 36.862
+    },
+    {
+      "w": "Nairobi West",
+      "s": "Langata",
+      "lat": -1.317,
+      "lng": 36.812
+    },
+    {
+      "w": "Nyayo Highrise",
+      "s": "Langata",
+      "lat": -1.314,
+      "lng": 36.803
+    },
+    {
+      "w": "South C",
+      "s": "Langata",
+      "lat": -1.343,
+      "lng": 36.87
+    },
+    {
+      "w": "Harambee",
+      "s": "Makadara",
+      "lat": -1.281,
+      "lng": 36.876
+    },
+    {
+      "w": "Makongeni",
+      "s": "Makadara",
+      "lat": -1.296,
+      "lng": 36.854
+    },
+    {
+      "w": "Maringo/Hamza",
+      "s": "Makadara",
+      "lat": -1.291,
+      "lng": 36.868
+    },
+    {
+      "w": "Viwandani",
+      "s": "Makadara",
+      "lat": -1.307,
+      "lng": 36.872
+    },
+    {
+      "w": "Hospital",
+      "s": "Mathare",
+      "lat": -1.261,
+      "lng": 36.849
+    },
+    {
+      "w": "Huruma",
+      "s": "Mathare",
+      "lat": -1.26,
+      "lng": 36.867
+    },
+    {
+      "w": "Kiamaiko",
+      "s": "Mathare",
+      "lat": -1.256,
+      "lng": 36.876
+    },
+    {
+      "w": "Mabatini",
+      "s": "Mathare",
+      "lat": -1.262,
+      "lng": 36.86
+    },
+    {
+      "w": "Mlango Kubwa",
+      "s": "Mathare",
+      "lat": -1.265,
+      "lng": 36.849
+    },
+    {
+      "w": "Ngei",
+      "s": "Mathare",
+      "lat": -1.258,
+      "lng": 36.871
+    },
+    {
+      "w": "Githurai",
+      "s": "Roysambu",
+      "lat": -1.202,
+      "lng": 36.908
+    },
+    {
+      "w": "Kahawa",
+      "s": "Roysambu",
+      "lat": -1.192,
+      "lng": 36.908
+    },
+    {
+      "w": "Kahawa West",
+      "s": "Roysambu",
+      "lat": -1.18,
+      "lng": 36.916
+    },
+    {
+      "w": "Roysambu",
+      "s": "Roysambu",
+      "lat": -1.231,
+      "lng": 36.865
+    },
+    {
+      "w": "Zimmerman",
+      "s": "Roysambu",
+      "lat": -1.204,
+      "lng": 36.881
+    },
+    {
+      "w": "Babandogo",
+      "s": "Ruaraka",
+      "lat": -1.243,
+      "lng": 36.879
+    },
+    {
+      "w": "Korogocho",
+      "s": "Ruaraka",
+      "lat": -1.252,
+      "lng": 36.891
+    },
+    {
+      "w": "Lucky Summer",
+      "s": "Ruaraka",
+      "lat": -1.239,
+      "lng": 36.9
+    },
+    {
+      "w": "Mathare North",
+      "s": "Ruaraka",
+      "lat": -1.254,
+      "lng": 36.871
+    },
+    {
+      "w": "Utalii",
+      "s": "Ruaraka",
+      "lat": -1.254,
+      "lng": 36.865
+    },
+    {
+      "w": "Landimawe",
+      "s": "Starehe",
+      "lat": -1.302,
+      "lng": 36.839
+    },
+    {
+      "w": "Nairobi Central",
+      "s": "Starehe",
+      "lat": -1.285,
+      "lng": 36.827
+    },
+    {
+      "w": "Nairobi South",
+      "s": "Starehe",
+      "lat": -1.319,
+      "lng": 36.85
+    },
+    {
+      "w": "Ngara Ward",
+      "s": "Starehe",
+      "lat": -1.274,
+      "lng": 36.825
+    },
+    {
+      "w": "Pangani",
+      "s": "Starehe",
+      "lat": -1.272,
+      "lng": 36.84
+    },
+    {
+      "w": "Ziwani/Kariokor",
+      "s": "Starehe",
+      "lat": -1.282,
+      "lng": 36.839
+    },
+    {
+      "w": "Kangemi",
+      "s": "Westlands",
+      "lat": -1.269,
+      "lng": 36.754
+    },
+    {
+      "w": "Karura",
+      "s": "Westlands",
+      "lat": -1.232,
+      "lng": 36.8
+    },
+    {
+      "w": "Kitisuru",
+      "s": "Westlands",
+      "lat": -1.246,
+      "lng": 36.759
+    },
+    {
+      "w": "Mountain View",
+      "s": "Westlands",
+      "lat": -1.271,
+      "lng": 36.737
+    },
+    {
+      "w": "Parklands/Highridge",
+      "s": "Westlands",
+      "lat": -1.26,
+      "lng": 36.801
+    }
+  ]
+}

@@ -8,6 +8,13 @@ const User = require('./models/User');
 const Property = require('./models/Property');
 const HistoryLog = require('./models/HistoryLog');
 const { computeFingerprint, buildOfficialDeedSvg } = require('./utils/deedCertificate');
+const {
+    normalizeWardName,
+    resolveKenyaCoordinates,
+    resolveDefaultPropertyImage
+} = require('./utils/kenyaLocations');
+
+const shouldReset = process.argv.includes('--reset');
 
 const upsertUser = async ({ name, email, password, role }) => {
     const salt = await bcrypt.genSalt(10);
@@ -15,7 +22,16 @@ const upsertUser = async ({ name, email, password, role }) => {
 
     return User.findOneAndUpdate(
         { email: email.toLowerCase() },
-        { name, email: email.toLowerCase(), password: hashedPassword, role },
+        {
+            name,
+            email: email.toLowerCase(),
+            password: hashedPassword,
+            role,
+            savedProperties: [],
+            failedLoginAttempts: 0,
+            isLocked: false,
+            lockedAt: null
+        },
         { upsert: true, returnDocument: 'after' }
     );
 };
@@ -30,47 +46,61 @@ const seedDatabase = async () => {
         await mongoose.connect(process.env.MONGO_URI);
         console.log('Connected successfully.');
 
+        if (shouldReset) {
+            console.log('\n[--reset] Clearing legacy properties, history logs, and non-Registrar test accounts...');
+            const [deletedProps, deletedLogs, deletedUsers] = await Promise.all([
+                Property.deleteMany({}),
+                HistoryLog.deleteMany({}),
+                User.deleteMany({ role: { $ne: 'Registrar' } })
+            ]);
+            await User.updateMany({ role: 'Registrar' }, { $set: { savedProperties: [] } });
+            console.log(
+                `Removed ${deletedProps.deletedCount} properties, ${deletedLogs.deletedCount} history logs, and ${deletedUsers.deletedCount} non-Registrar users.`
+            );
+        }
+
         const adminPassword = process.env.SEED_ADMIN_PASSWORD || '@AdminReg001';
         const registrar = await upsertUser({
-            name: 'Chief Registrar',
+            name: 'Tony B. Okwaro',
             email: 'admin@landguard.com',
             password: adminPassword,
             role: 'Registrar'
         });
 
         const seller = await upsertUser({
-            name: 'Wanjiku Mwangi',
-            email: 'seller@landguard.com',
+            name: 'Grace Wanjiku',
+            email: 'grace.wanjiku@landguard.co.ke',
             password: 'Seller@2026',
             role: 'Seller'
         });
 
         const buyer = await upsertUser({
             name: 'David Ochieng',
-            email: 'buyer@landguard.com',
+            email: 'david.ochieng@landguard.co.ke',
             password: 'Buyer@2026',
             role: 'Buyer'
         });
 
         const sampleProperties = [
             {
-                titleNumber: 'LR-10421/NBO',
+                titleNumber: 'LR-047/NBO/00001',
+                countyCode: '047',
+                registrySequence: 1,
                 locationWard: 'Kilimani',
                 county: 'Nairobi',
                 landUse: 'Residential',
                 tenureType: 'Leasehold',
                 leaseTermYears: 99,
-                deedPlanNumber: 'DP-NBO-10421',
-                ownerIdNumber: 'KE-ID-28491022',
+                deedPlanNumber: 'DP-047-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
                 encumbrances: 'NIL — No registered encumbrances',
-                certificateNumber: 'LG-CERT-2026-10421A',
+                certificateNumber: 'LG-047-2026-00001',
                 issuedByRegistrar: false,
-                coordinates: { lat: -1.2896, lng: 36.7875 },
-                coverImage: '/properties/kilimani.jpg',
-                propertyImages: ['/properties/kilimani.jpg'],
+                isListedForSale: true,
+                coordinates: { lat: -1.283, lng: 36.787 },
                 sizeAcres: 0.5,
                 listingPrice: 22500000,
-                additionalNotes: 'Prime serviced parcel off Argwings Kodhek Road with perimeter wall and borehole access.',
+                additionalNotes: 'Prime serviced parcel off Argwings Kodhek Road with perimeter wall, borehole connection, and tarmac access.',
                 status: 'Verified',
                 verifiedBy: registrar._id,
                 verifiedAt: new Date('2026-04-12T09:30:00Z'),
@@ -82,7 +112,7 @@ const seedDatabase = async () => {
                         transferDate: new Date('2012-06-18'),
                         previousOwner: 'Republic of Kenya',
                         newOwner: 'Kariuki Holdings Ltd',
-                        verifiedBy: 'Nairobi Lands Registry',
+                        verifiedBy: 'Nairobi County Land Registry',
                         notes: 'Original 99-year leasehold grant issued.'
                     },
                     {
@@ -98,28 +128,29 @@ const seedDatabase = async () => {
                         transferDate: new Date('2026-04-12'),
                         previousOwner: seller.name,
                         newOwner: seller.name,
-                        verifiedBy: 'Chief Registrar',
-                        notes: 'Digital deed matched against Ministry registry.'
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Digital deed verified against Nairobi County Registry.'
                     }
                 ]
             },
             {
-                titleNumber: 'LR-20884/KRN',
+                titleNumber: 'LR-047/NBO/00002',
+                countyCode: '047',
+                registrySequence: 2,
                 locationWard: 'Karen',
                 county: 'Nairobi',
                 landUse: 'Residential',
                 tenureType: 'Freehold',
-                deedPlanNumber: 'DP-KRN-20884',
-                ownerIdNumber: 'KE-ID-28491022',
+                deedPlanNumber: 'DP-047-2026-00002',
+                ownerIdNumber: 'KE-ID-31849201',
                 encumbrances: 'NIL — No registered encumbrances',
-                certificateNumber: 'LG-CERT-2026-20884B',
-                issuedByRegistrar: true,
-                coordinates: { lat: -1.3192, lng: 36.7069 },
-                coverImage: '/properties/karen.jpg',
-                propertyImages: ['/properties/karen.jpg'],
+                certificateNumber: 'LG-047-2026-00002',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -1.343, lng: 36.719 },
                 sizeAcres: 1.0,
                 listingPrice: 36500000,
-                additionalNotes: 'Mature trees, red soil, gated community access near Karen Hardy.',
+                additionalNotes: 'Mature indigenous trees, red volcanic soil, and gated residential enclave near Hardy Shopping Centre.',
                 status: 'Verified',
                 verifiedBy: registrar._id,
                 verifiedAt: new Date('2026-04-15T11:15:00Z'),
@@ -131,37 +162,38 @@ const seedDatabase = async () => {
                         transferDate: new Date('2015-08-21'),
                         previousOwner: 'Karen Estates Ltd',
                         newOwner: seller.name,
-                        verifiedBy: 'Nairobi Lands Registry',
+                        verifiedBy: 'Nairobi County Land Registry',
                         notes: 'Freehold subdivision title deed issued.'
                     },
                     {
-                        eventType: 'Issued',
+                        eventType: 'Verified',
                         transferDate: new Date('2026-04-15'),
-                        previousOwner: 'Republic of Kenya — Chief Land Registrar',
+                        previousOwner: seller.name,
                         newOwner: seller.name,
-                        verifiedBy: 'Chief Registrar',
-                        notes: 'Official Title Deed LG-CERT-2026-20884B issued and sealed.'
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Karen parcel beacons and freehold title verified & sealed.'
                     }
                 ]
             },
             {
-                titleNumber: 'LR-30912/WST',
-                locationWard: 'Westlands',
+                titleNumber: 'LR-047/NBO/00003',
+                countyCode: '047',
+                registrySequence: 3,
+                locationWard: 'Parklands/Highridge',
                 county: 'Nairobi',
                 landUse: 'Commercial',
                 tenureType: 'Leasehold',
                 leaseTermYears: 99,
-                deedPlanNumber: 'DP-WST-30912',
-                ownerIdNumber: 'KE-ID-28491022',
+                deedPlanNumber: 'DP-047-2026-00003',
+                ownerIdNumber: 'KE-ID-31849201',
                 encumbrances: 'NIL — No registered encumbrances',
-                certificateNumber: 'LG-CERT-2026-30912C',
+                certificateNumber: 'LG-047-2026-00003',
                 issuedByRegistrar: false,
-                coordinates: { lat: -1.2673, lng: 36.8114 },
-                coverImage: '/properties/westlands.jpg',
-                propertyImages: ['/properties/westlands.jpg'],
+                isListedForSale: true,
+                coordinates: { lat: -1.26, lng: 36.801 },
                 sizeAcres: 0.25,
-                listingPrice: 14000000,
-                additionalNotes: 'Zoned for high-rise mixed commercial development with dual road frontage.',
+                listingPrice: 16500000,
+                additionalNotes: 'Zoned for mixed commercial development along Parklands / Westlands corridor with dual road frontage.',
                 status: 'Verified',
                 verifiedBy: registrar._id,
                 verifiedAt: new Date('2026-04-18T14:20:00Z'),
@@ -181,28 +213,29 @@ const seedDatabase = async () => {
                         transferDate: new Date('2026-04-18'),
                         previousOwner: seller.name,
                         newOwner: seller.name,
-                        verifiedBy: 'Chief Registrar',
-                        notes: 'Commercial zoning & deed validated.'
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Commercial zoning & leasehold deed validated.'
                     }
                 ]
             },
             {
-                titleNumber: 'KBU-7741/RIR',
-                locationWard: 'Ruiru',
+                titleNumber: 'LR-022/KBU/00001',
+                countyCode: '022',
+                registrySequence: 1,
+                locationWard: 'Kahawa Wendani',
                 county: 'Kiambu',
                 landUse: 'Mixed-Use',
                 tenureType: 'Freehold',
-                deedPlanNumber: 'DP-KBU-7741',
-                ownerIdNumber: 'KE-ID-28491022',
+                deedPlanNumber: 'DP-022-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
                 encumbrances: 'NIL — No registered encumbrances',
-                certificateNumber: 'LG-CERT-2026-7741D',
+                certificateNumber: 'LG-022-2026-00001',
                 issuedByRegistrar: false,
-                coordinates: { lat: -1.1489, lng: 36.9606 },
-                coverImage: '/properties/ruiru.jpg',
-                propertyImages: ['/properties/ruiru.jpg'],
+                isListedForSale: true,
+                coordinates: { lat: -1.197, lng: 36.928 },
                 sizeAcres: 0.5,
-                listingPrice: 4900000,
-                additionalNotes: 'Corner plot 800m off Thika Superhighway, ready for immediate development.',
+                listingPrice: 6800000,
+                additionalNotes: 'Corner mixed-use plot 600m off Thika Superhighway with county sewer line & metered water.',
                 status: 'Verified',
                 verifiedBy: registrar._id,
                 verifiedAt: new Date('2026-04-20T10:00:00Z'),
@@ -214,31 +247,34 @@ const seedDatabase = async () => {
                         transferDate: new Date('2026-04-20'),
                         previousOwner: seller.name,
                         newOwner: seller.name,
-                        verifiedBy: 'Chief Registrar',
-                        notes: 'Kiambu registry records confirmed.'
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Kiambu County Registry records confirmed and sealed.'
                     }
                 ]
             },
             {
-                titleNumber: 'MKS-5519/SYK',
-                locationWard: 'Syokimau',
+                titleNumber: 'LR-016/MKS/00001',
+                countyCode: '016',
+                registrySequence: 1,
+                locationWard: 'Syokimau-Mulolongo',
                 county: 'Machakos',
                 landUse: 'Residential',
                 tenureType: 'Freehold',
-                deedPlanNumber: 'DP-MKS-5519',
-                ownerIdNumber: 'KE-ID-28491022',
+                deedPlanNumber: 'DP-016-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
                 encumbrances: 'NIL — No registered encumbrances',
-                coordinates: { lat: -1.3578, lng: 36.9258 },
-                coverImage: '/properties/syokimau.jpg',
-                propertyImages: ['/properties/syokimau.jpg'],
+                certificateNumber: '',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -1.365, lng: 36.937 },
                 sizeAcres: 0.25,
-                listingPrice: 3100000,
-                additionalNotes: 'Quarter-acre plot near Mombasa Road SGR terminus.',
+                listingPrice: 3200000,
+                additionalNotes: 'Quarter-acre residential plot near Syokimau SGR terminus awaiting Chief Registrar verification.',
                 status: 'Pending',
                 logs: [
                     {
                         eventType: 'Submitted',
-                        transferDate: new Date('2026-04-25'),
+                        transferDate: new Date('2026-05-02'),
                         previousOwner: 'Registry Filing',
                         newOwner: seller.name,
                         verifiedBy: 'Pending Registrar Review',
@@ -247,54 +283,194 @@ const seedDatabase = async () => {
                 ]
             },
             {
-                titleNumber: 'LR-99031/MSA',
-                locationWard: 'Mombasa Rd',
-                county: 'Nairobi',
+                titleNumber: 'LR-001/MSA/00001',
+                countyCode: '001',
+                registrySequence: 1,
+                locationWard: 'Bamburi',
+                county: 'Mombasa',
+                landUse: 'Residential',
+                tenureType: 'Freehold',
+                deedPlanNumber: 'DP-001-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
+                encumbrances: 'NIL — No registered encumbrances',
+                certificateNumber: 'LG-001-2026-00001',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -3.976, lng: 39.711 },
+                sizeAcres: 0.5,
+                listingPrice: 18500000,
+                additionalNotes: 'Serviced coral-walled coastal residential parcel in Bamburi, Kisauni with beacon survey confirmed.',
+                status: 'Verified',
+                verifiedBy: registrar._id,
+                verifiedAt: new Date('2026-05-04T10:15:00Z'),
+                issuedAt: new Date('2026-05-04T10:15:00Z'),
+                reviewedAt: new Date('2026-05-04T10:15:00Z'),
+                logs: [
+                    {
+                        eventType: 'Historical',
+                        transferDate: new Date('2016-09-12'),
+                        previousOwner: 'Coastal Freehold Estates Ltd',
+                        newOwner: seller.name,
+                        verifiedBy: 'Mombasa County Registry',
+                        notes: 'Freehold residential grant registered cleanly.'
+                    },
+                    {
+                        eventType: 'Verified',
+                        transferDate: new Date('2026-05-04'),
+                        previousOwner: seller.name,
+                        newOwner: seller.name,
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Verified against Mombasa County Registry records and sealed.'
+                    }
+                ]
+            },
+            {
+                titleNumber: 'LR-002/KWL/00001',
+                countyCode: '002',
+                registrySequence: 1,
+                locationWard: 'Ukunda',
+                county: 'Kwale',
                 landUse: 'Commercial',
                 tenureType: 'Leasehold',
                 leaseTermYears: 99,
-                deedPlanNumber: 'DP-MSA-99031',
-                ownerIdNumber: 'KE-ID-28491022',
-                encumbrances: 'Pending stamp duty clearance',
-                coordinates: { lat: -1.3358, lng: 36.8856 },
-                coverImage: '/properties/mombasa-rd.jpg',
-                propertyImages: ['/properties/mombasa-rd.jpg'],
-                sizeAcres: 0.5,
-                listingPrice: 32000000,
-                additionalNotes: 'Industrial corridor parcel.',
-                status: 'Rejected',
+                deedPlanNumber: 'DP-002-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
+                encumbrances: 'NIL — No registered encumbrances',
+                certificateNumber: 'LG-002-2026-00001',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -4.312, lng: 39.558 },
+                sizeAcres: 0.75,
+                listingPrice: 14500000,
+                additionalNotes: 'Commercial hospitality parcel along Diani–Ukunda corridor with NEMA & county access clearance.',
+                status: 'Verified',
                 verifiedBy: registrar._id,
-                reviewedAt: new Date('2026-04-22T16:10:00Z'),
-                rejectionCategory: 'Missing Official Registrar Seal / Stamp',
-                rejectionReason: 'Uploaded deed scan is missing the official Registrar seal and stamp duty endorsement.',
+                verifiedAt: new Date('2026-05-06T09:00:00Z'),
+                issuedAt: new Date('2026-05-06T09:00:00Z'),
+                reviewedAt: new Date('2026-05-06T09:00:00Z'),
                 logs: [
                     {
-                        eventType: 'Submitted',
-                        transferDate: new Date('2026-04-21'),
-                        previousOwner: 'Registry Filing',
-                        newOwner: seller.name,
-                        verifiedBy: 'Seller Portal',
-                        notes: 'Initial deed submission.'
-                    },
-                    {
-                        eventType: 'Rejected',
-                        transferDate: new Date('2026-04-22'),
+                        eventType: 'Verified',
+                        transferDate: new Date('2026-05-06'),
                         previousOwner: seller.name,
                         newOwner: seller.name,
-                        verifiedBy: 'Chief Registrar',
-                        notes: 'Uploaded deed scan is missing the official Registrar seal and stamp duty endorsement.'
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Kwale County coastal leasehold verified and sealed.'
+                    }
+                ]
+            },
+            {
+                titleNumber: 'LR-032/NKR/00001',
+                countyCode: '032',
+                registrySequence: 1,
+                locationWard: 'Lake View',
+                county: 'Nakuru',
+                landUse: 'Agricultural',
+                tenureType: 'Freehold',
+                deedPlanNumber: 'DP-032-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
+                encumbrances: 'NIL — No registered encumbrances',
+                certificateNumber: 'LG-032-2026-00001',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -0.745, lng: 36.449 },
+                sizeAcres: 2.0,
+                listingPrice: 9200000,
+                additionalNotes: 'Fertile Naivasha agricultural holding in Lake View ward with piped irrigation & survey beacons.',
+                status: 'Verified',
+                verifiedBy: registrar._id,
+                verifiedAt: new Date('2026-05-08T11:30:00Z'),
+                issuedAt: new Date('2026-05-08T11:30:00Z'),
+                reviewedAt: new Date('2026-05-08T11:30:00Z'),
+                logs: [
+                    {
+                        eventType: 'Verified',
+                        transferDate: new Date('2026-05-08'),
+                        previousOwner: seller.name,
+                        newOwner: seller.name,
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Nakuru Land Registry freehold title verified.'
+                    }
+                ]
+            },
+            {
+                titleNumber: 'LR-042/KSM/00001',
+                countyCode: '042',
+                registrySequence: 1,
+                locationWard: 'Market Milimani',
+                county: 'Kisumu',
+                landUse: 'Residential',
+                tenureType: 'Freehold',
+                deedPlanNumber: 'DP-042-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
+                encumbrances: 'NIL — No registered encumbrances',
+                certificateNumber: 'LG-042-2026-00001',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -0.11, lng: 34.756 },
+                sizeAcres: 0.5,
+                listingPrice: 7500000,
+                additionalNotes: 'Prime lakeside residential parcel in Market Milimani, Kisumu Central with electricity and murram road frontage.',
+                status: 'Verified',
+                verifiedBy: registrar._id,
+                verifiedAt: new Date('2026-05-12T10:00:00Z'),
+                issuedAt: new Date('2026-05-12T10:00:00Z'),
+                reviewedAt: new Date('2026-05-12T10:00:00Z'),
+                logs: [
+                    {
+                        eventType: 'Verified',
+                        transferDate: new Date('2026-05-12'),
+                        previousOwner: seller.name,
+                        newOwner: seller.name,
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Kisumu Land Registry parcel verified and sealed.'
+                    }
+                ]
+            },
+            {
+                titleNumber: 'LR-043/HMB/00001',
+                countyCode: '043',
+                registrySequence: 1,
+                locationWard: 'Homa Bay Central',
+                county: 'Homa Bay',
+                landUse: 'Residential',
+                tenureType: 'Freehold',
+                deedPlanNumber: 'DP-043-2026-00001',
+                ownerIdNumber: 'KE-ID-31849201',
+                encumbrances: 'NIL — No registered encumbrances',
+                certificateNumber: 'LG-043-2026-00001',
+                issuedByRegistrar: false,
+                isListedForSale: true,
+                coordinates: { lat: -0.591, lng: 34.485 },
+                sizeAcres: 0.5,
+                listingPrice: 2800000,
+                additionalNotes: 'Clean half-acre residential parcel in Homa Bay Central with gentle lake-breeze elevation and surveyed boundaries.',
+                status: 'Verified',
+                verifiedBy: registrar._id,
+                verifiedAt: new Date('2026-05-14T15:40:00Z'),
+                issuedAt: new Date('2026-05-14T15:40:00Z'),
+                reviewedAt: new Date('2026-05-14T15:40:00Z'),
+                logs: [
+                    {
+                        eventType: 'Verified',
+                        transferDate: new Date('2026-05-14'),
+                        previousOwner: seller.name,
+                        newOwner: seller.name,
+                        verifiedBy: `Chief Registrar ${registrar.name}`,
+                        notes: 'Homa Bay County Registry parcel verified and sealed.'
                     }
                 ]
             }
         ];
 
         for (const item of sampleProperties) {
+            const cleanWard = normalizeWardName(item.locationWard, item.county);
             const deedFingerprint = computeFingerprint(`${item.titleNumber}|${item.deedPlanNumber}|${seller.name}`);
             const deedSvg = buildOfficialDeedSvg({
                 titleNumber: item.titleNumber,
                 certificateNumber: item.certificateNumber || 'PENDING-SEAL',
                 county: item.county,
-                locationWard: item.locationWard,
+                locationWard: cleanWard,
                 tenureType: item.tenureType,
                 leaseTermYears: item.leaseTermYears,
                 landUse: item.landUse,
@@ -310,30 +486,40 @@ const seedDatabase = async () => {
                 coordinates: item.coordinates
             });
 
+            const resolvedSeedImage = resolveDefaultPropertyImage({
+                ...item,
+                locationWard: cleanWard
+            });
             const existing = await Property.findOne({ titleNumber: item.titleNumber });
             if (existing) {
+                const existingImgs = Array.isArray(existing.propertyImages) ? existing.propertyImages : [];
+                const hasCustomUpload = Boolean(
+                    (existing.coverImage && existing.coverImage.startsWith('data:image/')) ||
+                    existingImgs.some((src) => typeof src === 'string' && src.startsWith('data:image/'))
+                );
                 await Property.updateOne(
                     { _id: existing._id },
                     {
                         $set: {
+                            locationWard: cleanWard,
+                            county: item.county,
+                            countyCode: item.countyCode,
+                            registrySequence: item.registrySequence,
                             tenureType: item.tenureType,
                             leaseTermYears: item.leaseTermYears || null,
                             deedPlanNumber: item.deedPlanNumber,
                             registeredOwnerName: existing.registeredOwnerName || seller.name,
                             ownerIdNumber: item.ownerIdNumber,
                             encumbrances: item.encumbrances,
-                            coordinates: existing.coordinates?.lat != null ? existing.coordinates : item.coordinates,
-                            coverImage: existing.coverImage || item.coverImage,
-                            propertyImages: (existing.propertyImages && existing.propertyImages.length > 0)
-                                ? existing.propertyImages
-                                : item.propertyImages,
+                            coordinates: item.coordinates,
+                            coverImage: hasCustomUpload ? (existing.coverImage || resolvedSeedImage) : resolvedSeedImage,
+                            propertyImages: hasCustomUpload ? existingImgs : [resolvedSeedImage],
                             certificateNumber: existing.certificateNumber || item.certificateNumber || '',
                             deedFingerprint: existing.deedFingerprint || deedFingerprint,
                             issuedAt: existing.issuedAt || item.issuedAt,
                             issuedByRegistrar: existing.issuedByRegistrar || Boolean(item.issuedByRegistrar),
                             deedDocument: existing.deedDocument || deedSvg,
-                            deedFileName: existing.deedFileName || `${item.titleNumber.replace('/', '-')}-deed.svg`,
-                            rejectionCategory: existing.rejectionCategory || item.rejectionCategory || '',
+                            deedFileName: existing.deedFileName || `${item.titleNumber.replace(/\//g, '-')}-deed.svg`,
                             deedMimeType: existing.deedMimeType || 'image/svg+xml'
                         }
                     }
@@ -344,7 +530,9 @@ const seedDatabase = async () => {
 
             const created = await Property.create({
                 titleNumber: item.titleNumber,
-                locationWard: item.locationWard,
+                countyCode: item.countyCode,
+                registrySequence: item.registrySequence,
+                locationWard: cleanWard,
                 county: item.county,
                 landUse: item.landUse,
                 tenureType: item.tenureType,
@@ -354,11 +542,12 @@ const seedDatabase = async () => {
                 ownerIdNumber: item.ownerIdNumber,
                 encumbrances: item.encumbrances,
                 coordinates: item.coordinates,
-                coverImage: item.coverImage,
-                propertyImages: item.propertyImages,
+                coverImage: resolvedSeedImage,
+                propertyImages: [resolvedSeedImage],
                 certificateNumber: item.certificateNumber || '',
                 deedFingerprint,
                 issuedByRegistrar: Boolean(item.issuedByRegistrar),
+                isListedForSale: item.isListedForSale !== undefined ? Boolean(item.isListedForSale) : true,
                 issuedAt: item.issuedAt,
                 sizeAcres: item.sizeAcres,
                 listingPrice: item.listingPrice,
@@ -366,13 +555,13 @@ const seedDatabase = async () => {
                 currentOwnerID: seller._id,
                 status: item.status,
                 deedDocument: deedSvg,
-                deedFileName: `${item.titleNumber.replace('/', '-')}-deed.svg`,
+                deedFileName: `${item.titleNumber.replace(/\//g, '-')}-deed.svg`,
                 deedMimeType: 'image/svg+xml',
                 verifiedBy: item.verifiedBy,
                 verifiedAt: item.verifiedAt,
                 reviewedAt: item.reviewedAt,
-                rejectionCategory: item.rejectionCategory || '',
-                rejectionReason: item.rejectionReason || ''
+                rejectionCategory: '',
+                rejectionReason: ''
             });
 
             for (const log of item.logs) {
@@ -381,8 +570,48 @@ const seedDatabase = async () => {
                     ...log
                 });
             }
-            console.log(`Seeded property: ${item.titleNumber} (${item.status})`);
+            console.log(`Seeded property: ${item.titleNumber} — ${cleanWard}, ${item.county} (${item.status})`);
         }
+
+        // Normalize any remaining records if run without --reset
+        const remainingProps = await Property.find({})
+            .select('_id titleNumber locationWard county landUse coverImage propertyImages coordinates')
+            .lean();
+        let normalizedCount = 0;
+        for (const doc of remainingProps) {
+            const resolvedGeo = resolveKenyaCoordinates(doc.locationWard, doc.county);
+            const nextCounty = doc.county || resolvedGeo.county || 'Nairobi';
+            const nextWard = normalizeWardName(doc.locationWard, nextCounty);
+            const imgs = Array.isArray(doc.propertyImages) ? doc.propertyImages : [];
+            const hasUnsplash = Boolean(doc.coverImage && doc.coverImage.includes('images.unsplash.com'));
+            const hasCustom = Boolean(
+                (doc.coverImage && doc.coverImage.startsWith('data:image/')) ||
+                imgs.some((src) => typeof src === 'string' && src.startsWith('data:image/'))
+            );
+            const nextImg = resolveDefaultPropertyImage({
+                titleNumber: doc.titleNumber,
+                locationWard: nextWard,
+                county: nextCounty,
+                landUse: doc.landUse || 'Residential'
+            });
+
+            const patch = {};
+            if (nextWard && nextWard !== doc.locationWard) patch.locationWard = nextWard;
+            if (!doc.county) patch.county = nextCounty;
+            if (!doc.coordinates || doc.coordinates.lat == null) {
+                patch.coordinates = { lat: resolvedGeo.lat, lng: resolvedGeo.lng };
+            }
+            if (!hasCustom && !hasUnsplash) {
+                patch.coverImage = nextImg;
+                patch.propertyImages = [nextImg];
+            }
+
+            if (Object.keys(patch).length > 0) {
+                await Property.updateOne({ _id: doc._id }, { $set: patch });
+                normalizedCount += 1;
+            }
+        }
+        console.log(`Normalized metadata & images across ${normalizedCount} properties.`);
 
         console.log('\nSeed complete!');
         console.log(`Registrar: ${registrar.email} / ${adminPassword}`);

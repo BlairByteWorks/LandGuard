@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
+import SessionLockModal from './components/SessionLockModal';
 
 import LandingPage from './pages/LandingPage';
 import LoginRegisterPage from './pages/LoginRegisterPage';
@@ -25,6 +26,7 @@ function App() {
             <ToastProvider>
                 <BrowserRouter>
                     <ScrollToTop />
+                    <SessionLockModal />
                     <Routes>
                         {/* Pure Public Pages */}
                         <Route path="/" element={<LandingPage />} />

@@ -11,7 +11,10 @@ const UserSchema = new mongoose.Schema({
         default: []
     },
     resetPasswordToken: { type: String },
-    resetPasswordExpires: { type: Date }
+    resetPasswordExpires: { type: Date },
+    failedLoginAttempts: { type: Number, default: 0 },
+    isLocked: { type: Boolean, default: false },
+    lockedAt: { type: Date, default: null }
 }, { timestamps: true });
 
 UserSchema.post('init', function (doc) {
@@ -20,6 +23,12 @@ UserSchema.post('init', function (doc) {
     }
     if (!doc.savedProperties) {
         doc.savedProperties = [];
+    }
+    if (typeof doc.failedLoginAttempts !== 'number') {
+        doc.failedLoginAttempts = 0;
+    }
+    if (typeof doc.isLocked !== 'boolean') {
+        doc.isLocked = false;
     }
 });
 

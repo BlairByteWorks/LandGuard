@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Image as ImageIcon, ChevronLeft, ChevronRight, X, Maximize2 } from 'lucide-react';
+import { UNSPLASH_PROPERTY_IMAGES } from '../utils/kenyaLocations';
 
-export default function PropertyImageGallery({ images = [], title = 'Property Visuals' }) {
+const GALLERY_FALLBACK = UNSPLASH_PROPERTY_IMAGES.residential[0];
+
+export default function PropertyImageGallery({ images = [], title = 'Property Visuals', fallbackSrc = GALLERY_FALLBACK }) {
     const validImages = Array.isArray(images) ? images.filter(Boolean) : [];
     const [activeIndex, setActiveIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -33,6 +36,11 @@ export default function PropertyImageGallery({ images = [], title = 'Property Vi
                     src={activeSrc}
                     alt={`${title} view ${safeIndex + 1}`}
                     onClick={() => setLightboxOpen(true)}
+                    onError={(e) => {
+                        if (e.currentTarget.dataset.fallback) return;
+                        e.currentTarget.dataset.fallback = '1';
+                        e.currentTarget.src = fallbackSrc || GALLERY_FALLBACK;
+                    }}
                     className="w-full h-full object-cover cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]"
                 />
 
@@ -108,6 +116,11 @@ export default function PropertyImageGallery({ images = [], title = 'Property Vi
                     <img
                         src={activeSrc}
                         alt={`${title} enlarged`}
+                        onError={(e) => {
+                            if (e.currentTarget.dataset.fallback) return;
+                            e.currentTarget.dataset.fallback = '1';
+                            e.currentTarget.src = fallbackSrc || GALLERY_FALLBACK;
+                        }}
                         className="max-h-[86vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
                     />
 

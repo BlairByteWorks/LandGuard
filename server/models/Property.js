@@ -4,6 +4,8 @@ const PropertySchema = new mongoose.Schema({
     titleNumber: { type: String, required: true, unique: true, trim: true },
     locationWard: { type: String, required: true, trim: true },
     county: { type: String, default: 'Nairobi', trim: true },
+    countyCode: { type: String, default: '', trim: true },
+    registrySequence: { type: Number, default: null },
     landUse: {
         type: String,
         enum: ['Residential', 'Commercial', 'Agricultural', 'Mixed-Use'],
@@ -45,6 +47,7 @@ const PropertySchema = new mongoose.Schema({
     deedFingerprint: { type: String, default: '' },
     certificateNumber: { type: String, default: '', trim: true },
     issuedByRegistrar: { type: Boolean, default: false },
+    isListedForSale: { type: Boolean, default: true },
     issuedAt: { type: Date },
     verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     verifiedAt: { type: Date },
@@ -56,5 +59,6 @@ const PropertySchema = new mongoose.Schema({
 PropertySchema.index({ status: 1 });
 PropertySchema.index({ currentOwnerID: 1 });
 PropertySchema.index({ locationWard: 1 });
+PropertySchema.index({ county: 1, registrySequence: -1 });
 
 module.exports = mongoose.model('Property', PropertySchema);

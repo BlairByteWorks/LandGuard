@@ -1,22 +1,52 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, UserCircle, LogOut, LayoutDashboard, Landmark, SearchCheck } from 'lucide-react';
+import {
+    Menu,
+    X,
+    ChevronDown,
+    HelpCircle,
+    LogOut,
+    LayoutDashboard,
+    Landmark,
+    SearchCheck,
+} from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import BrandLogo from './BrandLogo';
 
 const getDashboardInfo = (role) => {
-    if (role === 'Seller') return { to: '/seller', label: 'Seller Dashboard', icon: LayoutDashboard };
-    if (role === 'Registrar') return { to: '/registrar', label: 'Registrar Console', icon: Landmark };
-    return { to: '/buyer', label: 'Buyer Dashboard', icon: SearchCheck };
+    if (role === 'Seller') {
+        return { to: '/seller', label: 'Seller Dashboard', shortLabel: 'Seller Portal', icon: LayoutDashboard };
+    }
+    if (role === 'Registrar') {
+        return { to: '/registrar', label: 'Registrar Console', shortLabel: 'Registrar Console', icon: Landmark };
+    }
+    return { to: '/buyer', label: 'Buyer Dashboard', shortLabel: 'Buyer Portal', icon: SearchCheck };
+};
+
+const getUserInitials = (name, role) => {
+    const source = String(name || role || 'U').trim();
+    if (!source) return 'U';
+    const parts = source.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return source.slice(0, 2).toUpperCase();
+};
+
+const getRoleLabel = (role) => {
+    if (role === 'Registrar') return 'Chief Land Registrar';
+    return role || 'Member';
 };
 
 const VALID_NAV_THEMES = new Set(['navy', 'alabaster', 'white']);
 
 export default function Navbar({ overlay = false }) {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     const [navTheme, setNavTheme] = useState('white');
     const [isAtTop, setIsAtTop] = useState(true);
     const headerRef = useRef(null);
+    const menuRef = useRef(null);
 
     const { isAuthenticated, user, logout } = useAuth();
     const navigate = useNavigate();
@@ -72,13 +102,39 @@ export default function Navbar({ overlay = false }) {
         };
     }, [location.pathname, overlay]);
 
+    useEffect(() => {
+        if (!menuOpen) return undefined;
+
+        const handleOutsideClick = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleOutsideClick);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleOutsideClick);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [menuOpen]);
+
     const handleLogout = () => {
         logout();
+        setMenuOpen(false);
         setMobileOpen(false);
         navigate('/');
     };
 
     const dashboard = user ? getDashboardInfo(user.role) : null;
+    const initials = user ? getUserInitials(user.name, user.role) : '';
+    const roleLabel = user ? getRoleLabel(user.role) : '';
     const isNavy = navTheme === 'navy';
 
     const headerPositionClass = overlay ? 'fixed top-0 inset-x-0 z-50' : 'sticky top-0 z-50';
@@ -118,8 +174,15 @@ export default function Navbar({ overlay = false }) {
             ref={headerRef}
             className={`no-print ${headerPositionClass} border-b transition-all duration-300 ease-out ${headerSurfaceClass}`}
         >
-            <div className="flex w-full items-center justify-between px-5 py-3.5 sm:px-8 lg:px-12">
-                <Link to="/" className="flex items-center" onClick={() => setMobileOpen(false)}>
+            <div className="flex w-full items-center justify-between px-5 py-3.5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-12">
+                <Link
+                    to="/"
+                    className="flex items-center md:justify-self-start"
+                    onClick={() => {
+                        setMobileOpen(false);
+                        setMenuOpen(false);
+                    }}
+                >
                     <BrandLogo
                         theme={isNavy ? 'dark' : 'light'}
                         transparentDark={isNavy}
@@ -127,60 +190,115 @@ export default function Navbar({ overlay = false }) {
                     />
                 </Link>
 
-                <nav className="hidden items-center gap-8 md:flex">
+                <nav className="hidden items-center gap-8 md:flex md:justify-self-center">
                     <NavLink to="/" end className={navLinkClass}>Home</NavLink>
                     <NavLink to="/about" className={navLinkClass}>About</NavLink>
                     <NavLink to="/help" className={navLinkClass}>Help Center</NavLink>
                     <NavLink to="/contact" className={navLinkClass}>Contact</NavLink>
                 </nav>
 
-                <div className="hidden items-center gap-3 md:flex">
+                <div className="hidden items-center justify-end gap-2.5 md:flex md:justify-self-end">
                     {isAuthenticated && user && dashboard ? (
                         <>
                             <Link
                                 to={dashboard.to}
-                                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black shadow-sm transition-colors ${
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold shadow-sm transition-all ${
                                     isNavy
-                                        ? 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
-                                        : 'bg-[#002147] text-white hover:bg-[#003366]'
+                                        ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                                        : 'border-[#e7e3da] bg-white/85 text-[#002147] hover:border-[#f0a800] hover:bg-white'
                                 }`}
                             >
-                                <dashboard.icon size={15} className="text-[#f0a800]" />
-                                {dashboard.label}
+                                <dashboard.icon size={14} className="text-[#f0a800]" />
+                                {dashboard.shortLabel}
                             </Link>
-                            <div
-                                className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 transition-colors ${
-                                    isNavy
-                                        ? 'border-white/15 bg-white/10 text-white'
-                                        : 'border-[#e7e3da] bg-white/75 text-[#002147]'
-                                }`}
-                            >
-                                <UserCircle size={18} className={isNavy ? 'text-[#f0a800]' : 'text-[#002147]'} />
-                                <span className="max-w-[130px] truncate text-sm font-bold">
-                                    {user.name}
-                                </span>
-                                <span
-                                    className={`rounded px-2 py-0.5 text-[10px] font-black uppercase ${
+
+                            <div className="relative" ref={menuRef}>
+                                <button
+                                    type="button"
+                                    onClick={() => setMenuOpen((prev) => !prev)}
+                                    aria-expanded={menuOpen}
+                                    aria-haspopup="menu"
+                                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-sm font-bold shadow-sm transition-all ${
                                         isNavy
-                                            ? 'bg-[#f0a800] text-[#002147]'
-                                            : 'bg-[#f0a800]/20 text-[#002147]'
+                                            ? 'border-white/20 bg-white/10 text-white hover:bg-white/15'
+                                            : 'border-[#e7e3da] bg-white/90 text-[#002147] hover:border-[#002147]/30'
                                     }`}
                                 >
-                                    {user.role}
-                                </span>
+                                    <span
+                                        className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black tracking-tight ${
+                                            isNavy
+                                                ? 'bg-[#f0a800] text-[#002147]'
+                                                : 'bg-[#002147] text-[#f0a800]'
+                                        }`}
+                                    >
+                                        {initials}
+                                    </span>
+                                    <span className="max-w-[130px] truncate">{user.name}</span>
+                                    <ChevronDown
+                                        size={15}
+                                        className={`transition-transform duration-200 ${menuOpen ? 'rotate-180' : ''}`}
+                                    />
+                                </button>
+
+                                {menuOpen && (
+                                    <div
+                                        role="menu"
+                                        className="absolute right-0 mt-2.5 w-64 rounded-2xl border border-[#e7e3da] bg-white p-2 text-left text-[#002147] shadow-xl ring-1 ring-[#002147]/5"
+                                    >
+                                        <div className="flex items-center gap-3 rounded-xl bg-[#f8f7f5] px-3 py-2.5">
+                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#002147] text-xs font-black text-[#f0a800]">
+                                                {initials}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-bold text-[#002147]">
+                                                    {user.name}
+                                                </p>
+                                                {user.email && (
+                                                    <p className="truncate text-[11px] text-[#6e6248]">
+                                                        {user.email}
+                                                    </p>
+                                                )}
+                                                <span className="mt-1 inline-block rounded bg-[#f0a800]/20 px-2 py-0.5 text-[10px] font-black tracking-wider text-[#002147] uppercase">
+                                                    {roleLabel}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-1.5 space-y-0.5">
+                                            <Link
+                                                to={dashboard.to}
+                                                role="menuitem"
+                                                onClick={() => setMenuOpen(false)}
+                                                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-[#002147] transition-colors hover:bg-[#f8f7f5]"
+                                            >
+                                                <dashboard.icon size={15} className="text-[#f0a800]" />
+                                                Open {dashboard.label}
+                                            </Link>
+                                            <Link
+                                                to="/help"
+                                                role="menuitem"
+                                                onClick={() => setMenuOpen(false)}
+                                                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-[#002147] transition-colors hover:bg-[#f8f7f5]"
+                                            >
+                                                <HelpCircle size={15} className="text-[#6e6248]" />
+                                                Help Center
+                                            </Link>
+                                        </div>
+
+                                        <div className="my-1.5 border-t border-[#e7e3da]" />
+
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={handleLogout}
+                                            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
+                                        >
+                                            <LogOut size={15} />
+                                            Sign Out
+                                        </button>
+                                    </div>
+                                )}
                             </div>
-                            <button
-                                type="button"
-                                onClick={handleLogout}
-                                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition-colors ${
-                                    isNavy
-                                        ? 'text-red-300 hover:bg-white/10 hover:text-red-200'
-                                        : 'text-red-600 hover:bg-red-50'
-                                }`}
-                            >
-                                <LogOut size={16} />
-                                Logout
-                            </button>
                         </>
                     ) : (
                         <>
@@ -242,19 +360,39 @@ export default function Navbar({ overlay = false }) {
                         {isAuthenticated && user && dashboard ? (
                             <>
                                 <div
-                                    className={`flex items-center justify-between rounded-lg px-3 py-2 ${
+                                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${
                                         isNavy ? 'bg-white/10' : 'bg-[#f8f7f5]'
                                     }`}
                                 >
-                                    <span className="text-sm font-bold">{user.name}</span>
                                     <span
-                                        className={`rounded px-2 py-0.5 text-[10px] font-black uppercase ${
+                                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-black ${
+                                            isNavy
+                                                ? 'bg-[#f0a800] text-[#002147]'
+                                                : 'bg-[#002147] text-[#f0a800]'
+                                        }`}
+                                    >
+                                        {initials}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-bold">{user.name}</p>
+                                        {user.email && (
+                                            <p
+                                                className={`truncate text-[11px] ${
+                                                    isNavy ? 'text-slate-300' : 'text-[#6e6248]'
+                                                }`}
+                                            >
+                                                {user.email}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <span
+                                        className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-black uppercase ${
                                             isNavy
                                                 ? 'bg-[#f0a800] text-[#002147]'
                                                 : 'bg-[#f0a800]/20 text-[#002147]'
                                         }`}
                                     >
-                                        {user.role}
+                                        {roleLabel}
                                     </span>
                                 </div>
                                 <Link
@@ -279,7 +417,7 @@ export default function Navbar({ overlay = false }) {
                                     }`}
                                 >
                                     <LogOut size={16} />
-                                    Logout
+                                    Sign Out
                                 </button>
                             </>
                         ) : (

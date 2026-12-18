@@ -12,14 +12,29 @@ const {
     buildOfficialDeedSvg
 } = require('../utils/deedCertificate');
 const {
+    KENYA_COUNTIES,
+    getCountyByName,
+    getCountiesByRegion,
+    getWardEntriesForCounty,
+    getSubCountiesForCounty,
+    normalizeWardName,
     isWithinKenyaBounds,
+    validateCoordinatesForCounty,
     resolveKenyaCoordinates,
+    resolveDefaultPropertyImage,
     sanitizePropertyImages
 } = require('../utils/kenyaLocations');
 
 const router = express.Router();
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
+
+const SELLER_LISTED_CLAUSE = {
+    $or: [
+        { isListedForSale: true },
+        { isListedForSale: { $exists: false }, issuedByRegistrar: { $ne: true } }
+    ]
+};
 
 const resolveCoordinatesPayload = (coords, locationWard, county) => {
     if (coords && isWithinKenyaBounds(coords.lat, coords.lng)) {
@@ -39,14 +54,40 @@ const mapPropertyListSummary = (doc, { exposeSensitiveId = false } = {}) => {
     if (!exposeSensitiveId && obj.ownerIdNumber) {
         obj.ownerIdNumber = maskOwnerIdNumber(obj.ownerIdNumber);
     }
+    if (!obj.county) {
+        obj.county = resolveKenyaCoordinates(obj.locationWard, obj.county).county || 'Nairobi';
+    }
+    if (!obj.landUse) {
+        obj.landUse = 'Residential';
+    }
     if (!obj.coordinates || !isWithinKenyaBounds(obj.coordinates.lat, obj.coordinates.lng)) {
         const resolved = resolveKenyaCoordinates(obj.locationWard, obj.county);
         obj.coordinates = { lat: resolved.lat, lng: resolved.lng };
     }
-    obj.propertyImages = Array.isArray(obj.propertyImages) ? obj.propertyImages : [];
-    obj.coverImage = obj.coverImage || obj.propertyImages[0] || '';
+    const existingImages = Array.isArray(obj.propertyImages) ? obj.propertyImages.filter(Boolean) : [];
+    const fallbackImg = resolveDefaultPropertyImage(obj);
+    obj.coverImage = obj.coverImage || existingImages[0] || fallbackImg;
+    obj.propertyImages = existingImages.length > 0 ? existingImages : [obj.coverImage];
+    obj.isListedForSale = obj.isListedForSale !== undefined ? Boolean(obj.isListedForSale) : !obj.issuedByRegistrar;
     delete obj.deedDocument;
     return obj;
+};
+
+const buildRegionOrCountyClause = (county, region) => {
+    if (county && String(county).trim()) {
+        return {
+            county: { $regex: new RegExp(`^${escapeRegex(String(county).trim())}$`, 'i') }
+        };
+    }
+    if (region && String(region).trim() && String(region).trim() !== 'All Kenya') {
+        const names = getCountiesByRegion(String(region).trim()).map(
+            (c) => new RegExp(`^${escapeRegex(c.name)}$`, 'i')
+        );
+        if (names.length > 0) {
+            return { county: { $in: names } };
+        }
+    }
+    return null;
 };
 
 // Public verified properties endpoint
@@ -55,6 +96,8 @@ router.get('/public', async (req, res) => {
         const {
             search = '',
             location = '',
+            county = '',
+            region = '',
             landUse = '',
             minPrice,
             maxPrice,
@@ -64,7 +107,11 @@ router.get('/public', async (req, res) => {
             limit = 50
         } = req.query;
 
-        const filter = { status: 'Verified' };
+        const andClauses = [SELLER_LISTED_CLAUSE];
+        const regionClause = buildRegionOrCountyClause(county, region);
+        if (regionClause) andClauses.push(regionClause);
+
+        const filter = { status: 'Verified', $and: andClauses };
 
         if (search && String(search).trim()) {
             const safePattern = new RegExp(escapeRegex(String(search).trim()), 'i');
@@ -123,6 +170,8 @@ router.get('/marketplace', authenticateToken, async (req, res) => {
             search = '',
             status = '',
             location = '',
+            county = '',
+            region = '',
             landUse = '',
             tenureType = '',
             minPrice,
@@ -133,6 +182,15 @@ router.get('/marketplace', authenticateToken, async (req, res) => {
 
         const allowedStatuses = ['Verified', 'Pending', 'Rejected'];
         const isRegistrar = req.user.role === 'Registrar';
+        const andClauses = [];
+        if (!isRegistrar) {
+            andClauses.push(SELLER_LISTED_CLAUSE);
+        }
+        const regionClause = buildRegionOrCountyClause(county, region);
+        if (regionClause) {
+            andClauses.push(regionClause);
+        }
+
         const filter = {
             status: !isRegistrar
                 ? 'Verified'
@@ -140,6 +198,9 @@ router.get('/marketplace', authenticateToken, async (req, res) => {
                     ? String(status)
                     : { $in: allowedStatuses })
         };
+        if (andClauses.length > 0) {
+            filter.$and = andClauses;
+        }
 
         if (search && String(search).trim()) {
             const safePattern = new RegExp(escapeRegex(String(search).trim()), 'i');
@@ -275,27 +336,50 @@ router.post('/saved/:id', authenticateToken, async (req, res) => {
     }
 });
 
-// Ward locations & baseline averages
+// Ward locations & 47-county nationwide statistics
 router.get('/locations', async (_req, res) => {
     try {
         const verifiedProps = await Property.find({ status: 'Verified' })
-            .select('locationWard sizeAcres listingPrice');
+            .select('locationWard county sizeAcres listingPrice');
 
         const wardStats = {};
         for (const [ward, avgRate] of Object.entries(KENYAN_WARD_BENCHMARKS)) {
+            const resolved = resolveKenyaCoordinates(ward, '');
             wardStats[ward] = {
                 location: ward,
+                county: resolved.county || '',
                 avgPricePerAcre: avgRate,
                 verifiedCount: 0
+            };
+        }
+
+        const countyStats = {};
+        for (const c of KENYA_COUNTIES) {
+            countyStats[c.name.toLowerCase()] = {
+                code: c.code,
+                name: c.name,
+                region: c.region,
+                capital: c.capital,
+                benchmarkPerAcre: c.benchmarkPerAcre,
+                avgPricePerAcre: c.benchmarkPerAcre,
+                verifiedCount: 0,
+                wards: c.wards,
+                wardsCount: getWardEntriesForCounty(c.name).length,
+                subCountiesCount: getSubCountiesForCounty(c.name).length
             };
         }
 
         for (const prop of verifiedProps) {
             const ward = prop.locationWard;
             const rate = prop.sizeAcres > 0 ? prop.listingPrice / prop.sizeAcres : 0;
+            const resolvedCounty = prop.county
+                ? String(prop.county).trim()
+                : resolveKenyaCoordinates(ward, '').county;
+
             if (!wardStats[ward]) {
                 wardStats[ward] = {
                     location: ward,
+                    county: resolvedCounty || '',
                     avgPricePerAcre: Math.round(rate),
                     verifiedCount: 1
                 };
@@ -311,10 +395,23 @@ router.get('/locations', async (_req, res) => {
                 }
                 wardStats[ward].verifiedCount = nextCount;
             }
+
+            const cKey = String(resolvedCounty || '').toLowerCase();
+            if (countyStats[cKey]) {
+                const prevC = countyStats[cKey].verifiedCount;
+                const nextC = prevC + 1;
+                if (rate > 0) {
+                    countyStats[cKey].avgPricePerAcre = prevC === 0
+                        ? Math.round(rate)
+                        : Math.round((countyStats[cKey].avgPricePerAcre * prevC + rate) / nextC);
+                }
+                countyStats[cKey].verifiedCount = nextC;
+            }
         }
 
         const locations = Object.values(wardStats).sort((a, b) => a.location.localeCompare(b.location));
-        return res.json({ locations });
+        const counties = Object.values(countyStats).sort((a, b) => a.code.localeCompare(b.code));
+        return res.json({ locations, counties });
     } catch (err) {
         return res.status(500).json({ message: 'Failed to load locations.', error: err.message });
     }
@@ -392,15 +489,28 @@ router.post('/add', authenticateToken, requireRole('Seller'), async (req, res) =
             ? Number(leaseTermYears)
             : null;
         const resolvedCoords = resolveCoordinatesPayload(coordinates, locationWard, county);
+        const rawCounty = (county && String(county).trim())
+            ? String(county).trim()
+            : (resolveKenyaCoordinates(locationWard, county).county || 'Nairobi');
+        const derivedCounty = getCountyByName(rawCounty)?.name || rawCounty;
+        const normalizedWard = normalizeWardName(locationWard, derivedCounty);
         const sanitizedImages = sanitizePropertyImages(propertyImages);
-        const resolvedCover = coverImage && sanitizePropertyImages([coverImage])[0]
+        const explicitCover = coverImage && sanitizePropertyImages([coverImage])[0]
             ? sanitizePropertyImages([coverImage])[0]
             : (sanitizedImages[0] || '');
+        const autoImage = resolveDefaultPropertyImage({
+            titleNumber,
+            locationWard: normalizedWard,
+            county: derivedCounty,
+            landUse: landUse || 'Residential'
+        });
+        const resolvedCover = explicitCover || autoImage;
+        const finalImages = sanitizedImages.length > 0 ? sanitizedImages : [resolvedCover];
 
         const newProperty = new Property({
             titleNumber: String(titleNumber).trim().toUpperCase(),
-            locationWard: String(locationWard).trim(),
-            county: county ? String(county).trim() : 'Nairobi',
+            locationWard: normalizedWard,
+            county: derivedCounty,
             landUse: landUse || 'Residential',
             tenureType: cleanTenure,
             leaseTermYears: parsedLease,
@@ -412,14 +522,15 @@ router.post('/add', authenticateToken, requireRole('Seller'), async (req, res) =
             additionalNotes: additionalNotes ? String(additionalNotes).trim() : '',
             coordinates: resolvedCoords,
             coverImage: resolvedCover,
-            propertyImages: sanitizedImages,
+            propertyImages: finalImages,
             deedDocument: deedDocument || '',
             deedFileName: deedFileName ? String(deedFileName).trim() : '',
             deedMimeType,
             deedFingerprint,
             registeredOwnerName: req.user.name || '',
             currentOwnerID: req.user.id,
-            status: targetStatus
+            status: targetStatus,
+            isListedForSale: !isDraft
         });
 
         await newProperty.save();
@@ -450,17 +561,91 @@ router.post('/add', authenticateToken, requireRole('Seller'), async (req, res) =
     }
 });
 
+const computeNextCountySequence = async (countyName) => {
+    const countyInfo = getCountyByName(countyName);
+    if (!countyInfo) return null;
+
+    const countyRegex = new RegExp(`^${escapeRegex(countyInfo.name)}$`, 'i');
+    const existingDocs = await Property.find({ county: countyRegex })
+        .select('titleNumber registrySequence createdAt')
+        .sort({ registrySequence: -1, createdAt: -1 });
+
+    let lastSequence = existingDocs.length;
+    let lastTitleNumber = existingDocs[0]?.titleNumber || '';
+    const seqRegex = new RegExp(
+        `^LR-${escapeRegex(countyInfo.code)}/${escapeRegex(countyInfo.abbr)}/(\\d+)$`,
+        'i'
+    );
+
+    for (const doc of existingDocs) {
+        const seqVal = Number(doc.registrySequence);
+        if (Number.isFinite(seqVal) && seqVal > lastSequence) {
+            lastSequence = seqVal;
+            lastTitleNumber = doc.titleNumber || lastTitleNumber;
+        }
+        const match = seqRegex.exec(String(doc.titleNumber || ''));
+        if (match) {
+            const parsed = Number(match[1]);
+            if (Number.isFinite(parsed) && parsed > lastSequence) {
+                lastSequence = parsed;
+                lastTitleNumber = doc.titleNumber;
+            }
+        }
+    }
+
+    let nextSequence = lastSequence + 1;
+    const year = new Date().getFullYear();
+
+    for (let attempt = 0; attempt < 25; attempt += 1) {
+        const paddedCandidate = String(nextSequence).padStart(5, '0');
+        const candidateTitle = `LR-${countyInfo.code}/${countyInfo.abbr}/${paddedCandidate}`;
+        const clash = await Property.exists({ titleNumber: candidateTitle });
+        if (!clash) break;
+        nextSequence += 1;
+    }
+
+    const paddedSeq = String(nextSequence).padStart(5, '0');
+    return {
+        county: countyInfo.name,
+        countyCode: countyInfo.code,
+        countyAbbr: countyInfo.abbr,
+        region: countyInfo.region,
+        lastSequence,
+        lastTitleNumber,
+        nextSequence,
+        titleNumber: `LR-${countyInfo.code}/${countyInfo.abbr}/${paddedSeq}`,
+        deedPlanNumber: `DP-${countyInfo.code}-${year}-${paddedSeq}`,
+        certificateNumber: `LG-${countyInfo.code}-${year}-${paddedSeq}`,
+        bounds: countyInfo.bounds,
+        center: { lat: countyInfo.lat, lng: countyInfo.lng }
+    };
+};
+
+// Registrar: Next automated county-ordered sequence numbers
+router.get('/registrar-next-sequence', authenticateToken, requireRole('Registrar'), async (req, res) => {
+    try {
+        const requestedCounty = String(req.query.county || 'Nairobi').trim();
+        const countyInfo = getCountyByName(requestedCounty);
+        if (!countyInfo) {
+            return res.status(400).json({ message: 'Please select a valid Kenyan county (001–047).' });
+        }
+
+        const seqPayload = await computeNextCountySequence(countyInfo.name);
+        return res.json(seqPayload);
+    } catch (err) {
+        return res.status(500).json({ message: 'Failed to calculate next county registration sequence.', error: err.message });
+    }
+});
+
 // Registrar: Direct Property Registration & Official Sealed Title Deed Issuance
 router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), async (req, res) => {
     try {
         const {
-            titleNumber,
             locationWard,
             county,
             landUse,
             tenureType,
             leaseTermYears,
-            deedPlanNumber,
             sizeAcres,
             listingPrice,
             ownerId,
@@ -474,9 +659,11 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             coverImage
         } = req.body || {};
 
-        if (!titleNumber || !String(titleNumber).trim()) {
-            return res.status(400).json({ message: 'Title / Parcel Number is required.' });
+        const countyInfo = getCountyByName(county || resolveKenyaCoordinates(locationWard, county).county);
+        if (!countyInfo) {
+            return res.status(400).json({ message: 'Please select a valid Kenyan county (001–047).' });
         }
+
         if (!locationWard || !String(locationWard).trim()) {
             return res.status(400).json({ message: 'Registration Section / Ward is required.' });
         }
@@ -503,26 +690,51 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             return res.status(400).json({ message: 'Registered Proprietor Name is required.' });
         }
 
-        const cleanTitle = String(titleNumber).trim().toUpperCase();
-        const cleanCounty = county ? String(county).trim() : 'Nairobi';
-        const cleanWard = String(locationWard).trim();
+        const cleanCounty = countyInfo.name;
+        const cleanWard = normalizeWardName(locationWard, cleanCounty);
+
+        const hasExplicitCoords = coordinates && coordinates.lat != null && coordinates.lng != null;
+        const candidateCoords = hasExplicitCoords
+            ? coordinates
+            : resolveKenyaCoordinates(cleanWard, cleanCounty);
+        const coordCheck = validateCoordinatesForCounty(candidateCoords.lat, candidateCoords.lng, cleanCounty);
+        if (!coordCheck.valid) {
+            return res.status(400).json({
+                message: coordCheck.message,
+                coordinateError: true,
+                detectedCounty: coordCheck.detectedCounty,
+                allowedBounds: coordCheck.bounds
+            });
+        }
+
+        const resolvedCoords = { lat: coordCheck.lat, lng: coordCheck.lng };
+        const seq = await computeNextCountySequence(cleanCounty);
+        const cleanTitle = seq.titleNumber;
+        const cleanDeedPlan = seq.deedPlanNumber;
+        const certificateNumber = seq.certificateNumber;
+
         const cleanTenure = tenureType === 'Leasehold' ? 'Leasehold' : 'Freehold';
         const parsedLease = cleanTenure === 'Leasehold' && Number(leaseTermYears) > 0
             ? Number(leaseTermYears)
             : null;
-        const cleanDeedPlan = deedPlanNumber ? String(deedPlanNumber).trim().toUpperCase() : '';
         const cleanEncumbrances = encumbrances && String(encumbrances).trim()
             ? String(encumbrances).trim()
             : 'NIL — No registered encumbrances';
         const cleanOwnerIdNo = ownerIdNumber ? String(ownerIdNumber).trim() : 'Registry Verified';
 
         const now = new Date();
-        const certificateNumber = generateCertificateNumber();
-        const resolvedCoords = resolveCoordinatesPayload(coordinates, cleanWard, cleanCounty);
         const sanitizedImages = sanitizePropertyImages(propertyImages);
-        const resolvedCover = coverImage && sanitizePropertyImages([coverImage])[0]
+        const explicitCover = coverImage && sanitizePropertyImages([coverImage])[0]
             ? sanitizePropertyImages([coverImage])[0]
             : (sanitizedImages[0] || '');
+        const autoImage = resolveDefaultPropertyImage({
+            titleNumber: cleanTitle,
+            locationWard: cleanWard,
+            county: cleanCounty,
+            landUse: landUse || 'Residential'
+        });
+        const resolvedCover = explicitCover || autoImage;
+        const finalImages = sanitizedImages.length > 0 ? sanitizedImages : [resolvedCover];
         const deedFingerprint = computeFingerprint(
             `${cleanTitle}|${certificateNumber}|${resolvedOwnerName}|${numericAcresOrZero(numericSize)}|${now.toISOString()}`
         );
@@ -531,13 +743,15 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             titleNumber: cleanTitle,
             certificateNumber,
             county: cleanCounty,
+            countyCode: seq.countyCode,
+            registrySequence: seq.nextSequence,
             locationWard: cleanWard,
             tenureType: cleanTenure,
             leaseTermYears: parsedLease,
             landUse: landUse || 'Residential',
             sizeAcres: numericSize,
             listingPrice: numericPrice,
-            deedPlanNumber: cleanDeedPlan || 'N/A',
+            deedPlanNumber: cleanDeedPlan,
             ownerName: resolvedOwnerName,
             ownerIdNumber: cleanOwnerIdNo,
             encumbrances: cleanEncumbrances,
@@ -551,6 +765,8 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             titleNumber: cleanTitle,
             locationWard: cleanWard,
             county: cleanCounty,
+            countyCode: seq.countyCode,
+            registrySequence: seq.nextSequence,
             landUse: landUse || 'Residential',
             tenureType: cleanTenure,
             leaseTermYears: parsedLease,
@@ -563,7 +779,7 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             additionalNotes: additionalNotes ? String(additionalNotes).trim() : '',
             coordinates: resolvedCoords,
             coverImage: resolvedCover,
-            propertyImages: sanitizedImages,
+            propertyImages: finalImages,
             currentOwnerID: resolvedOwnerId,
             status: 'Verified',
             deedDocument,
@@ -572,6 +788,7 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             deedFingerprint,
             certificateNumber,
             issuedByRegistrar: true,
+            isListedForSale: false,
             issuedAt: now,
             verifiedBy: req.user.id,
             verifiedAt: now,
@@ -582,10 +799,10 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             propertyId: newProperty._id,
             eventType: 'Issued',
             transferDate: now,
-            previousOwner: 'Republic of Kenya — Chief Land Registrar',
+            previousOwner: `Republic of Kenya — ${cleanCounty} Land Registry`,
             newOwner: resolvedOwnerName,
             verifiedBy: `Registrar ${req.user.name || 'Admin'}`,
-            notes: `Official Title Deed ${certificateNumber} registered and sealed.`
+            notes: `Official Title Deed ${certificateNumber} (${cleanTitle}) registered in sequence #${String(seq.nextSequence).padStart(5, '0')}.`
         });
 
         triggerRetrain();
@@ -596,9 +813,9 @@ router.post('/registrar-issue', authenticateToken, requireRole('Registrar'), asy
             .populate('verifiedBy', 'name');
 
         return res.status(201).json({
-            message: `Official Title Deed ${certificateNumber} issued and sealed!`,
+            message: `Official Title Deed ${certificateNumber} registered and sealed. It will appear to buyers only when listed by its Seller.`,
             certificateNumber,
-            property: mapPropertyListSummary(populated)
+            property: mapPropertyListSummary(populated, { exposeSensitiveId: true })
         });
     } catch (err) {
         if (err.code === 11000) {
@@ -888,6 +1105,8 @@ router.post('/search', authenticateToken, async (req, res) => {
         const valuation = await getValuation({
             sizeAcres: property.sizeAcres,
             locationWard: property.locationWard,
+            county: property.county,
+            landUse: property.landUse,
             askingPrice: property.listingPrice
         });
         const trust = computeTrustScore(property, valuation, historyLogs);
@@ -1087,6 +1306,8 @@ router.get('/:id/certificate', authenticateToken, async (req, res) => {
             titleNumber: property.titleNumber,
             certificateNumber: certNo,
             county: property.county || 'Nairobi',
+            countyCode: property.countyCode || getCountyByName(property.county)?.code || '',
+            registrySequence: property.registrySequence ?? null,
             locationWard: property.locationWard,
             tenureType: property.tenureType || 'Freehold',
             leaseTermYears: property.leaseTermYears,
@@ -1112,6 +1333,47 @@ router.get('/:id/certificate', authenticateToken, async (req, res) => {
         });
     } catch (err) {
         return res.status(500).json({ message: 'Failed to load official certificate.', error: err.message });
+    }
+});
+
+// Seller: List or unlist an already Verified property on the Buyer marketplace
+router.patch('/:id/listing-status', authenticateToken, requireRole('Seller'), async (req, res) => {
+    try {
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid property ID.' });
+        }
+
+        const { isListedForSale } = req.body || {};
+        if (typeof isListedForSale !== 'boolean') {
+            return res.status(400).json({ message: 'isListedForSale must be true or false.' });
+        }
+
+        const property = await Property.findById(req.params.id);
+        if (!property) {
+            return res.status(404).json({ message: 'Property not found.' });
+        }
+
+        if (property.currentOwnerID.toString() !== req.user.id) {
+            return res.status(403).json({ message: 'You can only change listing visibility for your own properties.' });
+        }
+
+        if (property.status !== 'Verified') {
+            return res.status(400).json({
+                message: 'Only Registrar-verified properties can be listed or unlisted on the Buyer marketplace.'
+            });
+        }
+
+        property.isListedForSale = isListedForSale;
+        await property.save();
+
+        return res.json({
+            message: isListedForSale
+                ? 'Property is now live on the Buyer marketplace!'
+                : 'Property unlisted from the Buyer marketplace (kept in Verified Registry).',
+            property: mapPropertyListSummary(property, { exposeSensitiveId: true })
+        });
+    } catch (err) {
+        return res.status(500).json({ message: 'Failed to update listing visibility.', error: err.message });
     }
 });
 
@@ -1161,11 +1423,12 @@ router.put('/:id', authenticateToken, requireRole('Seller'), async (req, res) =>
         if (titleNumber && String(titleNumber).trim()) {
             property.titleNumber = String(titleNumber).trim().toUpperCase();
         }
-        if (locationWard && String(locationWard).trim()) {
-            property.locationWard = String(locationWard).trim();
-        }
         if (county !== undefined) {
-            property.county = String(county || 'Nairobi').trim();
+            const rawEditCounty = String(county || 'Nairobi').trim();
+            property.county = getCountyByName(rawEditCounty)?.name || rawEditCounty;
+        }
+        if (locationWard && String(locationWard).trim()) {
+            property.locationWard = normalizeWardName(locationWard, property.county);
         }
         if (landUse) {
             property.landUse = landUse;
@@ -1235,8 +1498,11 @@ router.put('/:id', authenticateToken, requireRole('Seller'), async (req, res) =>
                 return res.status(400).json({ message: 'Please attach a Title Deed document before submitting.' });
             }
             property.status = 'Pending';
+            property.isListedForSale = true;
             property.rejectionCategory = '';
             property.rejectionReason = '';
+        } else {
+            property.isListedForSale = false;
         }
 
         await property.save();

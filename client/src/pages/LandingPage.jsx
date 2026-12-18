@@ -17,12 +17,32 @@ import {
     UploadCloud,
 } from 'lucide-react';
 import Layout from '../components/Layout';
+import HomeSplashLoader from '../components/HomeSplashLoader';
 import { useAuth } from '../context/useAuth';
 
 const getPortalTarget = (role) => {
-    if (role === 'Seller') return { path: '/seller', label: 'Open Seller Dashboard' };
-    if (role === 'Registrar') return { path: '/registrar', label: 'Open Registrar Console' };
-    return { path: '/buyer', label: 'Open Buyer Dashboard' };
+    if (role === 'Seller') {
+        return {
+            path: '/seller',
+            label: 'Return to Seller Dashboard',
+            shortLabel: 'Seller Portal',
+            roleTag: 'Seller Account'
+        };
+    }
+    if (role === 'Registrar') {
+        return {
+            path: '/registrar',
+            label: 'Open Registrar Console',
+            shortLabel: 'Registrar Console',
+            roleTag: 'Chief Land Registrar'
+        };
+    }
+    return {
+        path: '/buyer',
+        label: 'Return to Buyer Dashboard',
+        shortLabel: 'Buyer Portal',
+        roleTag: 'Buyer Account'
+    };
 };
 
 const STANDARDS = [
@@ -79,9 +99,13 @@ const WORKFLOW_STEPS = [
 export default function LandingPage() {
     const { isAuthenticated, user } = useAuth();
     const portal = user ? getPortalTarget(user.role) : null;
+    const isBuyer = isAuthenticated && user?.role === 'Buyer';
+    const isSeller = isAuthenticated && user?.role === 'Seller';
+    const isRegistrar = isAuthenticated && user?.role === 'Registrar';
 
     return (
         <Layout overlayHeader>
+            <HomeSplashLoader />
             {/* BAND 1 — Clean Institutional Hero with original Nairobi backdrop behind transparent header */}
             <section
                 data-nav-theme="alabaster"
@@ -98,10 +122,21 @@ export default function LandingPage() {
                 </div>
 
                 <div className="relative z-10 mx-auto max-w-5xl text-center">
-                    <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e7e3da] bg-white/90 px-4 py-1.5 text-xs font-black tracking-widest text-[#002147] uppercase shadow-sm">
-                        <Award size={14} className="text-[#f0a800]" />
-                        Kenya Digital Land Verification &amp; Title Registry
-                    </span>
+                    {isAuthenticated && user && portal ? (
+                        <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#e7e3da] bg-white/95 px-4 py-1.5 text-xs font-bold text-[#002147] shadow-sm">
+                            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>Signed in as {user.name}</span>
+                            <span className="text-[#cbd5e1]">•</span>
+                            <span className="text-[11px] font-black tracking-wider text-[#b57d00] uppercase">
+                                {portal.roleTag}
+                            </span>
+                        </span>
+                    ) : (
+                        <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e7e3da] bg-white/90 px-4 py-1.5 text-xs font-black tracking-widest text-[#002147] uppercase shadow-sm">
+                            <Award size={14} className="text-[#f0a800]" />
+                            Kenya Digital Land Verification &amp; Title Registry
+                        </span>
+                    )}
 
                     <h1 className="mb-6 text-4xl leading-[1.1] font-black tracking-tight text-[#002147] sm:text-5xl md:text-6xl">
                         Sovereign-Grade Trust for Every{' '}
@@ -125,7 +160,7 @@ export default function LandingPage() {
                                     to="/help"
                                     className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#e7e3da] bg-white px-8 py-4 text-base font-bold text-[#002147] transition-all hover:border-[#f0a800] sm:w-auto"
                                 >
-                                    Read Verification Guide
+                                    Verification Guide
                                 </Link>
                             </>
                         ) : (
@@ -175,62 +210,146 @@ export default function LandingPage() {
 
                     <div className="grid gap-8 md:grid-cols-3">
                         {/* Buyer Portal */}
-                        <div className="flex flex-col justify-between rounded-3xl border border-[#e7e3da] bg-[#f8f7f5] p-8 transition-all hover:border-[#f0a800] hover:shadow-lg">
+                        <div
+                            className={`flex flex-col justify-between rounded-3xl border p-8 transition-all ${
+                                isBuyer
+                                    ? 'border-[#f0a800] bg-white shadow-md ring-2 ring-[#f0a800]/20'
+                                    : 'border-[#e7e3da] bg-[#f8f7f5] hover:border-[#f0a800] hover:shadow-lg'
+                            }`}
+                        >
                             <div>
-                                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#002147] text-[#f0a800] shadow-sm">
-                                    <SearchCheck size={28} />
+                                <div className="mb-6 flex items-start justify-between gap-3">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#002147] text-[#f0a800] shadow-sm">
+                                        <SearchCheck size={28} />
+                                    </div>
+                                    {isBuyer && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f0a800]/15 px-3 py-1 text-[10px] font-black tracking-wider text-[#b57d00] uppercase">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                            Your Workspace
+                                        </span>
+                                    )}
                                 </div>
                                 <h3 className="mb-3 text-xl font-black text-[#002147]">Buyer Dashboard</h3>
                                 <p className="mb-5 text-sm leading-relaxed text-[#6e6248]">
                                     Browse all seller listings in one place, search by title number or ward, confirm whether the Registrar has verified each parcel, and inspect AI valuations &amp; sealed certificates.
                                 </p>
                             </div>
-                            <Link
-                                to={isAuthenticated && user?.role === 'Buyer' ? '/buyer' : '/login'}
-                                state={!isAuthenticated ? { defaultTab: 'register' } : undefined}
-                                className="inline-flex items-center gap-2 text-sm font-black text-[#002147] hover:text-[#d69500]"
-                            >
-                                {isAuthenticated && user?.role === 'Buyer' ? 'Go to Buyer Dashboard' : 'Register as Buyer'} <ArrowRight size={15} />
-                            </Link>
+                            {isBuyer ? (
+                                <Link
+                                    to="/buyer"
+                                    className="inline-flex items-center gap-2 text-sm font-black text-[#002147] hover:text-[#d69500]"
+                                >
+                                    Open Buyer Portal <ArrowRight size={15} />
+                                </Link>
+                            ) : isAuthenticated ? (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                    <Lock size={13} />
+                                    Buyer Workspace
+                                </span>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    state={{ defaultTab: 'register' }}
+                                    className="inline-flex items-center gap-2 text-sm font-black text-[#002147] hover:text-[#d69500]"
+                                >
+                                    Register as Buyer <ArrowRight size={15} />
+                                </Link>
+                            )}
                         </div>
 
                         {/* Seller Portal */}
-                        <div className="flex flex-col justify-between rounded-3xl border border-[#e7e3da] bg-[#f8f7f5] p-8 transition-all hover:border-[#f0a800] hover:shadow-lg">
+                        <div
+                            className={`flex flex-col justify-between rounded-3xl border p-8 transition-all ${
+                                isSeller
+                                    ? 'border-[#f0a800] bg-white shadow-md ring-2 ring-[#f0a800]/20'
+                                    : 'border-[#e7e3da] bg-[#f8f7f5] hover:border-[#f0a800] hover:shadow-lg'
+                            }`}
+                        >
                             <div>
-                                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f0a800] text-[#002147] shadow-sm">
-                                    <UploadCloud size={28} />
+                                <div className="mb-6 flex items-start justify-between gap-3">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f0a800] text-[#002147] shadow-sm">
+                                        <UploadCloud size={28} />
+                                    </div>
+                                    {isSeller && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f0a800]/15 px-3 py-1 text-[10px] font-black tracking-wider text-[#b57d00] uppercase">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                            Your Workspace
+                                        </span>
+                                    )}
                                 </div>
                                 <h3 className="mb-3 text-xl font-black text-[#002147]">Seller Portal</h3>
                                 <p className="mb-5 text-sm leading-relaxed text-[#6e6248]">
                                     Create clean property listings with parcel tenure, deed plan refs, and tamper-hashed Title Deed uploads for Registrar cross-checking and verified ownership transfers.
                                 </p>
                             </div>
-                            <Link
-                                to={isAuthenticated && user?.role === 'Seller' ? '/seller' : '/login'}
-                                state={!isAuthenticated ? { defaultTab: 'register' } : undefined}
-                                className="inline-flex items-center gap-2 text-sm font-black text-[#002147] hover:text-[#d69500]"
-                            >
-                                {isAuthenticated && user?.role === 'Seller' ? 'Go to Seller Portal' : 'Register as Seller'} <ArrowRight size={15} />
-                            </Link>
+                            {isSeller ? (
+                                <Link
+                                    to="/seller"
+                                    className="inline-flex items-center gap-2 text-sm font-black text-[#002147] hover:text-[#d69500]"
+                                >
+                                    Open Seller Portal <ArrowRight size={15} />
+                                </Link>
+                            ) : isAuthenticated ? (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#8d7f5e] uppercase">
+                                    <Lock size={13} />
+                                    Seller Workspace
+                                </span>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    state={{ defaultTab: 'register' }}
+                                    className="inline-flex items-center gap-2 text-sm font-black text-[#002147] hover:text-[#d69500]"
+                                >
+                                    Register as Seller <ArrowRight size={15} />
+                                </Link>
+                            )}
                         </div>
 
                         {/* Chief Registrar Console */}
-                        <div className="flex flex-col justify-between rounded-3xl border border-[#002147]/20 bg-[#002147] p-8 text-white shadow-lg">
+                        <div
+                            className={`flex flex-col justify-between rounded-3xl border bg-[#002147] p-8 text-white shadow-lg transition-all ${
+                                isRegistrar
+                                    ? 'border-[#f0a800] ring-2 ring-[#f0a800]'
+                                    : 'border-[#002147]/20'
+                            }`}
+                        >
                             <div>
-                                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f0a800] text-[#002147] shadow-sm">
-                                    <Landmark size={28} />
+                                <div className="mb-6 flex items-start justify-between gap-3">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f0a800] text-[#002147] shadow-sm">
+                                        <Landmark size={28} />
+                                    </div>
+                                    {isRegistrar && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f0a800]/20 px-3 py-1 text-[10px] font-black tracking-wider text-[#f0a800] uppercase">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                                            Your Workspace
+                                        </span>
+                                    )}
                                 </div>
                                 <h3 className="mb-3 text-xl font-black text-white">Chief Registrar Console</h3>
                                 <p className="mb-5 text-sm leading-relaxed text-slate-300">
                                     Inspect uploaded seller deeds, verify or decline submissions with mandatory audit reasons, and directly register properties by issuing structured, officially sealed Title Deeds.
                                 </p>
                             </div>
-                            <Link
-                                to={isAuthenticated && user?.role === 'Registrar' ? '/registrar' : '/login'}
-                                className="inline-flex items-center gap-2 text-sm font-black text-[#f0a800] hover:underline"
-                            >
-                                {isAuthenticated && user?.role === 'Registrar' ? 'Open Registrar Console' : 'Authorized Registrar Sign In'} <ArrowRight size={15} />
-                            </Link>
+                            {isRegistrar ? (
+                                <Link
+                                    to="/registrar"
+                                    className="inline-flex items-center gap-2 text-sm font-black text-[#f0a800] hover:underline"
+                                >
+                                    Open Registrar Console <ArrowRight size={15} />
+                                </Link>
+                            ) : isAuthenticated ? (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-300 uppercase">
+                                    <Lock size={13} className="text-[#f0a800]" />
+                                    Authorized Registrar Only
+                                </span>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    className="inline-flex items-center gap-2 text-sm font-black text-[#f0a800] hover:underline"
+                                >
+                                    Authorized Registrar Sign In <ArrowRight size={15} />
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -325,10 +444,14 @@ export default function LandingPage() {
                 <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
                     <div>
                         <h2 className="text-2xl font-black text-white sm:text-3xl">
-                            Ready to verify or register a Kenyan land parcel?
+                            {isAuthenticated && portal
+                                ? `Continue in your ${portal.shortLabel}`
+                                : 'Ready to verify or register a Kenyan land parcel?'}
                         </h2>
                         <p className="mt-1.5 text-sm text-slate-300 sm:text-base">
-                            Sign into your role workspace or contact the LandGuard Nairobi Registry desk.
+                            {isAuthenticated && portal
+                                ? 'Jump straight back into your verified LandGuard workspace or reach our Kenya National Registry Desk (All 47 Counties).'
+                                : 'Sign into your role workspace or contact the LandGuard Kenya National Registry Desk (All 47 Counties).'}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">

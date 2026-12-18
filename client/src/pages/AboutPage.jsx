@@ -246,7 +246,7 @@ function AboutPage() {
                                 Ready to verify or register a Kenyan land parcel?
                             </h2>
                             <p className="mt-1.5 text-sm text-slate-200">
-                                Enter your dedicated workspace or speak directly with our Nairobi registry support team.
+                                Enter your dedicated workspace or speak directly with our Kenya National Registry Desk covering all 47 counties.
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-3">

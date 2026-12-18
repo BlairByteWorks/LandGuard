@@ -2,9 +2,13 @@ process.env.NODE_ENV = 'test';
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const app = require('../app');
+const User = require('../models/User');
+const Property = require('../models/Property');
 const { getJwtSecret } = require('../middleware/auth');
 const {
     validatePassword,
@@ -14,6 +18,7 @@ const {
     computeTrustScore,
     maskOwnerIdNumber
 } = require('../utils/validators');
+const { normalizeSmtpPassword, buildPasswordResetEmailHtml } = require('../utils/mailer');
 const { buildFallbackValuation } = require('../utils/aiClient');
 const {
     generateCertificateNumber,
@@ -21,8 +26,15 @@ const {
     buildOfficialDeedSvg
 } = require('../utils/deedCertificate');
 const {
+    KENYA_COUNTIES,
+    KENYA_LOCATION_COORDS,
+    getWardEntriesForCounty,
+    getSubCountiesForCounty,
+    getAllOfficialWardsCount,
+    normalizeWardName,
     resolveKenyaCoordinates,
     isWithinKenyaBounds,
+    validateCoordinatesForCounty,
     sanitizePropertyImages
 } = require('../utils/kenyaLocations');
 
@@ -361,5 +373,285 @@ describe('LandGuard API & Security Suite', () => {
             headers: { Authorization: `Bearer ${buyerToken}` }
         });
         assert.equal(toggleBadId.status, 400);
+    });
+
+    it('Enforces Seller-only RBAC and boolean validation on marketplace listing-status toggle', async () => {
+        const buyerToken = makeToken({ id: '507f1f77bcf86cd799439011', role: 'Buyer', name: 'Test Buyer' });
+        const sellerToken = makeToken({ id: '507f1f77bcf86cd799439012', role: 'Seller', name: 'Test Seller' });
+        const registrarToken = makeToken({ id: '507f1f77bcf86cd799439013', role: 'Registrar', name: 'Chief Registrar' });
+
+        const unauthRes = await fetch(`${baseUrl}/api/properties/507f1f77bcf86cd799439011/listing-status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isListedForSale: true })
+        });
+        assert.equal(unauthRes.status, 401);
+
+        for (const token of [buyerToken, registrarToken]) {
+            const forbiddenRes = await fetch(`${baseUrl}/api/properties/507f1f77bcf86cd799439011/listing-status`, {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ isListedForSale: true })
+            });
+            assert.equal(forbiddenRes.status, 403);
+        }
+
+        const badBodyRes = await fetch(`${baseUrl}/api/properties/507f1f77bcf86cd799439011/listing-status`, {
+            method: 'PATCH',
+            headers: {
+                Authorization: `Bearer ${sellerToken}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ isListedForSale: 'yes' })
+        });
+        assert.equal(badBodyRes.status, 400);
+    });
+
+    it('Normalizes spaced Gmail App Passwords and safely builds reset email HTML', () => {
+        assert.equal(normalizeSmtpPassword('abcd efgh ijkl mnop'), 'abcdefghijklmnop');
+        assert.equal(normalizeSmtpPassword('  wxyz 1234  '), 'wxyz1234');
+
+        const html = buildPasswordResetEmailHtml({
+            name: 'Jane <script>alert(1)</script>',
+            resetUrl: 'http://localhost:5173/reset-password/sampletoken123'
+        });
+        assert.ok(html.includes('Reset My Password'));
+        assert.ok(html.includes('http://localhost:5173/reset-password/sampletoken123'));
+        assert.equal(html.includes('<script>'), false);
+    });
+
+    it('Locks account after 3 failed login attempts and unlocks upon password reset', async () => {
+        const originalFindOne = User.findOne;
+        const salt = await bcrypt.genSalt(10);
+        const initialHash = await bcrypt.hash('ValidPass1', salt);
+
+        const fakeUser = {
+            _id: '507f1f77bcf86cd799439099',
+            name: 'Trial Guard User',
+            email: 'trialguard@landguard.com',
+            role: 'Buyer',
+            password: initialHash,
+            failedLoginAttempts: 0,
+            isLocked: false,
+            lockedAt: null,
+            resetPasswordToken: undefined,
+            resetPasswordExpires: undefined,
+            async save() {
+                return this;
+            }
+        };
+
+        User.findOne = async (query = {}) => {
+            if (query.email === fakeUser.email) return fakeUser;
+            if (
+                query.resetPasswordToken &&
+                fakeUser.resetPasswordToken === query.resetPasswordToken &&
+                fakeUser.resetPasswordExpires > new Date()
+            ) {
+                return fakeUser;
+            }
+            return null;
+        };
+
+        try {
+            // 1st failed attempt -> 401, 2 attempts remaining
+            const fail1 = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fakeUser.email, password: 'WrongPassword1' })
+            });
+            assert.equal(fail1.status, 401);
+            const body1 = await fail1.json();
+            assert.equal(body1.accountLocked, false);
+            assert.equal(body1.attemptsRemaining, 2);
+
+            // 2nd failed attempt -> 401, 1 attempt remaining
+            const fail2 = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fakeUser.email, password: 'WrongPassword2' })
+            });
+            assert.equal(fail2.status, 401);
+            const body2 = await fail2.json();
+            assert.equal(body2.accountLocked, false);
+            assert.equal(body2.attemptsRemaining, 1);
+
+            // 3rd failed attempt -> 423 Locked, requires password reset
+            const fail3 = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fakeUser.email, password: 'WrongPassword3' })
+            });
+            assert.equal(fail3.status, 423);
+            const body3 = await fail3.json();
+            assert.equal(body3.accountLocked, true);
+            assert.equal(body3.requiresPasswordReset, true);
+            assert.equal(body3.attemptsRemaining, 0);
+            assert.equal(fakeUser.isLocked, true);
+
+            // 4th attempt even with original correct password -> still blocked with 423
+            const lockedAttempt = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fakeUser.email, password: 'ValidPass1' })
+            });
+            assert.equal(lockedAttempt.status, 423);
+            const lockedBody = await lockedAttempt.json();
+            assert.equal(lockedBody.accountLocked, true);
+
+            // Complete forgot/reset password flow -> unlocks account
+            const rawResetToken = 'test_unlock_token_123';
+            fakeUser.resetPasswordToken = crypto.createHash('sha256').update(rawResetToken).digest('hex');
+            fakeUser.resetPasswordExpires = new Date(Date.now() + 3600000);
+
+            const resetRes = await fetch(`${baseUrl}/api/auth/reset-password`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: rawResetToken, newPassword: 'NewStrongPass2' })
+            });
+            assert.equal(resetRes.status, 200);
+            assert.equal(fakeUser.isLocked, false);
+            assert.equal(fakeUser.failedLoginAttempts, 0);
+
+            // Login with new password succeeds with 200 + JWT
+            const loginOk = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fakeUser.email, password: 'NewStrongPass2' })
+            });
+            assert.equal(loginOk.status, 200);
+            const okBody = await loginOk.json();
+            assert.ok(okBody.token);
+        } finally {
+            User.findOne = originalFindOne;
+        }
+    });
+
+    it('Validates all 47 counties, 1,450 official IEBC wards, WGS84 bounding boxes, and cross-county rejection', () => {
+        assert.equal(KENYA_COUNTIES.length, 47);
+        assert.equal(getAllOfficialWardsCount(), 1450);
+
+        const codes = new Set(KENYA_COUNTIES.map((c) => c.code));
+        const abbrs = new Set(KENYA_COUNTIES.map((c) => c.abbr));
+        assert.equal(codes.size, 47);
+        assert.equal(abbrs.size, 47);
+
+        let validatedWards = 0;
+        for (const county of KENYA_COUNTIES) {
+            const capCheck = validateCoordinatesForCounty(county.lat, county.lng, county.name);
+            assert.equal(capCheck.valid, true, `Capital out of bounds for ${county.name}: ${capCheck.message}`);
+
+            const officialWards = getWardEntriesForCounty(county.name);
+            assert.ok(officialWards.length > 0, `Missing official wards for ${county.name}`);
+            for (const ward of officialWards) {
+                const wCheck = validateCoordinatesForCounty(ward.lat, ward.lng, county.name);
+                assert.equal(
+                    wCheck.valid,
+                    true,
+                    `Official ward ${ward.name} (${ward.subCounty}) out of bounds for ${county.name}: ${wCheck.message}`
+                );
+                validatedWards += 1;
+            }
+        }
+        assert.equal(validatedWards, 1450);
+
+        for (const [wardName, entry] of Object.entries(KENYA_LOCATION_COORDS)) {
+            const wardCheck = validateCoordinatesForCounty(entry.lat, entry.lng, entry.county);
+            assert.equal(wardCheck.valid, true, `Ward ${wardName} out of bounds for ${entry.county}: ${wardCheck.message}`);
+        }
+
+        // Homa Bay should expose all 40 official wards & resolve West Kasipul inside Kasipul
+        const homaBayWards = getWardEntriesForCounty('Homa Bay');
+        const homaBaySubs = getSubCountiesForCounty('Homa Bay');
+        assert.equal(homaBayWards.length, 40);
+        assert.equal(homaBaySubs.length, 8);
+
+        const kasipulMatch = resolveKenyaCoordinates('West Kasipul', 'Homa Bay');
+        assert.equal(kasipulMatch.matched, true);
+        assert.equal(kasipulMatch.county, 'Homa Bay');
+        assert.equal(kasipulMatch.subCounty, 'Kasipul');
+        assert.equal(validateCoordinatesForCounty(kasipulMatch.lat, kasipulMatch.lng, 'Homa Bay').valid, true);
+
+        // Cross-county enforcement: Nairobi coords must fail Mombasa, Kisumu, and Homa Bay bounds
+        for (const distantCounty of ['Mombasa', 'Kisumu', 'Homa Bay']) {
+            const crossCheck = validateCoordinatesForCounty(-1.2921, 36.8219, distantCounty);
+            assert.equal(crossCheck.valid, false, `Nairobi coords unexpectedly accepted in ${distantCounty}`);
+            assert.equal(crossCheck.detectedCounty, 'Nairobi');
+        }
+
+        // Ward name normalization prevents mixed-case duplicates like KILIMANI / Kilimani / kilimani
+        assert.equal(normalizeWardName('KILIMANI', 'Nairobi'), 'Kilimani');
+        assert.equal(normalizeWardName('RUNDA', 'Nairobi'), 'Runda');
+        assert.equal(normalizeWardName('west kasipul', 'Homa Bay'), 'West Kasipul');
+        assert.equal(normalizeWardName('syokimau-mulolongo', 'Machakos'), 'Syokimau-Mulolongo');
+    });
+
+    it('Enforces RBAC & sequential county numbering on registrar-next-sequence and blocks wrong-county coords on registrar-issue', async () => {
+        const registrarToken = makeToken({ id: '507f1f77bcf86cd799439013', role: 'Registrar', name: 'Tony B. Okwaro' });
+        const buyerToken = makeToken({ id: '507f1f77bcf86cd799439011', role: 'Buyer', name: 'Buyer User' });
+
+        const unauthSeq = await fetch(`${baseUrl}/api/properties/registrar-next-sequence?county=Kisumu`);
+        assert.equal(unauthSeq.status, 401);
+
+        const buyerSeq = await fetch(`${baseUrl}/api/properties/registrar-next-sequence?county=Kisumu`, {
+            headers: { Authorization: `Bearer ${buyerToken}` }
+        });
+        assert.equal(buyerSeq.status, 403);
+
+        const badCountySeq = await fetch(`${baseUrl}/api/properties/registrar-next-sequence?county=InvalidCounty`, {
+            headers: { Authorization: `Bearer ${registrarToken}` }
+        });
+        assert.equal(badCountySeq.status, 400);
+
+        const originalFind = Property.find;
+        const originalExists = Property.exists;
+        try {
+            Property.find = () => ({
+                select() { return this; },
+                sort: async () => [{ titleNumber: 'LR-042/KSM/00001', registrySequence: 1 }]
+            });
+            Property.exists = async () => null;
+
+            const year = new Date().getFullYear();
+            const seqRes = await fetch(`${baseUrl}/api/properties/registrar-next-sequence?county=Kisumu`, {
+                headers: { Authorization: `Bearer ${registrarToken}` }
+            });
+            assert.equal(seqRes.status, 200);
+            const seqData = await seqRes.json();
+            assert.equal(seqData.county, 'Kisumu');
+            assert.equal(seqData.countyCode, '042');
+            assert.equal(seqData.lastSequence, 1);
+            assert.equal(seqData.nextSequence, 2);
+            assert.equal(seqData.titleNumber, 'LR-042/KSM/00002');
+            assert.equal(seqData.deedPlanNumber, `DP-042-${year}-00002`);
+            assert.equal(seqData.certificateNumber, `LG-042-${year}-00002`);
+        } finally {
+            Property.find = originalFind;
+            Property.exists = originalExists;
+        }
+
+        // Reject Mombasa property pinned to Nairobi coordinates
+        const mismatchRes = await fetch(`${baseUrl}/api/properties/registrar-issue`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${registrarToken}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                county: 'Mombasa',
+                locationWard: 'Nyali',
+                sizeAcres: 0.5,
+                listingPrice: 25000000,
+                ownerName: 'Test Proprietor',
+                coordinates: { lat: -1.2921, lng: 36.8219 }
+            })
+        });
+        assert.equal(mismatchRes.status, 400);
+        const mismatchBody = await mismatchRes.json();
+        assert.equal(mismatchBody.coordinateError, true);
+        assert.equal(mismatchBody.detectedCounty, 'Nairobi');
     });
 });

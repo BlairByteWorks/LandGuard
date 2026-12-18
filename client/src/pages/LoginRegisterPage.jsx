@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, Clock, Eye, EyeOff, Check, Loader2, Lock, ShieldAlert, X } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import BrandLogo from '../components/BrandLogo';
@@ -8,11 +8,12 @@ import BrandLogo from '../components/BrandLogo';
 export default function LoginRegisterPage() {
     const location = useLocation();
     const navigate = useNavigate();
-    const { login, register } = useAuth();
+    const { login, register, lockNotice, clearLockNotice } = useAuth();
     const { showToast } = useToast();
 
     const initialTab = location.state?.defaultTab === 'register' ? 'register' : 'login';
     const [tab, setTab] = useState(initialTab);
+    const [bannerDismissed, setBannerDismissed] = useState(false);
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -24,6 +25,11 @@ export default function LoginRegisterPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
+    const [loginLockState, setLoginLockState] = useState({
+        locked: false,
+        attemptsRemaining: null,
+        maxAttempts: 3
+    });
 
     const hasMinLength = password.length >= 8;
     const hasUpper = /[A-Z]/.test(password);
@@ -39,6 +45,7 @@ export default function LoginRegisterPage() {
         setSuccessMessage('');
 
         if (tab === 'register') {
+            setLoginLockState({ locked: false, attemptsRemaining: null, maxAttempts: 3 });
             if (!hasMinLength || !hasUpper || !hasLower || !hasNumber) {
                 setErrorMessage('Password must be at least 8 characters and include uppercase, lowercase, and a number.');
                 return;
@@ -85,8 +92,28 @@ export default function LoginRegisterPage() {
                 navigate('/buyer', { replace: true });
             }
         } catch (error) {
+            const respData = error.response?.data;
+            const isLockedResp = error.response?.status === 423 || Boolean(respData?.accountLocked);
+
+            if (isLockedResp) {
+                setLoginLockState({
+                    locked: true,
+                    attemptsRemaining: 0,
+                    maxAttempts: respData?.maxAttempts || 3
+                });
+                setPassword('');
+            } else if (typeof respData?.attemptsRemaining === 'number') {
+                setLoginLockState({
+                    locked: false,
+                    attemptsRemaining: respData.attemptsRemaining,
+                    maxAttempts: respData?.maxAttempts || 3
+                });
+            } else {
+                setLoginLockState({ locked: false, attemptsRemaining: null, maxAttempts: 3 });
+            }
+
             setErrorMessage(
-                error.response?.data?.message || 'Cannot connect to server. Please check that the API is running.'
+                respData?.message || 'Cannot connect to server. Please check that the API is running.'
             );
         } finally {
             setIsSubmitting(false);
@@ -132,22 +159,132 @@ export default function LoginRegisterPage() {
                             <button
                                 type="button"
                                 className={`flex-1 py-3 text-sm font-bold rounded-lg transition-all cursor-pointer ${tab === 'login' ? activeClasses : inactiveClasses}`}
-                                onClick={() => { setTab('login'); setErrorMessage(''); setSuccessMessage(''); }}
+                                onClick={() => {
+                                    setTab('login');
+                                    setErrorMessage('');
+                                    setSuccessMessage('');
+                                    setLoginLockState({ locked: false, attemptsRemaining: null, maxAttempts: 3 });
+                                }}
                             >
                                 Log In
                             </button>
                             <button
                                 type="button"
                                 className={`flex-1 py-3 text-sm font-bold rounded-lg transition-all cursor-pointer ${tab === 'register' ? activeClasses : inactiveClasses}`}
-                                onClick={() => { setTab('register'); setErrorMessage(''); setSuccessMessage(''); }}
+                                onClick={() => {
+                                    setTab('register');
+                                    setErrorMessage('');
+                                    setSuccessMessage('');
+                                    setLoginLockState({ locked: false, attemptsRemaining: null, maxAttempts: 3 });
+                                }}
                             >
                                 Register
                             </button>
                         </div>
 
-                        {errorMessage && (
-                            <div className="mb-5 p-4 bg-red-50 text-red-700 rounded-xl text-sm font-bold border border-red-200">
-                                {errorMessage}
+                        {Boolean((lockNotice || location.state?.sessionExpired) && !bannerDismissed) && !errorMessage && !successMessage && (() => {
+                            const isInactivityKick = lockNotice?.reason !== 'expired';
+                            let lockedTimeLabel = '';
+                            if (lockNotice?.lockedAt) {
+                                try {
+                                    lockedTimeLabel = new Date(lockNotice.lockedAt).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    });
+                                } catch {
+                                    lockedTimeLabel = '';
+                                }
+                            }
+
+                            return (
+                                <div className="mb-5 rounded-2xl border border-[#fde68a] bg-[#fffbeb] p-4 shadow-sm">
+                                    <div className="flex items-start gap-3">
+                                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#002147] text-[#f0a800]">
+                                            <Clock size={17} />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="text-sm font-bold text-[#002147]">
+                                                    {isInactivityKick
+                                                        ? 'Signed Out Due to Inactivity'
+                                                        : 'Session Expired'}
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setBannerDismissed(true);
+                                                        clearLockNotice();
+                                                    }}
+                                                    className="rounded-lg p-1 text-amber-800/70 transition hover:bg-amber-100 hover:text-[#002147]"
+                                                    aria-label="Dismiss notice"
+                                                >
+                                                    <X size={15} />
+                                                </button>
+                                            </div>
+                                            <p className="mt-1 text-xs leading-relaxed text-amber-950/90">
+                                                {isInactivityKick
+                                                    ? 'You were automatically signed out after more than 5 minutes of inactivity to protect your LandGuard workspace.'
+                                                    : 'Your active session expired and requires you to sign in again.'}
+                                            </p>
+                                            {(lockNotice?.name || lockedTimeLabel) && (
+                                                <p className="mt-1.5 text-[11px] font-semibold text-amber-900/80">
+                                                    {lockNotice?.name ? `${lockNotice.name}` : ''}
+                                                    {lockNotice?.name && lockedTimeLabel ? ' • ' : ''}
+                                                    {lockedTimeLabel ? `Locked at ${lockedTimeLabel}` : ''}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })()}
+                        {loginLockState.locked ? (
+                            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#002147] text-[#f0a800]">
+                                        <Lock size={17} />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-black text-red-900">
+                                            Account Locked After {loginLockState.maxAttempts} Failed Attempts
+                                        </p>
+                                        <p className="mt-1 text-xs leading-relaxed text-red-800">
+                                            {errorMessage || 'For your security, sign-in is disabled for this account until you reset your password.'}
+                                        </p>
+                                        <Link
+                                            to="/forgot-password"
+                                            state={{ email, accountLocked: true }}
+                                            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#002147] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#003366]"
+                                        >
+                                            Reset Password to Unlock →
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : errorMessage && (
+                            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+                                <div className="flex items-start gap-2.5">
+                                    <ShieldAlert size={18} className="mt-0.5 shrink-0 text-red-600" />
+                                    <div className="flex-1 text-sm font-bold">
+                                        <p>{errorMessage}</p>
+                                        {loginLockState.attemptsRemaining !== null && (
+                                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 font-extrabold text-red-800">
+                                                    {loginLockState.attemptsRemaining === 1
+                                                        ? `Final attempt (1 of ${loginLockState.maxAttempts} remaining)`
+                                                        : `${loginLockState.attemptsRemaining} of ${loginLockState.maxAttempts} attempts remaining`}
+                                                </span>
+                                                <Link
+                                                    to="/forgot-password"
+                                                    state={{ email }}
+                                                    className="font-bold text-[#002147] underline hover:text-[#d69500]"
+                                                >
+                                                    Reset password instead?
+                                                </Link>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
                         )}
                         {successMessage && (
@@ -172,14 +309,23 @@ export default function LoginRegisterPage() {
                                             type="email"
                                             required
                                             value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
+                                            onChange={(e) => {
+                                                setEmail(e.target.value);
+                                                if (loginLockState.locked || loginLockState.attemptsRemaining !== null) {
+                                                    setLoginLockState({ locked: false, attemptsRemaining: null, maxAttempts: 3 });
+                                                }
+                                            }}
                                         />
                                     </label>
 
                                     <div className="block">
                                         <div className="flex justify-between items-center mb-1.5">
                                             <span className="text-sm font-bold text-[#002147]">Password</span>
-                                            <Link to="/forgot-password" className="text-xs font-bold text-[#d69500] hover:underline">
+                                            <Link
+                                                to="/forgot-password"
+                                                state={{ email }}
+                                                className="text-xs font-bold text-[#d69500] hover:underline"
+                                            >
                                                 Forgot password?
                                             </Link>
                                         </div>
@@ -205,11 +351,13 @@ export default function LoginRegisterPage() {
 
                                     <button
                                         type="submit"
-                                        disabled={isSubmitting}
-                                        className="w-full flex items-center justify-center gap-2 bg-[#f0a800] text-[#002147] font-black py-3.5 px-4 rounded-xl shadow-md hover:bg-[#d69500] transition-all disabled:opacity-70 cursor-pointer"
+                                        disabled={isSubmitting || loginLockState.locked}
+                                        className="w-full flex items-center justify-center gap-2 bg-[#f0a800] text-[#002147] font-black py-3.5 px-4 rounded-xl shadow-md hover:bg-[#d69500] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                                     >
                                         {isSubmitting && <Loader2 size={18} className="animate-spin" />}
-                                        {isSubmitting ? 'Signing In...' : 'Sign In'}
+                                        {loginLockState.locked
+                                            ? 'Account Locked — Reset Password Above'
+                                            : (isSubmitting ? 'Signing In...' : 'Sign In')}
                                     </button>
                                 </form>
                             </div>

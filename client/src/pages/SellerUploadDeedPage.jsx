@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard, Home, PlusCircle, FileText,
     UploadCloud, CheckCircle, LogOut, Loader2, AlertTriangle, FileUp,
-    Eye, Edit3, Trash2, Send, Menu, X, Award, ImagePlus, MapPin, Mail
+    Eye, Edit3, Trash2, Send, Menu, X, Award, ImagePlus, MapPin, Mail, Store, EyeOff
 } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/useAuth';
@@ -14,7 +14,14 @@ import ConfirmModal from '../components/ConfirmModal';
 import BrandLogo from '../components/BrandLogo';
 import KenyaPropertyMap from '../components/KenyaPropertyMap';
 import MyInquiriesPanel from '../components/MyInquiriesPanel';
-import { resolveKenyaCoordinates } from '../utils/kenyaLocations';
+import {
+    resolveKenyaCoordinates,
+    KENYA_COUNTIES,
+    KENYA_REGIONS,
+    getCountyByName,
+    getWardEntriesForCounty,
+    getSubCountiesForCounty
+} from '../utils/kenyaLocations';
 import { compressImageFile } from '../utils/imageUtils';
 
 export default function SellerUploadDeedPage() {
@@ -24,6 +31,10 @@ export default function SellerUploadDeedPage() {
 
     const userName = user?.name || 'Seller';
     const userEmail = user?.email || '';
+    const nameParts = userName.split(/\s+/).filter(Boolean);
+    const userInitials = nameParts.length > 1
+        ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
+        : (nameParts[0]?.[0] || 'S').toUpperCase();
 
     const [activeView, setActiveView] = useState('dashboard');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -33,6 +44,7 @@ export default function SellerUploadDeedPage() {
     const [deedPlanNumber, setDeedPlanNumber] = useState('');
     const [locationWard, setLocationWard] = useState('');
     const [county, setCounty] = useState('Nairobi');
+    const [subCountyFilter, setSubCountyFilter] = useState('');
     const [landUse, setLandUse] = useState('Residential');
     const [tenureType, setTenureType] = useState('Freehold');
     const [leaseTermYears, setLeaseTermYears] = useState('99');
@@ -43,7 +55,6 @@ export default function SellerUploadDeedPage() {
     const [additionalNotes, setAdditionalNotes] = useState('');
     const [coordinates, setCoordinates] = useState({ lat: -1.2921, lng: 36.8219 });
     const [mapFocus, setMapFocus] = useState(null);
-    const [hasPinnedManually, setHasPinnedManually] = useState(false);
     const [propertyImages, setPropertyImages] = useState([]);
     const [isProcessingImages, setIsProcessingImages] = useState(false);
 
@@ -55,7 +66,6 @@ export default function SellerUploadDeedPage() {
     const [formError, setFormError] = useState('');
 
     const [myProperties, setMyProperties] = useState([]);
-    const [locations, setLocations] = useState([]);
     const [statusFilter, setStatusFilter] = useState('All');
     const [isLoadingProps, setIsLoadingProps] = useState(true);
 
@@ -63,6 +73,7 @@ export default function SellerUploadDeedPage() {
     const [certModal, setCertModal] = useState({ open: false, propertyId: null });
     const [deleteModal, setDeleteModal] = useState({ open: false, property: null, loading: false });
     const [transferModal, setTransferModal] = useState({ open: false, property: null, loading: false });
+    const [togglingListId, setTogglingListId] = useState(null);
 
     const fetchMyProperties = useCallback(async () => {
         setIsLoadingProps(true);
@@ -78,11 +89,6 @@ export default function SellerUploadDeedPage() {
 
     useEffect(() => {
         fetchMyProperties();
-        api.get('/properties/locations')
-            .then(({ data }) => {
-                if (Array.isArray(data?.locations)) setLocations(data.locations);
-            })
-            .catch(() => {});
     }, [fetchMyProperties]);
 
     const resetForm = () => {
@@ -91,6 +97,7 @@ export default function SellerUploadDeedPage() {
         setDeedPlanNumber('');
         setLocationWard('');
         setCounty('Nairobi');
+        setSubCountyFilter('');
         setLandUse('Residential');
         setTenureType('Freehold');
         setLeaseTermYears('99');
@@ -101,7 +108,6 @@ export default function SellerUploadDeedPage() {
         setAdditionalNotes('');
         setCoordinates({ lat: -1.2921, lng: 36.8219 });
         setMapFocus(null);
-        setHasPinnedManually(false);
         setPropertyImages([]);
         setFileName('');
         setFileSizeLabel('');
@@ -122,6 +128,7 @@ export default function SellerUploadDeedPage() {
         setDeedPlanNumber(prop.deedPlanNumber || '');
         setLocationWard(prop.locationWard || '');
         setCounty(prop.county || 'Nairobi');
+        setSubCountyFilter('');
         setLandUse(prop.landUse || 'Residential');
         setTenureType(prop.tenureType || 'Freehold');
         setLeaseTermYears(String(prop.leaseTermYears || '99'));
@@ -133,7 +140,6 @@ export default function SellerUploadDeedPage() {
         const coords = prop.coordinates?.lat != null ? prop.coordinates : resolveKenyaCoordinates(prop.locationWard, prop.county);
         setCoordinates({ lat: coords.lat, lng: coords.lng });
         setMapFocus({ lat: coords.lat, lng: coords.lng, ts: Date.now() });
-        setHasPinnedManually(true);
         setPropertyImages(prop.propertyImages?.length ? prop.propertyImages : (prop.coverImage ? [prop.coverImage] : []));
         setFileName(prop.deedFileName || (prop.hasDeed ? 'Existing deed attached' : ''));
         setFileSizeLabel('');
@@ -143,15 +149,45 @@ export default function SellerUploadDeedPage() {
         setActiveView('add');
     };
 
+    const sellerSubCounties = getSubCountiesForCounty(county);
+    const sellerWardEntries = getWardEntriesForCounty(county);
+    const filteredSellerWards = subCountyFilter
+        ? sellerWardEntries.filter((w) => w.subCounty === subCountyFilter)
+        : sellerWardEntries;
+    const sellerCuratedExtras = (getCountyByName(county)?.wards || []).filter(
+        (legacy) => !sellerWardEntries.some((w) => w.name.toLowerCase() === legacy.toLowerCase())
+    );
+
     const handleLocationWardChange = (nextWard) => {
         setLocationWard(nextWard);
-        if (!hasPinnedManually) {
-            const resolved = resolveKenyaCoordinates(nextWard, county);
-            if (resolved.matched) {
-                setCoordinates({ lat: resolved.lat, lng: resolved.lng });
-                setMapFocus({ lat: resolved.lat, lng: resolved.lng, ts: Date.now() });
-                setCounty(resolved.county);
-            }
+        if (!nextWard) return;
+
+        const official = sellerWardEntries.find(
+            (w) => w.name.toLowerCase() === String(nextWard).trim().toLowerCase()
+        );
+        if (official) {
+            setSubCountyFilter(official.subCounty);
+            setCoordinates({ lat: official.lat, lng: official.lng });
+            setMapFocus({ lat: official.lat, lng: official.lng, ts: Date.now() });
+            return;
+        }
+
+        const resolved = resolveKenyaCoordinates(nextWard, county);
+        if (resolved.matched) {
+            setCoordinates({ lat: resolved.lat, lng: resolved.lng });
+            setMapFocus({ lat: resolved.lat, lng: resolved.lng, ts: Date.now() });
+            setCounty(resolved.county);
+        }
+    };
+
+    const handleCountyChange = (nextCounty) => {
+        setCounty(nextCounty);
+        setSubCountyFilter('');
+        setLocationWard('');
+        const cInfo = getCountyByName(nextCounty);
+        if (cInfo) {
+            setCoordinates({ lat: cInfo.lat, lng: cInfo.lng });
+            setMapFocus({ lat: cInfo.lat, lng: cInfo.lng, ts: Date.now() });
         }
     };
 
@@ -299,6 +335,28 @@ export default function SellerUploadDeedPage() {
         }
     };
 
+    const handleToggleMarketplaceListing = async (prop) => {
+        if (!prop?._id) return;
+        const nextListed = !prop.isListedForSale;
+        setTogglingListId(prop._id);
+        try {
+            const { data } = await api.patch(`/properties/${prop._id}/listing-status`, {
+                isListedForSale: nextListed
+            });
+            setMyProperties((prev) =>
+                prev.map((item) => (item._id === prop._id ? (data.property || { ...item, isListedForSale: nextListed }) : item))
+            );
+            showToast(
+                data.message || (nextListed ? 'Listed on Buyer marketplace!' : 'Unlisted from Buyer marketplace.'),
+                nextListed ? 'success' : 'info'
+            );
+        } catch (err) {
+            showToast(err.response?.data?.message || 'Unable to update listing visibility.', 'error');
+        } finally {
+            setTogglingListId(null);
+        }
+    };
+
     const handleLogout = () => {
         logout();
         navigate('/login');
@@ -339,11 +397,15 @@ export default function SellerUploadDeedPage() {
                     </Link>
                 </div>
 
-                <nav className="px-3 py-5 space-y-1.5">
+                <nav className="flex flex-col gap-1 px-3 mt-5">
+                    <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400/80">
+                        Portfolio &amp; Listings
+                    </p>
+
                     <button
                         type="button"
                         onClick={() => { setActiveView('dashboard'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeView === 'dashboard' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
@@ -353,51 +415,61 @@ export default function SellerUploadDeedPage() {
                     <button
                         type="button"
                         onClick={() => { setActiveView('list'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeView === 'list' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
-                        <Home size={18} /> My Properties ({totalListings})
+                        <span className="flex items-center gap-3"><FileText size={18} /> My Properties</span>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-black ${activeView === 'list' ? 'bg-[#002147] text-white' : 'bg-white/10 text-white'}`}>
+                            {totalListings}
+                        </span>
                     </button>
 
                     <button
                         type="button"
                         onClick={handleStartCreate}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeView === 'add' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
                         <PlusCircle size={18} /> {editingId ? 'Edit Listing' : 'Create Listing'}
                     </button>
 
+                    <p className="px-3.5 pt-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400/80">
+                        Desk &amp; Support
+                    </p>
+
                     <button
                         type="button"
                         onClick={() => { setActiveView('inquiries'); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                             activeView === 'inquiries' ? 'bg-[#f0a800] text-[#002147]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                         }`}
                     >
                         <Mail size={18} /> Support &amp; Inquiries
                     </button>
 
-                    <Link
-                        to="/"
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                        <Home size={18} /> Public Homepage
-                    </Link>
+                    <div className="mt-3 pt-3 border-t border-white/10">
+                        <Link
+                            to="/"
+                            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                        >
+                            <Home size={18} /> Public Homepage
+                        </Link>
+                    </div>
                 </nav>
             </div>
 
             <div className="p-4 border-t border-white/10">
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="h-10 w-10 rounded-full bg-[#f0a800] text-[#002147] flex items-center justify-center font-black text-base shrink-0">
-                            {userName.charAt(0).toUpperCase()}
+                        <div className="h-10 w-10 rounded-full bg-[#f0a800] text-[#002147] flex items-center justify-center font-black text-sm shrink-0">
+                            {userInitials}
                         </div>
                         <div className="overflow-hidden">
                             <p className="font-bold text-white text-sm truncate">{userName}</p>
-                            <p className="text-xs text-slate-300 truncate">{userEmail}</p>
+                            <p className="text-[11px] font-semibold text-[#f0a800] truncate">Property Seller</p>
+                            <p className="text-[10px] text-slate-300 truncate">{userEmail}</p>
                         </div>
                     </div>
                     <button
@@ -588,33 +660,95 @@ export default function SellerUploadDeedPage() {
 
                                             <div>
                                                 <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
-                                                    Location / Ward *
+                                                    County (All 47 Kenyan Counties) *
                                                 </label>
-                                                <input
-                                                    list="kenya-wards"
-                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
-                                                    placeholder="e.g. Kilimani, Karen, Ruiru"
-                                                    required
-                                                    value={locationWard}
-                                                    onChange={(e) => handleLocationWardChange(e.target.value)}
-                                                />
-                                                <datalist id="kenya-wards">
-                                                    {locations.map((loc) => (
-                                                        <option key={loc.location} value={loc.location} />
+                                                <select
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold cursor-pointer"
+                                                    value={county}
+                                                    onChange={(e) => handleCountyChange(e.target.value)}
+                                                >
+                                                    {KENYA_REGIONS.filter((r) => r.id !== 'All Kenya').map((reg) => (
+                                                        <optgroup key={reg.id} label={reg.label}>
+                                                            {KENYA_COUNTIES.filter((c) => c.region === reg.id).map((c) => (
+                                                                <option key={c.code} value={c.name}>
+                                                                    {c.code} — {c.name}
+                                                                </option>
+                                                            ))}
+                                                        </optgroup>
                                                     ))}
-                                                </datalist>
+                                                </select>
+                                                {getCountyByName(county) && (
+                                                    <p className="mt-1 text-[11px] font-semibold text-[#8d7f5e]">
+                                                        {getCountyByName(county).region} Region • {sellerWardEntries.length} Official Wards across {sellerSubCounties.length} Sub-Counties
+                                                    </p>
+                                                )}
                                             </div>
 
                                             <div>
                                                 <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
-                                                    County
+                                                    Sub-County / Constituency Filter
                                                 </label>
-                                                <input
-                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold"
-                                                    placeholder="Nairobi"
-                                                    value={county}
-                                                    onChange={(e) => setCounty(e.target.value)}
-                                                />
+                                                <select
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-semibold cursor-pointer"
+                                                    value={subCountyFilter}
+                                                    onChange={(e) => setSubCountyFilter(e.target.value)}
+                                                >
+                                                    <option value="">All Sub-Counties in {county} ({sellerWardEntries.length} Wards)</option>
+                                                    {sellerSubCounties.map((sc) => (
+                                                        <option key={sc} value={sc}>{sc}</option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <div className="sm:col-span-2">
+                                                <label className="block text-xs font-bold text-[#8d7f5e] uppercase tracking-wider mb-1.5">
+                                                    Official Ward in {county} *
+                                                </label>
+                                                <select
+                                                    required
+                                                    className="w-full bg-[#f8f7f5] border border-[#e7e3da] text-[#002147] rounded-xl px-4 py-3 focus:border-[#f0a800] outline-none font-bold cursor-pointer"
+                                                    value={locationWard}
+                                                    onChange={(e) => handleLocationWardChange(e.target.value)}
+                                                >
+                                                    <option value="">
+                                                        {subCountyFilter
+                                                            ? `Select Official Ward in ${subCountyFilter} (${filteredSellerWards.length})`
+                                                            : `Select Official Ward in ${county} (${sellerWardEntries.length})`}
+                                                    </option>
+                                                    {locationWard &&
+                                                        !sellerWardEntries.some((w) => w.name.toLowerCase() === locationWard.toLowerCase()) &&
+                                                        !sellerCuratedExtras.some((w) => w.toLowerCase() === locationWard.toLowerCase()) && (
+                                                            <option value={locationWard}>{locationWard} (Current Parcel Ward)</option>
+                                                        )}
+                                                    {subCountyFilter ? (
+                                                        filteredSellerWards.map((w) => (
+                                                            <option key={`${w.subCounty}-${w.name}`} value={w.name}>
+                                                                {w.name}
+                                                            </option>
+                                                        ))
+                                                    ) : (
+                                                        sellerSubCounties.map((sc) => (
+                                                            <optgroup key={sc} label={sc}>
+                                                                {sellerWardEntries
+                                                                    .filter((w) => w.subCounty === sc)
+                                                                    .map((w) => (
+                                                                        <option key={`${sc}-${w.name}`} value={w.name}>
+                                                                            {w.name}
+                                                                        </option>
+                                                                    ))}
+                                                            </optgroup>
+                                                        ))
+                                                    )}
+                                                    {sellerCuratedExtras.length > 0 && !subCountyFilter && (
+                                                        <optgroup label="Curated Estates & Corridors">
+                                                            {sellerCuratedExtras.map((extra) => (
+                                                                <option key={`extra-${extra}`} value={extra}>
+                                                                    {extra}
+                                                                </option>
+                                                            ))}
+                                                        </optgroup>
+                                                    )}
+                                                </select>
                                             </div>
 
                                             <div>
@@ -773,7 +907,6 @@ export default function SellerUploadDeedPage() {
                                                     const res = resolveKenyaCoordinates(locationWard, county);
                                                     setCoordinates({ lat: res.lat, lng: res.lng });
                                                     setMapFocus({ lat: res.lat, lng: res.lng, ts: Date.now() });
-                                                    setHasPinnedManually(false);
                                                 }}
                                                 className="text-xs font-bold text-[#002147] hover:text-[#d69500] underline cursor-pointer"
                                             >
@@ -786,7 +919,6 @@ export default function SellerUploadDeedPage() {
                                             focusLocation={mapFocus}
                                             onChange={(nextCoords) => {
                                                 setCoordinates(nextCoords);
-                                                setHasPinnedManually(true);
                                             }}
                                             heightClass="h-[300px]"
                                         />
@@ -1014,6 +1146,15 @@ export default function SellerUploadDeedPage() {
                                                             <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold border ${statusBadge(p.status)}`}>
                                                                 {p.status}
                                                             </span>
+                                                            {p.status === 'Verified' && (
+                                                                <span className={`ml-1.5 inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                                                    p.isListedForSale
+                                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                                }`}>
+                                                                    {p.isListedForSale ? 'Listed to Buyers' : 'Registry Only (Not Listed)'}
+                                                                </span>
+                                                            )}
                                                             {p.certificateNumber && p.status === 'Verified' && (
                                                                 <p className="text-[11px] font-mono font-bold text-green-700 mt-1">
                                                                     {p.certificateNumber}
@@ -1061,6 +1202,23 @@ export default function SellerUploadDeedPage() {
                                                                     >
                                                                         Report
                                                                     </Link>
+                                                                )}
+
+                                                                {p.status === 'Verified' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleToggleMarketplaceListing(p)}
+                                                                        disabled={togglingListId === p._id}
+                                                                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                                                                            p.isListedForSale
+                                                                                ? 'border border-[#e7e3da] bg-[#f8f7f5] text-[#6e6248] hover:border-slate-400'
+                                                                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                                                        }`}
+                                                                    >
+                                                                        {p.isListedForSale
+                                                                            ? <><EyeOff size={13} /> Unlist</>
+                                                                            : <><Store size={13} /> List to Buyers</>}
+                                                                    </button>
                                                                 )}
 
                                                                 {p.status === 'Verified' && (

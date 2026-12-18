@@ -26,6 +26,8 @@ const buildOfficialDeedSvg = (data) => {
         titleNumber = 'LR-00000/NBO',
         certificateNumber = generateCertificateNumber(),
         county = 'Nairobi',
+        countyCode = '',
+        registrySequence = null,
         locationWard = 'Kilimani',
         tenureType = 'Freehold',
         leaseTermYears = null,
@@ -71,7 +73,9 @@ const buildOfficialDeedSvg = (data) => {
   <rect x="34" y="34" width="872" height="652" stroke="#002147" stroke-opacity="0.25" stroke-width="1" />
 
   <!-- Top Metadata Bar -->
-  <text x="56" y="64" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" letter-spacing="1.8" fill="#6E6248">EDITION 1 • REGISTERED: ${escapeXml(shortDate.toUpperCase())}</text>
+  <text x="56" y="64" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" letter-spacing="1.6" fill="#6E6248">${escapeXml(
+      `${countyCode ? `COUNTY CODE ${countyCode} • ` : ''}${registrySequence ? `ENTRY #${String(registrySequence).padStart(5, '0')} • ` : ''}REGISTERED: ${shortDate.toUpperCase()}`
+  )}</text>
   <rect x="664" y="45" width="220" height="28" rx="4" fill="#002147" />
   <text x="774" y="63" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#F0A800">${escapeXml(certificateNumber)}</text>
   <line x1="56" y1="84" x2="884" y2="84" stroke="#E2D9C5" stroke-width="1.2" />

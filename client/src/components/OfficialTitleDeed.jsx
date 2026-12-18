@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { CheckCircle, ShieldCheck } from 'lucide-react';
 import { LandGuardSymbol } from './BrandLogo';
-import { formatCoords } from '../utils/kenyaLocations';
+import { formatCoords, getCountyByName } from '../utils/kenyaLocations';
 
 const SERIF_DISPLAY = { fontFamily: '"Playfair Display", Georgia, serif' };
 const SERIF_BODY = { fontFamily: '"EB Garamond", Georgia, serif' };
@@ -98,6 +98,8 @@ export default function OfficialTitleDeed({ data, isPreview = false }) {
         titleNumber = 'LR-00000/NBO',
         certificateNumber = '',
         county = 'Nairobi',
+        countyCode = '',
+        registrySequence = null,
         locationWard = 'Kilimani',
         tenureType = 'Freehold',
         leaseTermYears = '',
@@ -115,6 +117,8 @@ export default function OfficialTitleDeed({ data, isPreview = false }) {
     } = data || {};
 
     const numericAcres = Number(sizeAcres) || 0;
+    const resolvedCountyCode = countyCode || getCountyByName(county)?.code || '';
+    const formattedSequence = registrySequence ? `Entry #${String(registrySequence).padStart(5, '0')}` : '';
     const hectares = numericAcres > 0 ? (numericAcres * 0.404686).toFixed(4) : '0.0000';
     const formattedDate = issuedAt
         ? new Date(issuedAt).toLocaleDateString('en-KE', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -151,7 +155,10 @@ export default function OfficialTitleDeed({ data, isPreview = false }) {
                     <div className="relative z-10">
                         {/* Top Micro-Metadata Strip */}
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 print:pb-3 border-b border-[#E2D9C5] text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E6248]">
-                        <span>Edition 1 • Registered: {shortDate}</span>
+                        <span>
+                            {formattedSequence ? `${formattedSequence} • ` : 'Edition 1 • '}
+                            Registered: {shortDate}
+                        </span>
                         <div className="flex items-center gap-2">
                             <span className="font-mono bg-[#002147] text-[#F0A800] px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider">
                                 {serialLabel}
@@ -198,7 +205,7 @@ export default function OfficialTitleDeed({ data, isPreview = false }) {
                                 Part A — Property Section (Description of Land)
                             </h2>
                             <span className="text-[10px] font-mono text-[#F0A800]">
-                                {county || 'Nairobi'} Land Registry
+                                {county || 'Nairobi'} Land Registry{resolvedCountyCode ? ` • Code ${resolvedCountyCode}` : ''}
                             </span>
                         </div>
 

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Mail, ArrowRight, ArrowLeft, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
 import api from '../api/client';
 import { LandGuardSymbol } from '../components/BrandLogo';
 
 export default function ForgotPasswordPage() {
-    const [email, setEmail] = useState('');
+    const location = useLocation();
+    const wasLocked = Boolean(location.state?.accountLocked);
+    const [email, setEmail] = useState(location.state?.email || '');
     const [status, setStatus] = useState('idle');
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -55,9 +57,13 @@ export default function ForgotPasswordPage() {
                         </div>
                     ) : (
                         <div className="w-full flex flex-col items-center">
-                            <h1 className="text-[#002147] text-2xl font-black text-center mb-3">Forgot Password?</h1>
+                            <h1 className="text-[#002147] text-2xl font-black text-center mb-3">
+                                {wasLocked ? 'Unlock Your Account' : 'Forgot Password?'}
+                            </h1>
                             <p className="text-slate-500 text-center text-sm leading-relaxed mb-6 max-w-xs mx-auto">
-                                Enter your registered email address and we will send you a link to reset your password.
+                                {wasLocked
+                                    ? 'Your account was locked after 3 failed login attempts. Resetting your password will immediately unlock your account.'
+                                    : 'Enter your registered email address and we will send you a link to reset your password.'}
                             </p>
 
                             {status === 'error' && (

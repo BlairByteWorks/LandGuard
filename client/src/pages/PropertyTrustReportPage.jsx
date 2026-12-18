@@ -10,7 +10,7 @@ import { LandGuardSymbol } from '../components/BrandLogo';
 import OfficialDeedModal from '../components/OfficialDeedModal';
 import PropertyImageGallery from '../components/PropertyImageGallery';
 import KenyaPropertyMap from '../components/KenyaPropertyMap';
-import { formatCoords } from '../utils/kenyaLocations';
+import { formatCoords, getCountyByName, estimateKenyaStampDuty, resolveDefaultPropertyImage } from '../utils/kenyaLocations';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import api from '../api/client';
@@ -129,10 +129,19 @@ function TrustReportContent({ activeTitle }) {
     const visibleHistory = showAllHistory ? chain : chain.slice(0, 4);
     const askingPrice = Number(overview?.listingPrice || 0);
     const estimatedValue = Number(valuation?.estimatedValue || 0);
+    const fallbackPropertyImage = overview ? resolveDefaultPropertyImage(overview) : '';
     const galleryImages = overview?.propertyImages?.length
         ? overview.propertyImages
-        : (overview?.coverImage ? [overview.coverImage] : []);
+        : (overview?.coverImage
+            ? [overview.coverImage]
+            : (fallbackPropertyImage ? [fallbackPropertyImage] : []));
     const coords = overview?.coordinates;
+    const countyMeta = getCountyByName(overview?.county);
+    const stampDutyEstimate = estimateKenyaStampDuty({
+        price: askingPrice,
+        county: overview?.county,
+        landUse: overview?.landUse
+    });
     const canViewFullTitle = user?.role === 'Registrar' || (
         overview?.currentOwnerID?._id && String(overview.currentOwnerID._id) === String(user?.id)
     );
@@ -329,6 +338,11 @@ function TrustReportContent({ activeTitle }) {
                                                 <p className="text-[#002147] font-bold text-base">
                                                     {overview.locationWard}{overview.county ? `, ${overview.county}` : ''}
                                                 </p>
+                                                {countyMeta && (
+                                                    <p className="text-[11px] font-semibold text-[#8d7f5e] mt-0.5">
+                                                        County Code {countyMeta.code} • {countyMeta.region} Region
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -601,6 +615,58 @@ function TrustReportContent({ activeTitle }) {
                                             </div>
                                         </div>
                                     )}
+                                </div>
+
+                                {/* Kenya Statutory Transfer Cost Estimator (Stamp Duty Act Cap 480) */}
+                                <div className="bg-white rounded-2xl border border-[#e7e3da] p-6 shadow-sm">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                        <div>
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#8d7f5e]">
+                                                Statutory Transfer Guide (Cap 480)
+                                            </p>
+                                            <h3 className="text-base font-black text-[#002147]">
+                                                Estimated Kenya Closing Budget
+                                            </h3>
+                                        </div>
+                                        <span className="rounded-full bg-[#002147]/5 border border-[#002147]/15 px-3 py-1 text-[11px] font-bold text-[#002147]">
+                                            {stampDutyEstimate.classification}
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-2.5 text-sm">
+                                        <div className="flex items-center justify-between text-[#475569]">
+                                            <span>Stamp Duty ({stampDutyEstimate.stampDutyRatePct}% of parcel value)</span>
+                                            <span className="font-bold text-[#002147]">
+                                                Ksh {stampDutyEstimate.stampDuty.toLocaleString()}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between text-[#475569]">
+                                            <span>Official Search &amp; Registration Fees</span>
+                                            <span className="font-bold text-[#002147]">
+                                                Ksh {(stampDutyEstimate.officialSearchFee + stampDutyEstimate.registrationFee).toLocaleString()}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between text-[#475569]">
+                                            <span>Est. Legal Conveyancing (1.5%, min 35K)</span>
+                                            <span className="font-bold text-[#002147]">
+                                                Ksh {stampDutyEstimate.estimatedLegalFees.toLocaleString()}
+                                            </span>
+                                        </div>
+                                        <div className="pt-2.5 border-t border-[#e7e3da] flex items-center justify-between">
+                                            <span className="text-xs font-black uppercase tracking-wider text-[#8d7f5e]">
+                                                Total Statutory + Legal
+                                            </span>
+                                            <span className="text-base font-black text-[#d69500]">
+                                                Ksh {stampDutyEstimate.totalEstimatedClosingCost.toLocaleString()}
+                                            </span>
+                                        </div>
+                                        <div className="rounded-xl bg-[#f8f7f5] border border-[#e7e3da] px-3.5 py-2.5 flex items-center justify-between">
+                                            <span className="text-xs font-bold text-[#002147]">Est. Total Buyer Outlay</span>
+                                            <span className="text-sm font-black text-[#002147]">
+                                                Ksh {stampDutyEstimate.estimatedTotalOutlay.toLocaleString()}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
